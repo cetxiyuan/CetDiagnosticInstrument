@@ -10,15 +10,20 @@
 #include <QTextBlock>
 #include <QDesktopServices>
 #include <QPluginLoader>
+#include <QNetworkInterface>
 
-#include "other/version.h"
+#include "version.h"
 
 #include <QDebug>
 
+#define INIT_INTERFACE(mInterface, name)    \
+    mInterface(qobject_cast<typeof(mInterface)>(loadPlugin(name)))
+#define LOAD_INTERFACE(mInterface, name)    \
+    mInterface = qobject_cast<typeof(mInterface)>(loadPlugin(name))
+
 #define RECORD_DIR "Record"
 
-#define CETDIAGNOSTICINSTRUMENT_VERSION "CET下线检测诊断仪 V" PRODUCT_VERSION_STR " " VERSION_TIP
-#define CETDIAGNOSTICINSTRUMENT_SETUP 	"CET_DiagnosticInstrument-Setup"
+#define CETDIAGNOSTICINSTRUMENT_VERSION "Cet下线检测诊断仪 V" APP_VERSION " " TIP_VERSION
 
 #define DATA_LOG_DOCUMENT_MAX_ROWS 10000000
 
@@ -28,8 +33,7 @@
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
-    , m_cetLicIface(nullptr)
-    , m_cetUpIface(nullptr)
+    , INIT_INTERFACE(m_cetLogManagerInterface, "CetLogManagerPlugin.dll")
 {    
     ui->setupUi(this);
     this->setWindowFlags(windowFlags() & ~Qt::WindowMaximizeButtonHint);
@@ -117,32 +121,32 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->withCutlineCheckBox, &QCheckBox::stateChanged, canThread, &MyCanThread::slotWithCutline);
     connect(ui->genaratePacketCheckBox, &QCheckBox::stateChanged, canThread, &MyCanThread::slotGenaratePacket);
 
-    ui->licenseMenu->menuAction()->setVisible(false);
-
     canThread->slotWithCutline(ui->withCutlineCheckBox->checkState());
 
     slotProtocolSelect(ui->protocolSelectComboBox->currentIndex());
 
-    initDllPlugin();
+    initFeaturesPlugin();
 }
 
 
 MainWindow::~MainWindow()
 {
+    delete m_cetLogManagerInterface;
+    delete m_cetLicenseInterface;
+    delete m_cetUpdateInterface;
+    delete m_cetProgressInterface;
     delete sendFrameLabel;
     delete recvFrameLabel;
     delete canThread;
     delete filterDlg;
-    delete m_cetLicIface;
-    delete m_cetUpIface;
     delete autoDiagDlg;
     delete ui;
 }
 
-QObject *MainWindow::loadDllPlugin(const QString &dllname)
+QObject *MainWindow::loadPlugin(const QString &dllname)
 {
-	QObject *plugin = nullptr;
-    QDir pluginsDir("D:/CetToolLibs/plugins");
+    QObject *plugin = nullptr;
+    QDir pluginsDir("D:/Program Files (x86)/CetXiyuan/CetToolLibs/plugins");
 
     if (pluginsDir.isEmpty()) {
         pluginsDir.setPath("./plugins");
@@ -163,62 +167,66 @@ QObject *MainWindow::loadDllPlugin(const QString &dllname)
     return plugin;
 }
 
-void MainWindow::initDllPlugin()
+void MainWindow::initFeaturesPlugin()
 {
-    QFileInfo fileInfo("./change.log");
-    if (fileInfo.size() < 64) {
-        QFile file("./change.log");
-        file.open(QIODevice::WriteOnly | QIODevice::Text);
-        QString details;
-        details.append("/***********************************************************************************************\n");
-        details.append(tr("* 项目名称：%1\n").arg(QString(CETDIAGNOSTICINSTRUMENT_SETUP).split('-').first()));
-        details.append("* 项目简介：CAN下线诊断应用程序\n");
-        details.append("* 创建日期：2022.05.11\n");
-        details.append("* 创建人员：郑建宇(CetXiyuan)\n");
-        details.append("* 版权说明：本程序仅为个人兴趣开发，有需要者可以免费使用，但是请不要在网络上进行恶意传播\n");
-        details.append("***********************************************************************************************/\n\n");
+    ui->logManagerMenu->addAction(tr("控制"), this, [=]() {
+            m_cetLogManagerInterface->show();
+        });
 
-        file.seek(0);
-        file.write(details.toUtf8());
-        file.close();
-    }
-
-    m_cetLicIface = qobject_cast<CetLicenseInterface *>(loadDllPlugin("CetLicensePlugin.dll"));
-    if (!m_cetLicIface) {
+    LOAD_INTERFACE(m_cetLicenseInterface, "CetLicensePlugin.dll");
+    if (!m_cetLicenseInterface) {
         QMessageBox::warning(this, tr("警告"), tr("缺少 CetLicensePlugin.dll 库\t"));
     }
+    if (!m_cetLicenseInterface || CetLicenseInterface::ACTIVATE_OK
+            != m_cetLicenseInterface->activate(PRODUCT_NAME)) {
+        this->centralWidget()->setEnabled(false);
 
-    m_cetUpIface = qobject_cast<CetUpdateInterface *>(loadDllPlugin("CetUpdatePlugin.dll"));
-    if (!m_cetUpIface) {
+        QString expireInfo = tr(" [ 已到期 (%1) (%2) ]").arg(PRODUCT_NAME, 
+            m_cetLicenseInterface? m_cetLicenseInterface->solidKey() : "");
+        this->setWindowTitle(windowTitle().append(expireInfo));
+        this->centralWidget()->setStatusTip(tr("%1 请激活后使用！").arg(expireInfo));
+    }
+    ui->licenseMenu->addAction(tr("激活"), this, [=]() {
+        if (m_cetLicenseInterface) {
+            int result = m_cetLicenseInterface->execResult();
+            if (CetLicenseInterface::ACTIVATE_OK == result) {
+                this->setWindowTitle(tr(CETDIAGNOSTICINSTRUMENT_VERSION));
+                this->centralWidget()->setEnabled(true);
+            }
+
+            if (CetLicenseInterface::ACTIVATE_CANCEL != result) {
+                QMessageBox::information(this, tr("通知"), 
+                    m_cetLicenseInterface->resultString() + "\t", QMessageBox::Ok);
+            }
+        }
+    });
+
+    LOAD_INTERFACE(m_cetUpdateInterface, "CetUpdatePlugin.dll");
+    if (!m_cetUpdateInterface) {
         QMessageBox::warning(this, tr("警告"), tr("缺少 CetUpdatePlugin.dll 库\t"));
     }
-
-    
-    if (!m_cetLicIface || CetLicenseInterface::ACTIVATE_OK != m_cetLicIface->activate(PRODUCT_NAME)) {
-        this->centralWidget()->setEnabled(false);
-        this->setWindowTitle(windowTitle().append(tr(" [已到期]")));
+    if (m_cetUpdateInterface) {
+        m_cetUpdateInterface->checkUpdate(APP_NAME, APP_VERSION, QCoreApplication::quit);
     }
 
-    if (m_cetUpIface) {
-        m_cetUpIface->checkUpdate(CETDIAGNOSTICINSTRUMENT_SETUP, CET_VERSION, QCoreApplication::quit);
-    }
+    LOAD_INTERFACE(m_cetProgressInterface, "CetProgressPlugin.dll");
 }
 
 
 void MainWindow::slotActivateDialog()
 {
-    if (!m_cetLicIface)
+    if (!m_cetLicenseInterface)
         return;
     
-    m_cetLicIface->exec();
-    int result = m_cetLicIface->result();
+    int result = m_cetLicenseInterface->execResult();
     if (CetLicenseInterface::ACTIVATE_OK == result) {
         this->centralWidget()->setEnabled(true);
         this->setWindowTitle(tr(CETDIAGNOSTICINSTRUMENT_VERSION));
     }
 
-    if (CetLicenseInterface::ACTIVATE_NONE != result) {
-        QMessageBox::information(this, tr("通知"), m_cetLicIface->message() + "\t", QMessageBox::Ok);
+    if (CetLicenseInterface::ACTIVATE_CANCEL != result) {
+        QMessageBox::information(this, tr("通知"), 
+            m_cetLicenseInterface->resultString() + "\t", QMessageBox::Ok);
     }
 }
 

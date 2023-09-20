@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>694</width>
+    <width>695</width>
     <height>730</height>
    </rect>
   </property>
@@ -1405,8 +1405,8 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>694</width>
-     <height>23</height>
+     <width>695</width>
+     <height>22</height>
     </rect>
    </property>
    <widget class="QMenu" name="styleMenu">
@@ -1418,10 +1418,15 @@
     <property name="title">
      <string>许可</string>
     </property>
-    <addaction name="activateAction"/>
+   </widget>
+   <widget class="QMenu" name="logManagerMenu">
+    <property name="title">
+     <string>日志管理</string>
+    </property>
    </widget>
    <addaction name="styleMenu"/>
    <addaction name="licenseMenu"/>
+   <addaction name="logManagerMenu"/>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
   <action name="activateAction">

@@ -3,9 +3,12 @@
 
 #include "mycanthread.h"
 #include "filterdialog.h"
+#include "autodiagnose.h"
+
+#include "cetlogmanagerinterface.h"
 #include "cetlicenseinterface.h"
 #include "cetupdateinterface.h"
-#include "autodiagnose.h"
+#include "cetprogressinterface.h"
 
 #include <QMainWindow>
 #include <QLabel>
@@ -22,7 +25,8 @@ class MainWindow : public QMainWindow
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
-	void initDllPlugin();
+
+protected:
     void keyPressEvent(QKeyEvent *event);
     void closeEvent(QCloseEvent * event);
 
@@ -44,19 +48,23 @@ public slots:
     void slotProtocolSelect(int index);
 
 private:
-    QObject *loadDllPlugin(const QString &dllname);
+    QObject *loadPlugin(const QString &dllname);
+    void initFeaturesPlugin();
 
 private:
     Ui::MainWindow *ui;
+    CetLogManagerInterface *m_cetLogManagerInterface;
 
     QMap<QString, int> m_mapDevtype;
     QLabel *sendFrameLabel;
     QLabel *recvFrameLabel;
     MyCanThread *canThread;
     FilterDialog *filterDlg;
-    CetLicenseInterface *m_cetLicIface;
-	CetUpdateInterface *m_cetUpIface;
     AutoDiagnose *autoDiagDlg;
+    
+    CetLicenseInterface *m_cetLicenseInterface;
+    CetUpdateInterface *m_cetUpdateInterface;
+    CetProgressInterface *m_cetProgressInterface;
 };
 
 #endif // MAINWINDOW_H
