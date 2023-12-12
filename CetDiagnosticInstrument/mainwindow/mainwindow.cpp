@@ -11,6 +11,7 @@
 #include <QDesktopServices>
 #include <QPluginLoader>
 #include <QNetworkInterface>
+#include <QTextCodec>
 
 #include "version.h"
 
@@ -34,7 +35,10 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , INIT_INTERFACE(m_cetLogManagerInterface, "CetLogManagerPlugin.dll")
-{    
+{
+    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
+    QTextCodec::setCodecForLocale(codec);
+
     ui->setupUi(this);
     this->setWindowFlags(windowFlags() & ~Qt::WindowMaximizeButtonHint);
     this->setWindowTitle(tr(CETDIAGNOSTICINSTRUMENT_VERSION));
@@ -143,24 +147,23 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-QObject *MainWindow::loadPlugin(const QString &dllname)
+QObject *MainWindow::loadPlugin(const QString &dllName)
 {
     QObject *plugin = nullptr;
     QDir pluginsDir("D:/Program Files (x86)/CetXiyuan/CetToolLibs/plugins");
 
-    if (pluginsDir.isEmpty()) {
+    if (!pluginsDir.exists()) {
         pluginsDir.setPath("./plugins");
     }
 
     foreach (const QString &fileName, pluginsDir.entryList(QDir::Files)) {
-        //qDebug() << "fileName" << fileName << "absoluteFilePath(fileName)" << pluginsDir.absoluteFilePath(fileName);
-        QPluginLoader pluginLoader(pluginsDir.absoluteFilePath(fileName));
-        plugin = pluginLoader.instance();
-        if (plugin) {
-            plugin->setParent(this);
-            if (0 == dllname.compare(fileName, Qt::CaseInsensitive)) {
-                break;
+        if (0 == dllName.compare(fileName, Qt::CaseInsensitive)) {
+            QPluginLoader pluginLoader(pluginsDir.absoluteFilePath(fileName));
+            plugin = pluginLoader.instance();
+            if (plugin) {
+                plugin->setParent(this);
             }
+            break;
         }
     }
 
