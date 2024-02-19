@@ -40,4 +40,4 @@ include ($$PWD/filter/filter.pri)
 include ($$PWD/includes/includes.pri)
 include ($$PWD/mainwindow/mainwindow.pri)
 
-win32: LIBS += -L$$PWD/libs -lControlCAN -lProductWizard
+win32: LIBS += -L$$PWD/libs -lControlCAN -lCetProductWizard
