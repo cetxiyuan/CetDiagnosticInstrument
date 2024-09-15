@@ -1,7 +1,5 @@
 INCLUDEPATH += \
     $$PWD/productwizard
-    
-include ($$PWD/productwizard/productwizard.pri)
 
 HEADERS += \
         $$PWD/mainwindow.h \
