@@ -176,7 +176,7 @@ QString MyCanThread::analysisCanInfo(bool issend, const VCI_CAN_OBJ *info)
             time = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
         }
 
-        show.sprintf("   %s   0x%08x   %s    %s\t %d   ", 
+        show.asprintf("   %s   0x%08x   %s    %s\t %d   ", 
                 (issend? "发送" : "接收"), info->ID, 
                 (info->ExternFlag? "扩展帧" : "标准帧"),
                 (info->RemoteFlag? "远程帧" : "数据帧"), 
@@ -185,7 +185,7 @@ QString MyCanThread::analysisCanInfo(bool issend, const VCI_CAN_OBJ *info)
         
         for (int j = 0; j < info->DataLen; ++j) {
             QString str;
-            str.sprintf(" %02x", info->Data[j]);
+            str.asprintf(" %02x", info->Data[j]);
             show += str;
         }
         
@@ -448,7 +448,7 @@ void MyCanThread::UDS_ecmHandle(uint canid, const BYTE *data, BYTE datalen)
             preframeid = data[0];
 #if IS_ENABEL_RECV_ERROR_MONITOR > 0
             QString extend;
-            extend.sprintf("帧序号出错-%08x: %02x %02x %02x %02x %02x %02x %02x %02x", 
+            extend.asprintf("帧序号出错-%08x: %02x %02x %02x %02x %02x %02x %02x %02x", 
                     canid, data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7]);
             emit errorInfoSignal(ERROR_RECV, extend);
 
@@ -644,7 +644,7 @@ void MyCanThread::sendCanData(bool iswithcutline, uint canid, const BYTE *data, 
         emit showInfoSignal(sendinfo);
     } else {
         QString extend;
-        extend.sprintf("%08x: %02x %02x %02x %02x %02x %02x %02x %02x", 
+        extend.asprintf("%08x: %02x %02x %02x %02x %02x %02x %02x %02x", 
                 canid, cansend.Data[0], cansend.Data[1], cansend.Data[2], cansend.Data[3], 
                 cansend.Data[4], cansend.Data[5], cansend.Data[6], cansend.Data[7]);
         emit errorInfoSignal(ERROR_SEND, extend);
