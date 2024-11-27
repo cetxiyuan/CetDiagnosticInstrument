@@ -1,7 +1,7 @@
 ; 有关创建 Inno Setup 脚本文件的详细资料请查阅帮助文档！
 
 #define MyAppName "CetDiagnosticInstrument"
-#define MyAppVersion "3.6.1"
+#define MyAppVersion "3.6.2"
 #define MyAppPublisher "cetxiyuan"
 #define MyAppURL "http://www.cetxiyuan.com/"
 #define MyAppExeName "CetDiagnosticInstrument.exe"
