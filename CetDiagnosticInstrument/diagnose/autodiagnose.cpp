@@ -1,5 +1,6 @@
 #include "autodiagnose.h"
 #include "ui_autodiagnose.h"
+#include "mycanthread.h"
 
 #include <QDir>
 #include <QFile>
