@@ -31,7 +31,6 @@ protected:
     void closeEvent(QCloseEvent * event);
 
 public slots:
-    void slotActivateDialog();
     void slotStyleActions(QAction *action);
     void slotControlDevice();
     void slotSaveLog();
