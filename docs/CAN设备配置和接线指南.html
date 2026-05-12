@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAN 设备配置和接线指南</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #f5f6f8;
+    color: #1e2329;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .page-wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  /* Header bar */
+  .doc-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .doc-header h1 {
+    margin: 0;
+    font-size: 1.9em;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.3;
+    flex: 1;
+  }
+  /* Copy button */
+  #copy-btn {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    background: #0969da;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  #copy-btn:hover { background: #0753b0; }
+  #copy-btn.copied { background: #2da44e; }
+  /* Meta info */
+  .doc-meta {
+    color: #57606a;
+    font-size: 13px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #d0d7de;
+  }
+  .doc-meta strong { color: #444; }
+  hr {
+    border: none;
+    border-top: 1px solid #d0d7de;
+    margin: 28px 0;
+  }
+  /* Headings */
+  h2 {
+    font-size: 1.35em;
+    font-weight: 700;
+    color: #0969da;
+    margin: 36px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #dbeafe;
+  }
+  h3 {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #1e2329;
+    margin: 24px 0 8px;
+  }
+  h4 {
+    font-size: 1em;
+    font-weight: 700;
+    color: #444d56;
+    margin: 18px 0 6px;
+  }
+  p { margin: 8px 0 12px; }
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+  }
+  .table-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 32px; height: 100%;
+    background: linear-gradient(to right, transparent, rgba(245,246,248,0.85));
+    pointer-events: none;
+    border-radius: 0 6px 6px 0;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 320px;
+    font-size: 14px;
+  }
+  th {
+    background: #eef2f7;
+    color: #1e2329;
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 14px;
+    border: 1px solid #d0d7de;
+  }
+  td {
+    padding: 7px 14px;
+    border: 1px solid #d0d7de;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8f9fb; }
+  /* Code blocks */
+  pre {
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 12px 0;
+    position: relative;
+  }
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 6px; right: 10px;
+    font-size: 11px;
+    font-family: "Segoe UI", sans-serif;
+    color: #8c959f;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  code {
+    font-family: "Consolas", "Fira Mono", "Courier New", monospace;
+  }
+  p code, li code, td code {
+    background: #eef2f7;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.92em;
+    color: #c0392b;
+  }
+  /* Blockquote */
+  blockquote {
+    margin: 14px 0;
+    padding: 10px 16px;
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 6px 6px 0;
+    color: #7c6200;
+    font-size: 14px;
+  }
+  /* Lists */
+  ul, ol { margin: 8px 0 12px; padding-left: 24px; }
+  li { margin: 4px 0; }
+  /* Bold highlight */
+  strong { color: #111; }
+  /* Footer */
+  .doc-footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid #d0d7de;
+    font-size: 12px;
+    color: #8c959f;
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    .page-wrapper { padding: 16px 12px 48px; }
+    .doc-header { flex-direction: column; }
+    .doc-header h1 { font-size: 1.4em; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="doc-header">
+    <h1>CAN 设备配置和接线指南</h1>
+    <button id="copy-btn" onclick="copyContent()">复制</button>
+  </div>
+  <div class="doc-meta">
+    <strong>适用版本</strong>：CetDiagnosticInstrument V4.3.1 &nbsp;|&nbsp;
+    <strong>适用硬件</strong>：周立功 USBCAN 系列设备 &nbsp;|&nbsp;
+    <strong>更新日期</strong>：2026-05-11
+  </div>
+
+  <div id="main-content">
+
+  <h2>一、支持的设备型号</h2>
+  <p>软件通过 <code>ControlCAN.dll</code> 驱动以下周立功设备：</p>
+
+  <h3>USB 接口（推荐）</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>设备型号</th><th>类型ID</th><th>CAN通道数</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>USBCAN-I</td><td>3</td><td>1</td><td>单通道，基础款</td></tr>
+      <tr><td>USBCAN-II / USBCAN-2A</td><td>4</td><td>2</td><td>双通道，最常用</td></tr>
+      <tr><td>USBCAN-E-U</td><td>20</td><td>1</td><td>增强型单通道</td></tr>
+      <tr><td>USBCAN-2E-U</td><td>21</td><td>2</td><td>增强型双通道</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>PCI/PCIe 接口</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>设备型号</th><th>类型ID</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>PCI5121</td><td>1</td><td>PCI 单通道</td></tr>
+      <tr><td>PCI9810</td><td>2</td><td>PCI 双通道</td></tr>
+      <tr><td>PCI9820 / PCI9820I</td><td>5 / 16</td><td>PCI 双通道增强</td></tr>
+      <tr><td>PCI9840</td><td>14</td><td>PCI 四通道</td></tr>
+      <tr><td>PCI5010U</td><td>19</td><td>PCI 单通道 USB供电</td></tr>
+      <tr><td>PCI5020U</td><td>22</td><td>PCI 双通道 USB供电</td></tr>
+      <tr><td>PCIe9120</td><td>27</td><td>PCIe 双通道</td></tr>
+      <tr><td>PCIe9110</td><td>28</td><td>PCIe 单通道</td></tr>
+      <tr><td>PCIe9140</td><td>29</td><td>PCIe 四通道</td></tr>
+      <tr><td>PCIe9221 / PEC9920</td><td>24 / 18</td><td>PCIe 双通道</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>网络接口</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>设备型号</th><th>类型ID</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>CANETUDP / CANETE</td><td>12</td><td>CAN-Ethernet UDP</td></tr>
+      <tr><td>CANETTCP</td><td>17</td><td>CAN-Ethernet TCP</td></tr>
+      <tr><td>WIFICAN_TCP</td><td>25</td><td>WiFi CAN TCP</td></tr>
+      <tr><td>WIFICAN_UDP</td><td>26</td><td>WiFi CAN UDP</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>其他接口</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>设备型号</th><th>类型ID</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>CAN232</td><td>6</td><td>RS232 转 CAN</td></tr>
+      <tr><td>CANLITE</td><td>8</td><td>轻量级 CAN</td></tr>
+      <tr><td>ISA9620</td><td>9</td><td>ISA 总线</td></tr>
+      <tr><td>PC104CAN / PC104CAN2</td><td>11 / 15</td><td>PC104 总线</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <blockquote><strong>日常使用推荐</strong>：USBCAN-II（类型ID=4），双通道，驱动稳定，免外部供电。</blockquote>
+
+  <hr>
+
+  <h2>二、硬件接线</h2>
+
+  <h3>2.1 CAN 总线接口定义</h3>
+  <p>周立功 USBCAN 系列设备使用 DB9 公头接口，引脚定义如下：</p>
+<pre data-lang="text"><code>DB9 公头（设备侧）正视图：
+
+  ┌─────────────────────┐
+  │  1   2   3   4   5  │
+  │    6   7   8   9    │
+  └─────────────────────┘
+
+引脚定义：
+  Pin 2 — CAN_L（CAN 低）
+  Pin 7 — CAN_H（CAN 高）
+  Pin 3 — GND（信号地，可选）
+  其余引脚悬空</code></pre>
+
+  <h3>2.2 与 ECU 接线</h3>
+<pre data-lang="text"><code>USBCAN 设备          ECU / 目标设备
+─────────────        ──────────────
+  Pin 7 (CAN_H) ──── CAN_H
+  Pin 2 (CAN_L) ──── CAN_L
+  Pin 3 (GND)   ──── GND（建议连接，减少共模干扰）</code></pre>
+
+  <h3>2.3 终端电阻</h3>
+  <p>CAN 总线两端各需接 <strong>120Ω 终端电阻</strong>：</p>
+<pre data-lang="text"><code>USBCAN ──[120Ω]── CAN 总线 ──[120Ω]── ECU</code></pre>
+  <ul>
+    <li>USBCAN-II 设备内置终端电阻开关，拨到 ON 位置即可启用</li>
+    <li>若总线上已有终端电阻，不要重复添加（会导致阻抗过低，通信异常）</li>
+    <li>短距离（&lt; 1m）测试时可不接终端电阻</li>
+  </ul>
+
+  <h3>2.4 双通道设备通道选择</h3>
+  <p>USBCAN-II 有两个 DB9 接口（CH0 和 CH1），软件中通道编号从 0 开始：</p>
+  <ul>
+    <li>通道 0 → 设备上标注 CAN1 的接口</li>
+    <li>通道 1 → 设备上标注 CAN2 的接口</li>
+  </ul>
+
+  <hr>
+
+  <h2>三、软件配置步骤</h2>
+
+  <h3>3.1 设备连接配置</h3>
+  <p>在主窗口工具栏依次配置：</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>配置项</th><th>说明</th><th>常用值</th></tr></thead>
+    <tbody>
+      <tr><td>设备类型</td><td>下拉选择硬件型号</td><td>USBCAN-II</td></tr>
+      <tr><td>设备索引</td><td>同型号多设备时区分，从 0 开始</td><td>0</td></tr>
+      <tr><td>CAN 通道</td><td>选择使用哪个通道</td><td>0（CH1）</td></tr>
+      <tr><td>波特率</td><td>必须与总线一致</td><td>500Kbps</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>3.2 波特率配置</h3>
+  <p>软件支持以下波特率，对应的寄存器值（Timing0/Timing1）：</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>波特率</th><th>Timing0</th><th>Timing1</th><th>适用场景</th></tr></thead>
+    <tbody>
+      <tr><td>1000 Kbps</td><td>0x00</td><td>0x14</td><td>高速短距离</td></tr>
+      <tr><td>800 Kbps</td><td>0x00</td><td>0x16</td><td>高速</td></tr>
+      <tr><td><strong>500 Kbps</strong></td><td><strong>0x00</strong></td><td><strong>0x1C</strong></td><td><strong>汽车诊断最常用</strong></td></tr>
+      <tr><td>250 Kbps</td><td>0x01</td><td>0x1C</td><td>标准汽车 CAN</td></tr>
+      <tr><td>125 Kbps</td><td>0x03</td><td>0x1C</td><td>低速 CAN</td></tr>
+      <tr><td>100 Kbps</td><td>0x04</td><td>0x1C</td><td>低速</td></tr>
+      <tr><td>50 Kbps</td><td>0x09</td><td>0x1C</td><td>低速</td></tr>
+      <tr><td>20 Kbps</td><td>0x18</td><td>0x1C</td><td>极低速</td></tr>
+      <tr><td>10 Kbps</td><td>0x31</td><td>0x1C</td><td>极低速</td></tr>
+      <tr><td>5 Kbps</td><td>0xBF</td><td>0xFF</td><td>最低速</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <blockquote>汽车 ECU 诊断通常使用 <strong>500 Kbps</strong>，部分车型使用 250 Kbps，请以 ECU 规格书为准。</blockquote>
+
+  <h3>3.3 CAN ID 配置</h3>
+  <p>在「自动诊断」对话框中配置：</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>配置项</th><th>说明</th><th>典型值（UDS）</th></tr></thead>
+    <tbody>
+      <tr><td>请求 CAN ID</td><td>ECU 发出的诊断请求帧 ID</td><td>0x7E0</td></tr>
+      <tr><td>响应 CAN ID</td><td>软件模拟 ECU 回复的帧 ID</td><td>0x7E8</td></tr>
+      <tr><td>启动 CAN ID</td><td>触发诊断流程的起始帧 ID</td><td>0x7DF（广播）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <blockquote>UDS 标准 CAN ID 分配：物理寻址 0x7E0~0x7E7（请求），0x7E8~0x7EF（响应）；功能寻址 0x7DF。</blockquote>
+
+  <h3>3.4 验收码和屏蔽码</h3>
+  <p>控制硬件层 CAN ID 过滤（在 <code>VCI_INIT_CONFIG</code> 中配置）：</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>参数</th><th>说明</th><th>默认值</th></tr></thead>
+    <tbody>
+      <tr><td>AccCode</td><td>验收码</td><td>0x00000000</td></tr>
+      <tr><td>AccMask</td><td>屏蔽码</td><td>0xFFFFFFFF（接收全部）</td></tr>
+      <tr><td>Filter</td><td>过滤方式</td><td>1（单滤波）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>屏蔽码 0xFFFFFFFF 表示接收所有 CAN ID，通常保持默认即可，使用软件层过滤器（FilterDialog）进行精细过滤。</p>
+
+  <hr>
+
+  <h2>四、CAN 初始化流程</h2>
+  <p>软件连接设备时按以下顺序调用 API：</p>
+<pre data-lang="shell"><code>1. VCI_OpenDevice(DevType, DevIndex, 0)
+   └─ 打开设备，建立 USB 连接
+
+2. VCI_InitCAN(DevType, DevIndex, Channel, &amp;config)
+   └─ 配置波特率、验收码、过滤方式
+
+3. VCI_StartCAN(DevType, DevIndex, Channel)
+   └─ 启动 CAN 控制器，开始收发
+
+4. MyCanThread::start()
+   └─ 启动接收线程，每 20μs 轮询一次</code></pre>
+
+  <p>断开时：</p>
+<pre data-lang="shell"><code>VCI_CloseDevice(DevType, DevIndex)
+└─ 关闭设备，停止所有通道</code></pre>
+
+  <hr>
+
+  <h2>五、常见问题</h2>
+
+  <h3>Q1：连接设备后提示"打开设备错误"</h3>
+  <p><strong>原因</strong>：</p>
+  <ul>
+    <li>设备未插入或 USB 连接不稳定</li>
+    <li>驱动未安装（需安装周立功官方驱动）</li>
+    <li>设备已被其他程序占用</li>
+  </ul>
+  <p><strong>解决</strong>：</p>
+  <ol>
+    <li>检查设备管理器中是否出现 USBCAN 设备</li>
+    <li>重新安装周立功驱动（<code>ControlCAN.dll</code> 同目录下的驱动安装包）</li>
+    <li>关闭其他 CAN 工具软件</li>
+  </ol>
+
+  <h3>Q2：设备打开成功但收不到数据</h3>
+  <p><strong>原因</strong>：</p>
+  <ul>
+    <li>波特率与总线不匹配</li>
+    <li>终端电阻缺失或过多</li>
+    <li>CAN_H/CAN_L 接反</li>
+  </ul>
+  <p><strong>解决</strong>：</p>
+  <ol>
+    <li>用示波器确认总线波特率</li>
+    <li>检查终端电阻（总线两端各 120Ω，并联后约 60Ω）</li>
+    <li>交换 CAN_H 和 CAN_L 接线</li>
+  </ol>
+
+  <h3>Q3：总线报 ERR_CAN_BUSOFF</h3>
+  <p><strong>原因</strong>：总线错误计数超过阈值，控制器进入 Bus-Off 状态</p>
+  <p><strong>解决</strong>：</p>
+  <ol>
+    <li>断开设备重新连接（软件会重新初始化）</li>
+    <li>检查总线物理连接和终端电阻</li>
+    <li>确认总线上没有其他设备发送错误帧</li>
+  </ol>
+
+  <h3>Q4：发送帧失败（ERROR_SEND）</h3>
+  <p><strong>原因</strong>：</p>
+  <ul>
+    <li>总线处于 Bus-Off 状态</li>
+    <li>发送缓冲区满</li>
+    <li>总线上没有其他节点应答（ACK 错误）</li>
+  </ul>
+  <p><strong>解决</strong>：</p>
+  <ol>
+    <li>确认总线上至少有一个其他 CAN 节点在线</li>
+    <li>重新初始化设备</li>
+    <li>降低发送频率</li>
+  </ol>
+
+  <hr>
+
+  <h2>六、发送类型说明</h2>
+  <p>软件支持四种发送模式（<code>SendType</code> 字段）：</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>值</th><th>模式</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>正常发送</td><td>标准发送，等待 ACK</td></tr>
+      <tr><td>1</td><td>单次发送</td><td>只发送一次，不重试</td></tr>
+      <tr><td>2</td><td>自发自收</td><td>发送后自己接收（回环测试）</td></tr>
+      <tr><td>3</td><td>单次自发自收</td><td>单次回环测试</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <blockquote>正常使用选 <strong>0（正常发送）</strong>，回环测试时选 2。</blockquote>
+
+  </div><!-- #main-content -->
+
+  <div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+
+<script>
+function copyContent() {
+  const el = document.getElementById('main-content');
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(function() {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '复制';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(function() {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '复制失败';
+    setTimeout(function() { btn.textContent = '复制'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

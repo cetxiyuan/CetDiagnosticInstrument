@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>插件开发指南</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #f5f6f8;
+    color: #1e2329;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .page-wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  .doc-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .doc-header h1 {
+    margin: 0;
+    font-size: 1.9em;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.3;
+    flex: 1;
+  }
+  #copy-btn {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    background: #0969da;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  #copy-btn:hover { background: #0753b0; }
+  #copy-btn.copied { background: #2da44e; }
+  .doc-meta {
+    color: #57606a;
+    font-size: 13px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #d0d7de;
+  }
+  .doc-meta strong { color: #444; }
+  hr {
+    border: none;
+    border-top: 1px solid #d0d7de;
+    margin: 28px 0;
+  }
+  h2 {
+    font-size: 1.35em;
+    font-weight: 700;
+    color: #0969da;
+    margin: 36px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #dbeafe;
+  }
+  h3 {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #1e2329;
+    margin: 24px 0 8px;
+  }
+  h4 {
+    font-size: 1em;
+    font-weight: 700;
+    color: #444d56;
+    margin: 18px 0 6px;
+  }
+  p { margin: 8px 0 12px; }
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+  }
+  .table-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 32px; height: 100%;
+    background: linear-gradient(to right, transparent, rgba(245,246,248,0.85));
+    pointer-events: none;
+    border-radius: 0 6px 6px 0;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 320px;
+    font-size: 14px;
+  }
+  th {
+    background: #eef2f7;
+    color: #1e2329;
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 14px;
+    border: 1px solid #d0d7de;
+  }
+  td {
+    padding: 7px 14px;
+    border: 1px solid #d0d7de;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8f9fb; }
+  pre {
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 12px 0;
+    position: relative;
+  }
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 6px; right: 10px;
+    font-size: 11px;
+    font-family: "Segoe UI", sans-serif;
+    color: #8c959f;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  code {
+    font-family: "Consolas", "Fira Mono", "Courier New", monospace;
+  }
+  p code, li code, td code {
+    background: #eef2f7;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.92em;
+    color: #c0392b;
+  }
+  blockquote {
+    margin: 14px 0;
+    padding: 10px 16px;
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 6px 6px 0;
+    color: #7c6200;
+    font-size: 14px;
+  }
+  ul, ol { margin: 8px 0 12px; padding-left: 24px; }
+  li { margin: 4px 0; }
+  strong { color: #111; }
+  .doc-footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid #d0d7de;
+    font-size: 12px;
+    color: #8c959f;
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    .page-wrapper { padding: 16px 12px 48px; }
+    .doc-header { flex-direction: column; }
+    .doc-header h1 { font-size: 1.4em; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="doc-header">
+    <h1>插件开发指南</h1>
+    <button id="copy-btn" onclick="copyContent()">复制</button>
+  </div>
+  <div class="doc-meta">
+    <strong>适用版本</strong>：CetDiagnosticInstrument V4.3.1 &nbsp;|&nbsp;
+    <strong>更新日期</strong>：2026-05-11
+  </div>
+  <p>本文档说明如何为 CetDiagnosticInstrument 开发扩展插件。软件通过 Qt 插件机制加载 <code>CetProductWizard.dll</code>，该 DLL 需实现四个插件接口。</p>
+
+  <div id="main-content">
+
+  <h2>一、插件架构概述</h2>
+<pre data-lang="text"><code>CetDiagnosticInstrument.exe
+  │
+  └─ QPluginLoader::load("CetProductWizard.dll")
+       │
+       ├─ qobject_cast&lt;CetLicenseInterface*&gt;()   授权激活
+       ├─ qobject_cast&lt;CetUpdateInterface*&gt;()    版本更新
+       ├─ qobject_cast&lt;CetLogManagerInterface*&gt;() 日志管理
+       └─ qobject_cast&lt;CetProgressInterface*&gt;()  进度条（预留）</code></pre>
+  <p>主程序在启动时加载 <code>CetProductWizard.dll</code>，通过 <code>qobject_cast</code> 获取各接口指针。插件 DLL 中的一个类需同时实现全部四个接口（或分别实现，视 DLL 内部设计而定）。</p>
+
+  <hr>
+
+  <h2>二、开发环境要求</h2>
+  <ul>
+    <li>Qt 5.15.2 MinGW 32-bit（<strong>必须与主程序版本完全一致</strong>）</li>
+    <li>编译器：MinGW 32-bit（与主程序相同工具链）</li>
+    <li>构建类型：动态库（<code>.dll</code>）</li>
+    <li>输出文件名：<code>CetProductWizard.dll</code></li>
+  </ul>
+  <blockquote>Qt 插件对 Qt 版本和编译器版本敏感，版本不匹配会导致 <code>QPluginLoader::load()</code> 失败。</blockquote>
+
+  <hr>
+
+  <h2>三、接口定义</h2>
+  <p>所有接口头文件位于主程序 <code>mainwindow/</code> 目录下，开发插件时需复制这些头文件。</p>
+
+  <h3>3.1 CetLicenseInterface — 授权激活</h3>
+  <p><strong>头文件</strong>：<code>cetlicenseinterface.h</code></p>
+<pre data-lang="cpp"><code>#include &lt;QObject&gt;
+#include &lt;QString&gt;
+
+class CetLicenseInterface
+{
+public:
+    virtual ~CetLicenseInterface() { }
+
+    enum AcitavteResult {
+        ACTIVATE_CANCEL = 0,  // 用户取消激活
+        ACTIVATE_OK,          // 激活成功
+        ACTIVATE_ER           // 激活失败（授权无效）
+    };
+
+    // 初始化授权模块（主程序启动时调用，传入产品名称）
+    virtual void initialize(const QString &amp;productId) = 0;
+
+    // 静默激活（不弹窗，适合自动激活场景）
+    // 返回值：AcitavteResult 枚举值
+    virtual int activate() = 0;
+
+    // 弹窗激活（显示激活对话框，用户手动输入授权码）
+    // 返回值：AcitavteResult 枚举值
+    virtual int activateWindow() = 0;
+
+    // 获取激活结果的文字描述
+    virtual QString resultString() = 0;
+
+    // 获取产品固钥（硬件绑定标识）
+    virtual QString solidKey() = 0;
+};
+
+Q_DECLARE_INTERFACE(CetLicenseInterface, "org.qter.plugin.CetLicenseInterface")</code></pre>
+  <p><strong>调用时序</strong>：</p>
+<pre data-lang="text"><code>主程序启动
+  → initialize(PRODUCT_NAME)   传入产品名称，初始化授权模块
+  → activate()                 尝试静默激活
+  → 若失败 → activateWindow()  弹窗让用户激活
+  → resultString()             获取结果描述，显示在状态栏</code></pre>
+  <p><strong>实现要点</strong>：</p>
+  <ul>
+    <li><code>initialize()</code> 应完成授权文件读取、网络授权服务连接等初始化工作</li>
+    <li><code>solidKey()</code> 返回与本机硬件绑定的唯一标识（如 CPU ID、MAC 地址的哈希值）</li>
+    <li><code>activate()</code> 失败时不应弹出任何 UI，直接返回 <code>ACTIVATE_ER</code></li>
+  </ul>
+
+  <hr>
+
+  <h3>3.2 CetUpdateInterface — 版本更新</h3>
+  <p><strong>头文件</strong>：<code>cetupdateinterface.h</code></p>
+<pre data-lang="cpp"><code>#include &lt;QObject&gt;
+#include &lt;QString&gt;
+
+typedef void (*callback_t)(void);
+
+class CetUpdateInterface
+{
+public:
+    virtual ~CetUpdateInterface() { }
+
+    // 检测服务器是否有新版本
+    // appName:    应用名称（如 "CetDiagnosticInstrument"）
+    // appVersion: 当前版本号（如 "4.3.1"）
+    // callback:   检测完成后的回调函数（可为 nullptr）
+    virtual void checkUpdate(const QString &amp;appName,
+                             const QString &amp;appVersion,
+                             callback_t callback = nullptr) = 0;
+
+    // 查询是否正在更新，若是则返回新版本号
+    // newVersion: 输出参数，新版本号字符串
+    // 返回值：true = 正在更新，false = 未在更新
+    virtual bool inUpdating(QString &amp;newVersion) = 0;
+};
+
+Q_DECLARE_INTERFACE(CetUpdateInterface, "org.qter.plugin.CetUpdateInterface")</code></pre>
+  <p><strong>调用时序</strong>：</p>
+<pre data-lang="text"><code>主程序启动后（延迟调用）
+  → checkUpdate(APP_NAME, VERSION, callback)
+  → 若有新版本，插件自行弹窗提示用户下载
+  → 主程序可通过 inUpdating() 查询更新状态</code></pre>
+  <p><strong>实现要点</strong>：</p>
+  <ul>
+    <li><code>checkUpdate()</code> 应异步执行（在内部线程中请求服务器），不阻塞主线程</li>
+    <li>检测完成后调用 <code>callback</code>（若不为 nullptr）通知主程序</li>
+    <li>更新下载和安装逻辑由插件自行管理</li>
+  </ul>
+
+  <hr>
+
+  <h3>3.3 CetLogManagerInterface — 日志管理</h3>
+  <p><strong>头文件</strong>：<code>cetlogmanagerinterface.h</code></p>
+<pre data-lang="cpp"><code>#include &lt;QObject&gt;
+
+class CetLogManagerInterface
+{
+public:
+    virtual ~CetLogManagerInterface() { }
+
+    // 显示日志管理控制窗口
+    virtual void show() = 0;
+};
+
+Q_DECLARE_INTERFACE(CetLogManagerInterface, "org.qter.plugin.CetLogManagerInterface")</code></pre>
+  <p><strong>调用时序</strong>：</p>
+<pre data-lang="text"><code>用户点击菜单「日志管理」
+  → m_cetLogManagerInterface-&gt;show()
+  → 插件弹出日志管理窗口</code></pre>
+  <p><strong>实现要点</strong>：</p>
+  <ul>
+    <li><code>show()</code> 应弹出一个独立的日志管理对话框或窗口</li>
+    <li>日志内容由插件自行管理（可读取主程序写入的日志文件）</li>
+  </ul>
+
+  <hr>
+
+  <h3>3.4 CetProgressInterface — 进度条（预留）</h3>
+  <p><strong>头文件</strong>：<code>cetprogressinterface.h</code></p>
+<pre data-lang="cpp"><code>#include &lt;QObject&gt;
+
+class CetProgressInterface
+{
+public:
+    virtual ~CetProgressInterface() { }
+    // 当前为空接口，预留扩展
+};
+
+Q_DECLARE_INTERFACE(CetProgressInterface, "org.qter.plugin.CetProgressInterface")</code></pre>
+  <p>当前接口无任何方法，仅作为扩展预留。实现时继承该接口并提供空实现即可。</p>
+
+  <hr>
+
+  <h2>四、插件实现模板</h2>
+
+  <h3>4.1 项目结构</h3>
+<pre data-lang="cpp"><code>CetProductWizard/
+├── CetProductWizard.pro        # qmake 项目文件
+├── cetproductwizard.h          # 插件主类头文件
+├── cetproductwizard.cpp        # 插件主类实现
+├── cetlicenseinterface.h       # 复制自主程序
+├── cetupdateinterface.h        # 复制自主程序
+├── cetlogmanagerinterface.h    # 复制自主程序
+└── cetprogressinterface.h      # 复制自主程序</code></pre>
+
+  <h3>4.2 .pro 文件</h3>
+<pre data-lang="qmake"><code>QT += core gui widgets network
+
+TEMPLATE = lib
+CONFIG += plugin
+
+TARGET = CetProductWizard
+
+HEADERS += \
+    cetproductwizard.h \
+    cetlicenseinterface.h \
+    cetupdateinterface.h \
+    cetlogmanagerinterface.h \
+    cetprogressinterface.h
+
+SOURCES += cetproductwizard.cpp</code></pre>
+
+  <h3>4.3 插件主类</h3>
+<pre data-lang="cpp"><code>// cetproductwizard.h
+#ifndef CETPRODUCTWIZARD_H
+#define CETPRODUCTWIZARD_H
+
+#include &lt;QObject&gt;
+#include "cetlicenseinterface.h"
+#include "cetupdateinterface.h"
+#include "cetlogmanagerinterface.h"
+#include "cetprogressinterface.h"
+
+class CetProductWizard : public QObject,
+                         public CetLicenseInterface,
+                         public CetUpdateInterface,
+                         public CetLogManagerInterface,
+                         public CetProgressInterface
+{
+    Q_OBJECT
+    Q_PLUGIN_METADATA(IID "org.qter.plugin.CetProductWizard")
+    Q_INTERFACES(CetLicenseInterface
+                 CetUpdateInterface
+                 CetLogManagerInterface
+                 CetProgressInterface)
+
+public:
+    explicit CetProductWizard(QObject *parent = nullptr);
+
+    // CetLicenseInterface
+    void initialize(const QString &amp;productId) override;
+    int activate() override;
+    int activateWindow() override;
+    QString resultString() override;
+    QString solidKey() override;
+
+    // CetUpdateInterface
+    void checkUpdate(const QString &amp;appName,
+                     const QString &amp;appVersion,
+                     callback_t callback = nullptr) override;
+    bool inUpdating(QString &amp;newVersion) override;
+
+    // CetLogManagerInterface
+    void show() override;
+
+private:
+    QString m_productId;
+    QString m_solidKey;
+    int m_activateResult = ACTIVATE_CANCEL;
+};
+
+#endif // CETPRODUCTWIZARD_H</code></pre>
+
+<pre data-lang="cpp"><code>// cetproductwizard.cpp
+#include "cetproductwizard.h"
+#include &lt;QMessageBox&gt;
+
+CetProductWizard::CetProductWizard(QObject *parent)
+    : QObject(parent)
+{
+}
+
+void CetProductWizard::initialize(const QString &amp;productId)
+{
+    m_productId = productId;
+    // TODO: 读取授权文件，连接授权服务器
+    // 生成本机固钥
+    m_solidKey = "YOUR-SOLID-KEY-GENERATION-LOGIC";
+}
+
+int CetProductWizard::activate()
+{
+    // TODO: 实现静默激活逻辑
+    // 例如：检查本地授权文件是否有效
+    m_activateResult = ACTIVATE_OK; // 示例：直接返回成功
+    return m_activateResult;
+}
+
+int CetProductWizard::activateWindow()
+{
+    // TODO: 弹出激活对话框
+    // 用户输入激活码后验证
+    m_activateResult = ACTIVATE_OK;
+    return m_activateResult;
+}
+
+QString CetProductWizard::resultString()
+{
+    switch (m_activateResult) {
+        case ACTIVATE_OK:     return "授权激活成功";
+        case ACTIVATE_CANCEL: return "激活已取消";
+        case ACTIVATE_ER:     return "授权激活失败，请检查授权码";
+        default:              return "未知状态";
+    }
+}
+
+QString CetProductWizard::solidKey()
+{
+    return m_solidKey;
+}
+
+void CetProductWizard::checkUpdate(const QString &amp;appName,
+                                    const QString &amp;appVersion,
+                                    callback_t callback)
+{
+    Q_UNUSED(appName)
+    Q_UNUSED(appVersion)
+    // TODO: 异步请求更新服务器
+    // 完成后调用 callback（若不为 nullptr）
+    if (callback) {
+        callback();
+    }
+}
+
+bool CetProductWizard::inUpdating(QString &amp;newVersion)
+{
+    Q_UNUSED(newVersion)
+    return false; // 示例：未在更新
+}
+
+void CetProductWizard::show()
+{
+    // TODO: 显示日志管理窗口
+    QMessageBox::information(nullptr, "日志管理", "日志管理功能");
+}</code></pre>
+
+  <hr>
+
+  <h2>五、插件部署</h2>
+  <p>编译完成后，将 <code>CetProductWizard.dll</code> 放置在以下位置之一：</p>
+  <ol>
+    <li>
+      <strong>与主程序同目录</strong>（推荐）：
+<pre data-lang="text"><code>CetDiagnosticInstrument-Release/
+├── CetDiagnosticInstrument.exe
+└── CetProductWizard.dll          ← 放这里</code></pre>
+    </li>
+    <li>
+      <strong>plugins 子目录</strong>（若主程序配置了插件搜索路径）：
+<pre data-lang="text"><code>CetDiagnosticInstrument-Release/
+├── CetDiagnosticInstrument.exe
+└── plugins/
+    └── CetProductWizard.dll</code></pre>
+    </li>
+  </ol>
+
+  <hr>
+
+  <h2>六、调试技巧</h2>
+
+  <h3>6.1 确认插件加载成功</h3>
+  <p>在主程序中，插件加载失败时会静默处理（接口指针为 nullptr）。可在插件构造函数中加入日志输出确认加载：</p>
+<pre data-lang="cpp"><code>CetProductWizard::CetProductWizard(QObject *parent) : QObject(parent)
+{
+    qDebug() &lt;&lt; "CetProductWizard plugin loaded successfully";
+}</code></pre>
+
+  <h3>6.2 常见加载失败原因</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>原因</th><th>现象</th><th>解决</th></tr></thead>
+    <tbody>
+      <tr><td>Qt 版本不匹配</td><td><code>QPluginLoader::errorString()</code> 报版本错误</td><td>使用相同 Qt 5.15.2 MinGW 32-bit 编译</td></tr>
+      <tr><td>接口 IID 不匹配</td><td><code>qobject_cast</code> 返回 nullptr</td><td>检查 <code>Q_INTERFACES</code> 声明和接口头文件</td></tr>
+      <tr><td>依赖 DLL 缺失</td><td>加载时崩溃或报错</td><td>确保插件依赖的 DLL 都在同一目录</td></tr>
+      <tr><td>32/64 位不匹配</td><td>加载失败</td><td>主程序是 32-bit，插件也必须编译为 32-bit</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>6.3 接口 IID 核对</h3>
+  <p>确保插件中 <code>Q_INTERFACES</code> 声明的 IID 与接口头文件中 <code>Q_DECLARE_INTERFACE</code> 完全一致：</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>接口</th><th>IID</th></tr></thead>
+    <tbody>
+      <tr><td>CetLicenseInterface</td><td><code>org.qter.plugin.CetLicenseInterface</code></td></tr>
+      <tr><td>CetUpdateInterface</td><td><code>org.qter.plugin.CetUpdateInterface</code></td></tr>
+      <tr><td>CetLogManagerInterface</td><td><code>org.qter.plugin.CetLogManagerInterface</code></td></tr>
+      <tr><td>CetProgressInterface</td><td><code>org.qter.plugin.CetProgressInterface</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  </div><!-- #main-content -->
+
+  <div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+
+<script>
+function copyContent() {
+  const el = document.getElementById('main-content');
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(function() {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '复制';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(function() {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '复制失败';
+    setTimeout(function() { btn.textContent = '复制'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>
