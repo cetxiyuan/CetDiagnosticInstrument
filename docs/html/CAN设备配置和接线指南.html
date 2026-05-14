@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAN 设备配置和接线指南</title>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<style>
+/* ── 页面基础 ── */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background: #fafafa;
+  color: #1e2a3e;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+#page-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* ── 顶部工具栏 ── */
+#toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+#btn-copy-all {
+  padding: 6px 16px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+#btn-copy-all:hover { background: #2563eb; }
+
+/* ── 标题 ── */
+#doc-content h1 { font-size: 1.9em; border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px; margin-top: 0; color: #1e2a3e; }
+#doc-content h2 { font-size: 1.45em; border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4px; margin-top: 2em; color: #1e2a3e; }
+#doc-content h3 { font-size: 1.2em; margin-top: 1.6em; color: #2d3748; }
+#doc-content h4 { font-size: 1.05em; margin-top: 1.4em; color: #2d3748; }
+
+/* ── 段落 & 列表 ── */
+#doc-content p  { margin: 0.8em 0; }
+#doc-content ul, #doc-content ol { padding-left: 1.6em; margin: 0.6em 0; }
+#doc-content li { margin: 0.3em 0; }
+
+/* ── 表格 ── */
+#doc-content table {
+  width: 100%; border-collapse: collapse;
+  margin: 1.2em 0; font-size: 0.93em;
+  background: #f6f8fa;
+}
+#doc-content th {
+  background: #edf2f7; color: #2d3748;
+  padding: 8px 12px; text-align: left;
+  border: 1px solid #e2e8f0;
+}
+#doc-content td {
+  padding: 7px 12px; border: 1px solid #e2e8f0; vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f0f4f8; }
+
+/* ── 引用块 ── */
+#doc-content blockquote {
+  margin: 1em 0; padding: 10px 16px;
+  background: #f0f4f8; border-left: 4px solid #3b82f6;
+  color: #3b3f46; border-radius: 0 4px 4px 0;
+}
+
+/* ── 行内代码（覆盖 hljs 深色主题） ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* ── 代码块容器 ── */
+#doc-content pre {
+  position: relative;
+  border-radius: 8px;
+  margin: 1.2em 0;
+  overflow-x: auto;
+}
+/* 默认浅色文字兜底（hljs 未能识别时） */
+#doc-content pre code {
+  color: #abb2bf;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  display: block;
+  padding: 1em 1.2em;
+}
+
+/* ── 代码块复制按钮 ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+#doc-content pre:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+
+/* ── 水平线 ── */
+#doc-content hr {
+  border: none; border-top: 1px solid #e2e8f0; margin: 2em 0;
+}
+
+/* ── 图片 ── */
+#doc-content img {
+  max-width: 100%; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+/* ── 页脚 ── */
+#doc-footer {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ── 复制提示浮层 ── */
+#copy-toast {
+  position: fixed;
+  bottom: 32px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; color: #f1f5f9;
+  padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+  z-index: 9999;
+}
+#copy-toast.show { opacity: 1; }
+
+/* ── 响应式 ── */
+@media (max-width: 640px) {
+  #page-wrap { padding: 16px 14px 48px; }
+  #doc-content h1 { font-size: 1.5em; }
+  #doc-content h2 { font-size: 1.25em; }
+}
+</style>
+</head>
+<body>
+<div id="page-wrap">
+  <div id="toolbar">
+    <button id="btn-copy-all">📄 复制全文</button>
+  </div>
+  <div id="doc-content">
+<h1 id="can">CAN 设备配置和接线指南</h1>
+<p><strong>适用版本</strong>: CetDiagnosticInstrument V4.3.1<br />
+<strong>适用硬件</strong>: 周立功 USBCAN 系列设备<br />
+<strong>更新日期</strong>: 2026-05-11</p>
+<hr />
+<h2 id="_1">一、支持的设备型号</h2>
+<p>软件通过 <code>ControlCAN.dll</code> 驱动以下周立功设备：</p>
+<h3 id="usb">USB 接口（推荐）</h3>
+<table>
+<thead>
+<tr>
+<th>设备型号</th>
+<th>类型ID</th>
+<th>CAN通道数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USBCAN-I</td>
+<td>3</td>
+<td>1</td>
+<td>单通道，基础款</td>
+</tr>
+<tr>
+<td>USBCAN-II / USBCAN-2A</td>
+<td>4</td>
+<td>2</td>
+<td>双通道，最常用</td>
+</tr>
+<tr>
+<td>USBCAN-E-U</td>
+<td>20</td>
+<td>1</td>
+<td>增强型单通道</td>
+</tr>
+<tr>
+<td>USBCAN-2E-U</td>
+<td>21</td>
+<td>2</td>
+<td>增强型双通道</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pcipcie">PCI/PCIe 接口</h3>
+<table>
+<thead>
+<tr>
+<th>设备型号</th>
+<th>类型ID</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCI5121</td>
+<td>1</td>
+<td>PCI 单通道</td>
+</tr>
+<tr>
+<td>PCI9810</td>
+<td>2</td>
+<td>PCI 双通道</td>
+</tr>
+<tr>
+<td>PCI9820 / PCI9820I</td>
+<td>5 / 16</td>
+<td>PCI 双通道增强</td>
+</tr>
+<tr>
+<td>PCI9840</td>
+<td>14</td>
+<td>PCI 四通道</td>
+</tr>
+<tr>
+<td>PCI5010U</td>
+<td>19</td>
+<td>PCI 单通道 USB供电</td>
+</tr>
+<tr>
+<td>PCI5020U</td>
+<td>22</td>
+<td>PCI 双通道 USB供电</td>
+</tr>
+<tr>
+<td>PCIe9120</td>
+<td>27</td>
+<td>PCIe 双通道</td>
+</tr>
+<tr>
+<td>PCIe9110</td>
+<td>28</td>
+<td>PCIe 单通道</td>
+</tr>
+<tr>
+<td>PCIe9140</td>
+<td>29</td>
+<td>PCIe 四通道</td>
+</tr>
+<tr>
+<td>PCIe9221 / PEC9920</td>
+<td>24 / 18</td>
+<td>PCIe 双通道</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_2">网络接口</h3>
+<table>
+<thead>
+<tr>
+<th>设备型号</th>
+<th>类型ID</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CANETUDP / CANETE</td>
+<td>12</td>
+<td>CAN-Ethernet UDP</td>
+</tr>
+<tr>
+<td>CANETTCP</td>
+<td>17</td>
+<td>CAN-Ethernet TCP</td>
+</tr>
+<tr>
+<td>WIFICAN_TCP</td>
+<td>25</td>
+<td>WiFi CAN TCP</td>
+</tr>
+<tr>
+<td>WIFICAN_UDP</td>
+<td>26</td>
+<td>WiFi CAN UDP</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_3">其他接口</h3>
+<table>
+<thead>
+<tr>
+<th>设备型号</th>
+<th>类型ID</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CAN232</td>
+<td>6</td>
+<td>RS232 转 CAN</td>
+</tr>
+<tr>
+<td>CANLITE</td>
+<td>8</td>
+<td>轻量级 CAN</td>
+</tr>
+<tr>
+<td>ISA9620</td>
+<td>9</td>
+<td>ISA 总线</td>
+</tr>
+<tr>
+<td>PC104CAN / PC104CAN2</td>
+<td>11 / 15</td>
+<td>PC104 总线</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>日常使用推荐</strong>：USBCAN-II（类型ID=4），双通道，驱动稳定，免外部供电。</p>
+</blockquote>
+<hr />
+<h2 id="_4">二、硬件接线</h2>
+<h3 id="21-can">2.1 CAN 总线接口定义</h3>
+<p>周立功 USBCAN 系列设备使用 DB9 公头接口，引脚定义如下：</p>
+<pre><code>DB9 公头（设备侧）正视图：
+
+  ┌─────────────────────┐
+  │  1   2   3   4   5  │
+  │    6   7   8   9    │
+  └─────────────────────┘
+
+引脚定义：
+  Pin 2 — CAN_L（CAN 低）
+  Pin 7 — CAN_H（CAN 高）
+  Pin 3 — GND（信号地，可选）
+  其余引脚悬空
+</code></pre>
+<h3 id="22-ecu">2.2 与 ECU 接线</h3>
+<pre><code>USBCAN 设备          ECU / 目标设备
+─────────────        ──────────────
+  Pin 7 (CAN_H) ──── CAN_H
+  Pin 2 (CAN_L) ──── CAN_L
+  Pin 3 (GND)   ──── GND（建议连接，减少共模干扰）
+</code></pre>
+<h3 id="23">2.3 终端电阻</h3>
+<p>CAN 总线两端各需接 <strong>120Ω 终端电阻</strong>：</p>
+<pre><code>USBCAN ──[120Ω]── CAN 总线 ──[120Ω]── ECU
+</code></pre>
+<ul>
+<li>USBCAN-II 设备内置终端电阻开关，拨到 ON 位置即可启用</li>
+<li>若总线上已有终端电阻，不要重复添加（会导致阻抗过低，通信异常）</li>
+<li>短距离（&lt; 1m）测试时可不接终端电阻</li>
+</ul>
+<h3 id="24">2.4 双通道设备通道选择</h3>
+<p>USBCAN-II 有两个 DB9 接口（CH0 和 CH1），软件中通道编号从 0 开始：<br />
+- 通道 0 → 设备上标注 CAN1 的接口<br />
+- 通道 1 → 设备上标注 CAN2 的接口</p>
+<hr />
+<h2 id="_5">三、软件配置步骤</h2>
+<h3 id="31">3.1 设备连接配置</h3>
+<p>在主窗口工具栏依次配置：</p>
+<table>
+<thead>
+<tr>
+<th>配置项</th>
+<th>说明</th>
+<th>常用值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备类型</td>
+<td>下拉选择硬件型号</td>
+<td>USBCAN-II</td>
+</tr>
+<tr>
+<td>设备索引</td>
+<td>同型号多设备时区分，从 0 开始</td>
+<td>0</td>
+</tr>
+<tr>
+<td>CAN 通道</td>
+<td>选择使用哪个通道</td>
+<td>0（CH1）</td>
+</tr>
+<tr>
+<td>波特率</td>
+<td>必须与总线一致</td>
+<td>500Kbps</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32">3.2 波特率配置</h3>
+<p>软件支持以下波特率，对应的寄存器值（Timing0/Timing1）：</p>
+<table>
+<thead>
+<tr>
+<th>波特率</th>
+<th>Timing0</th>
+<th>Timing1</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000 Kbps</td>
+<td>0x00</td>
+<td>0x14</td>
+<td>高速短距离</td>
+</tr>
+<tr>
+<td>800 Kbps</td>
+<td>0x00</td>
+<td>0x16</td>
+<td>高速</td>
+</tr>
+<tr>
+<td><strong>500 Kbps</strong></td>
+<td><strong>0x00</strong></td>
+<td><strong>0x1C</strong></td>
+<td><strong>汽车诊断最常用</strong></td>
+</tr>
+<tr>
+<td>250 Kbps</td>
+<td>0x01</td>
+<td>0x1C</td>
+<td>标准汽车 CAN</td>
+</tr>
+<tr>
+<td>125 Kbps</td>
+<td>0x03</td>
+<td>0x1C</td>
+<td>低速 CAN</td>
+</tr>
+<tr>
+<td>100 Kbps</td>
+<td>0x04</td>
+<td>0x1C</td>
+<td>低速</td>
+</tr>
+<tr>
+<td>50 Kbps</td>
+<td>0x09</td>
+<td>0x1C</td>
+<td>低速</td>
+</tr>
+<tr>
+<td>20 Kbps</td>
+<td>0x18</td>
+<td>0x1C</td>
+<td>极低速</td>
+</tr>
+<tr>
+<td>10 Kbps</td>
+<td>0x31</td>
+<td>0x1C</td>
+<td>极低速</td>
+</tr>
+<tr>
+<td>5 Kbps</td>
+<td>0xBF</td>
+<td>0xFF</td>
+<td>最低速</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>汽车 ECU 诊断通常使用 <strong>500 Kbps</strong>，部分车型使用 250 Kbps，请以 ECU 规格书为准。</p>
+</blockquote>
+<h3 id="33-can-id">3.3 CAN ID 配置</h3>
+<p>在「自动诊断」对话框中配置：</p>
+<table>
+<thead>
+<tr>
+<th>配置项</th>
+<th>说明</th>
+<th>典型值（UDS）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>请求 CAN ID</td>
+<td>ECU 发出的诊断请求帧 ID</td>
+<td>0x7E0</td>
+</tr>
+<tr>
+<td>响应 CAN ID</td>
+<td>软件模拟 ECU 回复的帧 ID</td>
+<td>0x7E8</td>
+</tr>
+<tr>
+<td>启动 CAN ID</td>
+<td>触发诊断流程的起始帧 ID</td>
+<td>0x7DF（广播）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>UDS 标准 CAN ID 分配：物理寻址 0x7E0~0x7E7（请求），0x7E8~0x7EF（响应）；功能寻址 0x7DF。</p>
+</blockquote>
+<h3 id="34">3.4 验收码和屏蔽码</h3>
+<p>控制硬件层 CAN ID 过滤（在 <code>VCI_INIT_CONFIG</code> 中配置）：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AccCode</td>
+<td>验收码</td>
+<td>0x00000000</td>
+</tr>
+<tr>
+<td>AccMask</td>
+<td>屏蔽码</td>
+<td>0xFFFFFFFF（接收全部）</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td>过滤方式</td>
+<td>1（单滤波）</td>
+</tr>
+</tbody>
+</table>
+<p>屏蔽码 0xFFFFFFFF 表示接收所有 CAN ID，通常保持默认即可，使用软件层过滤器（FilterDialog）进行精细过滤。</p>
+<hr />
+<h2 id="can_1">四、CAN 初始化流程</h2>
+<p>软件连接设备时按以下顺序调用 API：</p>
+<pre><code>1. VCI_OpenDevice(DevType, DevIndex, 0)
+   └─ 打开设备，建立 USB 连接
+
+2. VCI_InitCAN(DevType, DevIndex, Channel, &amp;config)
+   └─ 配置波特率、验收码、过滤方式
+
+3. VCI_StartCAN(DevType, DevIndex, Channel)
+   └─ 启动 CAN 控制器，开始收发
+
+4. MyCanThread::start()
+   └─ 启动接收线程，每 20μs 轮询一次
+</code></pre>
+<p>断开时：</p>
+<pre><code>VCI_CloseDevice(DevType, DevIndex)
+└─ 关闭设备，停止所有通道
+</code></pre>
+<hr />
+<h2 id="_6">五、常见问题</h2>
+<h3 id="q1">Q1：连接设备后提示"打开设备错误"</h3>
+<p><strong>原因</strong>：<br />
+- 设备未插入或 USB 连接不稳定<br />
+- 驱动未安装（需安装周立功官方驱动）<br />
+- 设备已被其他程序占用</p>
+<p><strong>解决</strong>：<br />
+1. 检查设备管理器中是否出现 USBCAN 设备<br />
+2. 重新安装周立功驱动（<code>ControlCAN.dll</code> 同目录下的驱动安装包）<br />
+3. 关闭其他 CAN 工具软件</p>
+<h3 id="q2">Q2：设备打开成功但收不到数据</h3>
+<p><strong>原因</strong>：<br />
+- 波特率与总线不匹配<br />
+- 终端电阻缺失或过多<br />
+- CAN_H/CAN_L 接反</p>
+<p><strong>解决</strong>：<br />
+1. 用示波器确认总线波特率<br />
+2. 检查终端电阻（总线两端各 120Ω，并联后约 60Ω）<br />
+3. 交换 CAN_H 和 CAN_L 接线</p>
+<h3 id="q3-err_can_busoff">Q3：总线报 ERR_CAN_BUSOFF</h3>
+<p><strong>原因</strong>：总线错误计数超过阈值，控制器进入 Bus-Off 状态</p>
+<p><strong>解决</strong>：<br />
+1. 断开设备重新连接（软件会重新初始化）<br />
+2. 检查总线物理连接和终端电阻<br />
+3. 确认总线上没有其他设备发送错误帧</p>
+<h3 id="q4error_send">Q4：发送帧失败（ERROR_SEND）</h3>
+<p><strong>原因</strong>：<br />
+- 总线处于 Bus-Off 状态<br />
+- 发送缓冲区满<br />
+- 总线上没有其他节点应答（ACK 错误）</p>
+<p><strong>解决</strong>：<br />
+1. 确认总线上至少有一个其他 CAN 节点在线<br />
+2. 重新初始化设备<br />
+3. 降低发送频率</p>
+<hr />
+<h2 id="_7">六、发送类型说明</h2>
+<p>软件支持四种发送模式（<code>SendType</code> 字段）：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>模式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>正常发送</td>
+<td>标准发送，等待 ACK</td>
+</tr>
+<tr>
+<td>1</td>
+<td>单次发送</td>
+<td>只发送一次，不重试</td>
+</tr>
+<tr>
+<td>2</td>
+<td>自发自收</td>
+<td>发送后自己接收（回环测试）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>单次自发自收</td>
+<td>单次回环测试</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>正常使用选 <strong>0（正常发送）</strong>，回环测试时选 2。</p>
+</blockquote>
+  </div>
+  <div id="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+
+<div id="copy-toast"></div>
+
+<script>
+// ── 初始化 highlight.js ──────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  hljs.highlightAll();
+
+  // ── 为每个代码块注入复制按钮 ─────────────────────────
+  document.querySelectorAll('#doc-content pre').forEach(function(pre) {
+    var btn = document.createElement('button');
+    btn.className = 'code-copy-btn';
+    btn.textContent = '📋 复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code');
+      var text = code ? code.innerText : pre.innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        btn.textContent = '✅ 已复制';
+        setTimeout(function() { btn.textContent = '📋 复制'; }, 1500);
+      }).catch(function() {
+        // 降级方案
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✅ 已复制';
+        setTimeout(function() { btn.textContent = '📋 复制'; }, 1500);
+      });
+    });
+    pre.appendChild(btn);
+  });
+
+  // ── 全文复制 ─────────────────────────────────────────
+  document.getElementById('btn-copy-all').addEventListener('click', function() {
+    var content = document.getElementById('doc-content');
+    // 收集纯文本，保留代码块缩进
+    var fullText = extractText(content);
+    navigator.clipboard.writeText(fullText).then(function() {
+      showToast('✅ 已复制全文');
+    }).catch(function() {
+      var ta = document.createElement('textarea');
+      ta.value = fullText;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('✅ 已复制全文');
+    });
+  });
+
+  function extractText(node) {
+    var buf = [];
+    node.childNodes.forEach(function(n) {
+      if (n.nodeType === Node.TEXT_NODE) {
+        buf.push(n.textContent);
+      } else if (n.nodeName === 'PRE') {
+        var code = n.querySelector('code');
+        buf.push('\n' + (code ? code.innerText : n.innerText) + '\n');
+      } else if (n.classList && n.classList.contains('code-copy-btn')) {
+        // 跳过复制按钮
+      } else {
+        buf.push(extractText(n));
+        if (['P','H1','H2','H3','H4','H5','H6','LI','TR','BLOCKQUOTE']
+            .indexOf(n.nodeName) !== -1) {
+          buf.push('\n');
+        }
+      }
+    });
+    return buf.join('');
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('copy-toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2000);
+  }
+});
+</script>
+</body>
+</html>

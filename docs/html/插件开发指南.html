@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>插件开发指南</title>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<style>
+/* ── 页面基础 ── */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background: #fafafa;
+  color: #1e2a3e;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+#page-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* ── 顶部工具栏 ── */
+#toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+#btn-copy-all {
+  padding: 6px 16px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+#btn-copy-all:hover { background: #2563eb; }
+
+/* ── 标题 ── */
+#doc-content h1 { font-size: 1.9em; border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px; margin-top: 0; color: #1e2a3e; }
+#doc-content h2 { font-size: 1.45em; border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4px; margin-top: 2em; color: #1e2a3e; }
+#doc-content h3 { font-size: 1.2em; margin-top: 1.6em; color: #2d3748; }
+#doc-content h4 { font-size: 1.05em; margin-top: 1.4em; color: #2d3748; }
+
+/* ── 段落 & 列表 ── */
+#doc-content p  { margin: 0.8em 0; }
+#doc-content ul, #doc-content ol { padding-left: 1.6em; margin: 0.6em 0; }
+#doc-content li { margin: 0.3em 0; }
+
+/* ── 表格 ── */
+#doc-content table {
+  width: 100%; border-collapse: collapse;
+  margin: 1.2em 0; font-size: 0.93em;
+  background: #f6f8fa;
+}
+#doc-content th {
+  background: #edf2f7; color: #2d3748;
+  padding: 8px 12px; text-align: left;
+  border: 1px solid #e2e8f0;
+}
+#doc-content td {
+  padding: 7px 12px; border: 1px solid #e2e8f0; vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f0f4f8; }
+
+/* ── 引用块 ── */
+#doc-content blockquote {
+  margin: 1em 0; padding: 10px 16px;
+  background: #f0f4f8; border-left: 4px solid #3b82f6;
+  color: #3b3f46; border-radius: 0 4px 4px 0;
+}
+
+/* ── 行内代码（覆盖 hljs 深色主题） ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* ── 代码块容器 ── */
+#doc-content pre {
+  position: relative;
+  border-radius: 8px;
+  margin: 1.2em 0;
+  overflow-x: auto;
+}
+/* 默认浅色文字兜底（hljs 未能识别时） */
+#doc-content pre code {
+  color: #abb2bf;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  display: block;
+  padding: 1em 1.2em;
+}
+
+/* ── 代码块复制按钮 ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+#doc-content pre:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+
+/* ── 水平线 ── */
+#doc-content hr {
+  border: none; border-top: 1px solid #e2e8f0; margin: 2em 0;
+}
+
+/* ── 图片 ── */
+#doc-content img {
+  max-width: 100%; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+/* ── 页脚 ── */
+#doc-footer {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ── 复制提示浮层 ── */
+#copy-toast {
+  position: fixed;
+  bottom: 32px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; color: #f1f5f9;
+  padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+  z-index: 9999;
+}
+#copy-toast.show { opacity: 1; }
+
+/* ── 响应式 ── */
+@media (max-width: 640px) {
+  #page-wrap { padding: 16px 14px 48px; }
+  #doc-content h1 { font-size: 1.5em; }
+  #doc-content h2 { font-size: 1.25em; }
+}
+</style>
+</head>
+<body>
+<div id="page-wrap">
+  <div id="toolbar">
+    <button id="btn-copy-all">📄 复制全文</button>
+  </div>
+  <div id="doc-content">
+<h1 id="_1">插件开发指南</h1>
+<p><strong>适用版本</strong>: CetDiagnosticInstrument V4.3.1<br />
+<strong>更新日期</strong>: 2026-05-11</p>
+<p>本文档说明如何为 CetDiagnosticInstrument 开发扩展插件。软件通过 Qt 插件机制加载 <code>CetProductWizard.dll</code>，该 DLL 需实现四个插件接口。</p>
+<hr />
+<h2 id="_2">一、插件架构概述</h2>
+<pre><code>CetDiagnosticInstrument.exe
+  │
+  └─ QPluginLoader::load(&quot;CetProductWizard.dll&quot;)
+       │
+       ├─ qobject_cast&lt;CetLicenseInterface*&gt;()   授权激活
+       ├─ qobject_cast&lt;CetUpdateInterface*&gt;()    版本更新
+       ├─ qobject_cast&lt;CetLogManagerInterface*&gt;() 日志管理
+       └─ qobject_cast&lt;CetProgressInterface*&gt;()  进度条（预留）
+</code></pre>
+<p>主程序在启动时加载 <code>CetProductWizard.dll</code>，通过 <code>qobject_cast</code> 获取各接口指针。插件 DLL 中的一个类需同时实现全部四个接口（或分别实现，视 DLL 内部设计而定）。</p>
+<hr />
+<h2 id="_3">二、开发环境要求</h2>
+<ul>
+<li>Qt 5.15.2 MinGW 32-bit（<strong>必须与主程序版本完全一致</strong>）</li>
+<li>编译器：MinGW 32-bit（与主程序相同工具链）</li>
+<li>构建类型：动态库（<code>.dll</code>）</li>
+<li>输出文件名：<code>CetProductWizard.dll</code></li>
+</ul>
+<blockquote>
+<p>Qt 插件对 Qt 版本和编译器版本敏感，版本不匹配会导致 <code>QPluginLoader::load()</code> 失败。</p>
+</blockquote>
+<hr />
+<h2 id="_4">三、接口定义</h2>
+<p>所有接口头文件位于主程序 <code>mainwindow/</code> 目录下，开发插件时需复制这些头文件。</p>
+<h3 id="31-cetlicenseinterface">3.1 CetLicenseInterface — 授权激活</h3>
+<p><strong>头文件</strong>：<code>cetlicenseinterface.h</code></p>
+<pre><code class="language-cpp">#include &lt;QObject&gt;
+#include &lt;QString&gt;
+
+class CetLicenseInterface
+{
+public:
+    virtual ~CetLicenseInterface() { }
+
+    enum AcitavteResult {
+        ACTIVATE_CANCEL = 0,  // 用户取消激活
+        ACTIVATE_OK,          // 激活成功
+        ACTIVATE_ER           // 激活失败（授权无效）
+    };
+
+    // 初始化授权模块（主程序启动时调用，传入产品名称）
+    virtual void initialize(const QString &amp;productId) = 0;
+
+    // 静默激活（不弹窗，适合自动激活场景）
+    // 返回值：AcitavteResult 枚举值
+    virtual int activate() = 0;
+
+    // 弹窗激活（显示激活对话框，用户手动输入授权码）
+    // 返回值：AcitavteResult 枚举值
+    virtual int activateWindow() = 0;
+
+    // 获取激活结果的文字描述
+    virtual QString resultString() = 0;
+
+    // 获取产品固钥（硬件绑定标识）
+    virtual QString solidKey() = 0;
+};
+
+Q_DECLARE_INTERFACE(CetLicenseInterface, &quot;org.qter.plugin.CetLicenseInterface&quot;)
+</code></pre>
+<p><strong>调用时序</strong>：</p>
+<pre><code>主程序启动
+  → initialize(PRODUCT_NAME)   传入产品名称，初始化授权模块
+  → activate()                 尝试静默激活
+  → 若失败 → activateWindow()  弹窗让用户激活
+  → resultString()             获取结果描述，显示在状态栏
+</code></pre>
+<p><strong>实现要点</strong>：<br />
+- <code>initialize()</code> 应完成授权文件读取、网络授权服务连接等初始化工作<br />
+- <code>solidKey()</code> 返回与本机硬件绑定的唯一标识（如 CPU ID、MAC 地址的哈希值）<br />
+- <code>activate()</code> 失败时不应弹出任何 UI，直接返回 <code>ACTIVATE_ER</code></p>
+<hr />
+<h3 id="32-cetupdateinterface">3.2 CetUpdateInterface — 版本更新</h3>
+<p><strong>头文件</strong>：<code>cetupdateinterface.h</code></p>
+<pre><code class="language-cpp">#include &lt;QObject&gt;
+#include &lt;QString&gt;
+
+typedef void (*callback_t)(void);
+
+class CetUpdateInterface
+{
+public:
+    virtual ~CetUpdateInterface() { }
+
+    // 检测服务器是否有新版本
+    // appName:    应用名称（如 &quot;CetDiagnosticInstrument&quot;）
+    // appVersion: 当前版本号（如 &quot;4.3.1&quot;）
+    // callback:   检测完成后的回调函数（可为 nullptr）
+    virtual void checkUpdate(const QString &amp;appName,
+                             const QString &amp;appVersion,
+                             callback_t callback = nullptr) = 0;
+
+    // 查询是否正在更新，若是则返回新版本号
+    // newVersion: 输出参数，新版本号字符串
+    // 返回值：true = 正在更新，false = 未在更新
+    virtual bool inUpdating(QString &amp;newVersion) = 0;
+};
+
+Q_DECLARE_INTERFACE(CetUpdateInterface, &quot;org.qter.plugin.CetUpdateInterface&quot;)
+</code></pre>
+<p><strong>调用时序</strong>：</p>
+<pre><code>主程序启动后（延迟调用）
+  → checkUpdate(APP_NAME, VERSION, callback)
+  → 若有新版本，插件自行弹窗提示用户下载
+  → 主程序可通过 inUpdating() 查询更新状态
+</code></pre>
+<p><strong>实现要点</strong>：<br />
+- <code>checkUpdate()</code> 应异步执行（在内部线程中请求服务器），不阻塞主线程<br />
+- 检测完成后调用 <code>callback</code>（若不为 nullptr）通知主程序<br />
+- 更新下载和安装逻辑由插件自行管理</p>
+<hr />
+<h3 id="33-cetlogmanagerinterface">3.3 CetLogManagerInterface — 日志管理</h3>
+<p><strong>头文件</strong>：<code>cetlogmanagerinterface.h</code></p>
+<pre><code class="language-cpp">#include &lt;QObject&gt;
+
+class CetLogManagerInterface
+{
+public:
+    virtual ~CetLogManagerInterface() { }
+
+    // 显示日志管理控制窗口
+    virtual void show() = 0;
+};
+
+Q_DECLARE_INTERFACE(CetLogManagerInterface, &quot;org.qter.plugin.CetLogManagerInterface&quot;)
+</code></pre>
+<p><strong>调用时序</strong>：</p>
+<pre><code>用户点击菜单「日志管理」
+  → m_cetLogManagerInterface-&gt;show()
+  → 插件弹出日志管理窗口
+</code></pre>
+<p><strong>实现要点</strong>：<br />
+- <code>show()</code> 应弹出一个独立的日志管理对话框或窗口<br />
+- 日志内容由插件自行管理（可读取主程序写入的日志文件）</p>
+<hr />
+<h3 id="34-cetprogressinterface">3.4 CetProgressInterface — 进度条（预留）</h3>
+<p><strong>头文件</strong>：<code>cetprogressinterface.h</code></p>
+<pre><code class="language-cpp">#include &lt;QObject&gt;
+
+class CetProgressInterface
+{
+public:
+    virtual ~CetProgressInterface() { }
+    // 当前为空接口，预留扩展
+};
+
+Q_DECLARE_INTERFACE(CetProgressInterface, &quot;org.qter.plugin.CetProgressInterface&quot;)
+</code></pre>
+<p>当前接口无任何方法，仅作为扩展预留。实现时继承该接口并提供空实现即可。</p>
+<hr />
+<h2 id="_5">四、插件实现模板</h2>
+<h3 id="41">4.1 项目结构</h3>
+<pre><code>CetProductWizard/
+├── CetProductWizard.pro        # qmake 项目文件
+├── cetproductwizard.h          # 插件主类头文件
+├── cetproductwizard.cpp        # 插件主类实现
+├── cetlicenseinterface.h       # 复制自主程序
+├── cetupdateinterface.h        # 复制自主程序
+├── cetlogmanagerinterface.h    # 复制自主程序
+└── cetprogressinterface.h      # 复制自主程序
+</code></pre>
+<h3 id="42-pro">4.2 .pro 文件</h3>
+<pre><code class="language-qmake">QT += core gui widgets network
+
+TEMPLATE = lib
+CONFIG += plugin
+
+TARGET = CetProductWizard
+
+HEADERS += \
+    cetproductwizard.h \
+    cetlicenseinterface.h \
+    cetupdateinterface.h \
+    cetlogmanagerinterface.h \
+    cetprogressinterface.h
+
+SOURCES += cetproductwizard.cpp
+</code></pre>
+<h3 id="43">4.3 插件主类</h3>
+<pre><code class="language-cpp">// cetproductwizard.h
+#ifndef CETPRODUCTWIZARD_H
+#define CETPRODUCTWIZARD_H
+
+#include &lt;QObject&gt;
+#include &quot;cetlicenseinterface.h&quot;
+#include &quot;cetupdateinterface.h&quot;
+#include &quot;cetlogmanagerinterface.h&quot;
+#include &quot;cetprogressinterface.h&quot;
+
+class CetProductWizard : public QObject,
+                         public CetLicenseInterface,
+                         public CetUpdateInterface,
+                         public CetLogManagerInterface,
+                         public CetProgressInterface
+{
+    Q_OBJECT
+    Q_PLUGIN_METADATA(IID &quot;org.qter.plugin.CetProductWizard&quot;)
+    Q_INTERFACES(CetLicenseInterface
+                 CetUpdateInterface
+                 CetLogManagerInterface
+                 CetProgressInterface)
+
+public:
+    explicit CetProductWizard(QObject *parent = nullptr);
+
+    // CetLicenseInterface
+    void initialize(const QString &amp;productId) override;
+    int activate() override;
+    int activateWindow() override;
+    QString resultString() override;
+    QString solidKey() override;
+
+    // CetUpdateInterface
+    void checkUpdate(const QString &amp;appName,
+                     const QString &amp;appVersion,
+                     callback_t callback = nullptr) override;
+    bool inUpdating(QString &amp;newVersion) override;
+
+    // CetLogManagerInterface
+    void show() override;
+
+private:
+    QString m_productId;
+    QString m_solidKey;
+    int m_activateResult = ACTIVATE_CANCEL;
+};
+
+#endif // CETPRODUCTWIZARD_H
+</code></pre>
+<pre><code class="language-cpp">// cetproductwizard.cpp
+#include &quot;cetproductwizard.h&quot;
+#include &lt;QMessageBox&gt;
+
+CetProductWizard::CetProductWizard(QObject *parent)
+    : QObject(parent)
+{
+}
+
+void CetProductWizard::initialize(const QString &amp;productId)
+{
+    m_productId = productId;
+    // TODO: 读取授权文件，连接授权服务器
+    // 生成本机固钥
+    m_solidKey = &quot;YOUR-SOLID-KEY-GENERATION-LOGIC&quot;;
+}
+
+int CetProductWizard::activate()
+{
+    // TODO: 实现静默激活逻辑
+    // 例如：检查本地授权文件是否有效
+    m_activateResult = ACTIVATE_OK; // 示例：直接返回成功
+    return m_activateResult;
+}
+
+int CetProductWizard::activateWindow()
+{
+    // TODO: 弹出激活对话框
+    // 用户输入激活码后验证
+    m_activateResult = ACTIVATE_OK;
+    return m_activateResult;
+}
+
+QString CetProductWizard::resultString()
+{
+    switch (m_activateResult) {
+        case ACTIVATE_OK:     return &quot;授权激活成功&quot;;
+        case ACTIVATE_CANCEL: return &quot;激活已取消&quot;;
+        case ACTIVATE_ER:     return &quot;授权激活失败，请检查授权码&quot;;
+        default:              return &quot;未知状态&quot;;
+    }
+}
+
+QString CetProductWizard::solidKey()
+{
+    return m_solidKey;
+}
+
+void CetProductWizard::checkUpdate(const QString &amp;appName,
+                                    const QString &amp;appVersion,
+                                    callback_t callback)
+{
+    Q_UNUSED(appName)
+    Q_UNUSED(appVersion)
+    // TODO: 异步请求更新服务器
+    // 完成后调用 callback（若不为 nullptr）
+    if (callback) {
+        callback();
+    }
+}
+
+bool CetProductWizard::inUpdating(QString &amp;newVersion)
+{
+    Q_UNUSED(newVersion)
+    return false; // 示例：未在更新
+}
+
+void CetProductWizard::show()
+{
+    // TODO: 显示日志管理窗口
+    QMessageBox::information(nullptr, &quot;日志管理&quot;, &quot;日志管理功能&quot;);
+}
+</code></pre>
+<hr />
+<h2 id="_6">五、插件部署</h2>
+<p>编译完成后，将 <code>CetProductWizard.dll</code> 放置在以下位置之一：</p>
+<ol>
+<li>
+<p><strong>与主程序同目录</strong>（推荐）：<br />
+<code>CetDiagnosticInstrument-Release/
+   ├── CetDiagnosticInstrument.exe
+   └── CetProductWizard.dll          ← 放这里</code></p>
+</li>
+<li>
+<p><strong>plugins 子目录</strong>（若主程序配置了插件搜索路径）：<br />
+<code>CetDiagnosticInstrument-Release/
+   ├── CetDiagnosticInstrument.exe
+   └── plugins/
+       └── CetProductWizard.dll</code></p>
+</li>
+</ol>
+<hr />
+<h2 id="_7">六、调试技巧</h2>
+<h3 id="61">6.1 确认插件加载成功</h3>
+<p>在主程序中，插件加载失败时会静默处理（接口指针为 nullptr）。可在插件构造函数中加入日志输出确认加载：</p>
+<pre><code class="language-cpp">CetProductWizard::CetProductWizard(QObject *parent) : QObject(parent)
+{
+    qDebug() &lt;&lt; &quot;CetProductWizard plugin loaded successfully&quot;;
+}
+</code></pre>
+<h3 id="62">6.2 常见加载失败原因</h3>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>现象</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qt 版本不匹配</td>
+<td><code>QPluginLoader::errorString()</code> 报版本错误</td>
+<td>使用相同 Qt 5.15.2 MinGW 32-bit 编译</td>
+</tr>
+<tr>
+<td>接口 IID 不匹配</td>
+<td><code>qobject_cast</code> 返回 nullptr</td>
+<td>检查 <code>Q_INTERFACES</code> 声明和接口头文件</td>
+</tr>
+<tr>
+<td>依赖 DLL 缺失</td>
+<td>加载时崩溃或报错</td>
+<td>确保插件依赖的 DLL 都在同一目录</td>
+</tr>
+<tr>
+<td>32/64 位不匹配</td>
+<td>加载失败</td>
+<td>主程序是 32-bit，插件也必须编译为 32-bit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-iid">6.3 接口 IID 核对</h3>
+<p>确保插件中 <code>Q_INTERFACES</code> 声明的 IID 与接口头文件中 <code>Q_DECLARE_INTERFACE</code> 完全一致：</p>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>IID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CetLicenseInterface</td>
+<td><code>org.qter.plugin.CetLicenseInterface</code></td>
+</tr>
+<tr>
+<td>CetUpdateInterface</td>
+<td><code>org.qter.plugin.CetUpdateInterface</code></td>
+</tr>
+<tr>
+<td>CetLogManagerInterface</td>
+<td><code>org.qter.plugin.CetLogManagerInterface</code></td>
+</tr>
+<tr>
+<td>CetProgressInterface</td>
+<td><code>org.qter.plugin.CetProgressInterface</code></td>
+</tr>
+</tbody>
+</table>
+  </div>
+  <div id="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+
+<div id="copy-toast"></div>
+
+<script>
+// ── 初始化 highlight.js ──────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  hljs.highlightAll();
+
+  // ── 为每个代码块注入复制按钮 ─────────────────────────
+  document.querySelectorAll('#doc-content pre').forEach(function(pre) {
+    var btn = document.createElement('button');
+    btn.className = 'code-copy-btn';
+    btn.textContent = '📋 复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code');
+      var text = code ? code.innerText : pre.innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        btn.textContent = '✅ 已复制';
+        setTimeout(function() { btn.textContent = '📋 复制'; }, 1500);
+      }).catch(function() {
+        // 降级方案
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✅ 已复制';
+        setTimeout(function() { btn.textContent = '📋 复制'; }, 1500);
+      });
+    });
+    pre.appendChild(btn);
+  });
+
+  // ── 全文复制 ─────────────────────────────────────────
+  document.getElementById('btn-copy-all').addEventListener('click', function() {
+    var content = document.getElementById('doc-content');
+    // 收集纯文本，保留代码块缩进
+    var fullText = extractText(content);
+    navigator.clipboard.writeText(fullText).then(function() {
+      showToast('✅ 已复制全文');
+    }).catch(function() {
+      var ta = document.createElement('textarea');
+      ta.value = fullText;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('✅ 已复制全文');
+    });
+  });
+
+  function extractText(node) {
+    var buf = [];
+    node.childNodes.forEach(function(n) {
+      if (n.nodeType === Node.TEXT_NODE) {
+        buf.push(n.textContent);
+      } else if (n.nodeName === 'PRE') {
+        var code = n.querySelector('code');
+        buf.push('\n' + (code ? code.innerText : n.innerText) + '\n');
+      } else if (n.classList && n.classList.contains('code-copy-btn')) {
+        // 跳过复制按钮
+      } else {
+        buf.push(extractText(n));
+        if (['P','H1','H2','H3','H4','H5','H6','LI','TR','BLOCKQUOTE']
+            .indexOf(n.nodeName) !== -1) {
+          buf.push('\n');
+        }
+      }
+    });
+    return buf.join('');
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('copy-toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2000);
+  }
+});
+</script>
+</body>
+</html>
