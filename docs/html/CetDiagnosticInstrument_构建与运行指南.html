@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CetDiagnosticInstrument 构建与运行指南</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/shell.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif; background: #fafafa; color: #1e2a3e; line-height: 1.75; font-size: 15px; }
+#doc-content { max-width: 1000px; margin: 0 auto; padding: 40px 30px 60px; background: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+h1 { font-size: 2em; margin: 1.2em 0 0.6em; padding-bottom: 0.3em; border-bottom: 2px solid #e2e8f0; color: #1a1a2e; }
+h2 { font-size: 1.5em; margin: 1.2em 0 0.5em; padding-bottom: 0.2em; border-bottom: 1px solid #e2e8f0; color: #2a2a3e; }
+h3 { font-size: 1.2em; margin: 1em 0 0.4em; color: #3a3a4e; }
+h4 { font-size: 1.05em; margin: 0.8em 0 0.3em; color: #4a4a5e; }
+p { margin: 0.6em 0; }
+a { color: #0366d6; text-decoration: none; } a:hover { text-decoration: underline; }
+pre { background: #1e1e1e; border-radius: 6px; padding: 16px; overflow-x: auto; margin: 12px 0; position: relative; }
+pre code { color: #abb2bf; font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", "Source Code Pro", Consolas, monospace; font-size: 13.5px; line-height: 1.6; }
+#doc-content code:not(pre code) { background: #f0f4f8 !important; color: #c7254e !important; padding: 2px 6px; border-radius: 3px; font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, monospace; font-size: 0.9em; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.95em; }
+th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
+th { background: #f6f8fa; font-weight: 600; }
+tr:nth-child(even) { background: #fafbfc; }
+blockquote { border-left: 4px solid #dfe2e5; padding: 8px 16px; margin: 12px 0; background: #f6f8fa; color: #6a737d; }
+ul, ol { padding-left: 2em; margin: 8px 0; }
+li { margin: 4px 0; }
+hr { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
+.copy-btn { position: absolute; top: 8px; right: 8px; background: #3a3a4a; color: #ccc; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
+.copy-btn:hover { opacity: 1; }
+#copy-all-btn { position: fixed; top: 16px; right: 16px; background: #0366d6; color: #fff; border: none; border-radius: 6px; padding: 8px 18px; font-size: 14px; cursor: pointer; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+#copy-all-btn:hover { background: #0256b6; }
+#toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 6px; font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+#toast.show { opacity: 1; }
+.doc-footer { text-align: center; color: #8a8a9a; font-size: 13px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+@media (max-width: 768px) { #doc-content { padding: 20px 14px; } pre { padding: 10px; } table { font-size: 0.85em; } th, td { padding: 6px 8px; } }
+</style>
+</head>
+<body>
+<button id="copy-all-btn" onclick="copyFullText()">📋 复制全文</button>
+<div id="toast"></div>
+<div id="doc-content">
+<h1>CetDiagnosticInstrument 构建与运行指南</h1>
+
+<h2>环境要求</h2>
+
+<table>
+<tr><th>组件</th><th>版本要求</th><th>备注</th></tr>
+<tr><td>操作系统</td><td>Windows 7/8/10/11</td><td>仅支持 Windows</td></tr>
+<tr><td>Qt</td><td>5.15.2</td><td>MinGW 32-bit 版本</td></tr>
+<tr><td>编译器</td><td>MinGW 7.3.0+（32-bit）</td><td>随 Qt 5.15.2 安装</td></tr>
+<tr><td>CMake</td><td>3.16+</td><td>CMake 构建方式</td></tr>
+<tr><td>qmake</td><td>随 Qt 安装</td><td>qmake 构建方式</td></tr>
+<tr><td>C++ 标准</td><td>C++17</td><td>必须在编译器标志中启用</td></tr>
+<tr><td>周立功 CAN 驱动</td><td>ControlCAN.dll</td><td>设备驱动，运行时必需</td></tr>
+</table>
+
+
+<h2>获取源代码</h2>
+
+<pre><code class="language-shell"># 克隆或进入源代码目录
+cd CetDiagnosticInstrument</code></pre>
+
+<p>源代码目录结构见架构设计文档的模块划分章节。</p>
+
+<h2>依赖安装</h2>
+
+<h3>Qt 5.15.2 MinGW 32-bit</h3>
+
+<ol>
+<li>从 Qt 官网下载 Qt 5.15.2 for Windows（MinGW 32-bit）</li>
+<li>安装时勾选以下组件：</li>
+<li>Qt 5.15.2 → MinGW 7.3.0 32-bit</li>
+<li>Qt 5.15.2 → Qt Charts（可选）</li>
+<li>Developer and Designer Tools → MinGW 7.3.0 32-bit</li>
+<li>Developer and Designer Tools → CMake 3.16+</li>
+</ol>
+
+<h3>周立功 CAN 驱动</h3>
+
+<ol>
+<li>从周立功官网下载 USBCAN 设备驱动</li>
+<li>安装驱动后，`ControlCAN.dll` 和 `ControlCAN.lib` 位于驱动安装目录</li>
+<li>确认 `ControlCAN.lib` 已放置在 `libs/` 目录下</li>
+</ol>
+
+<h3>CMake 构建依赖</h3>
+
+<pre><code class="language-shell"># 确保 CMake 在 PATH 中
+cmake --version  # 应显示 3.16+
+
+# 确保 Qt5 在 PATH 中或设置 CMAKE_PREFIX_PATH
+set CMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32</code></pre>
+
+<h2>构建步骤</h2>
+
+<h3>方式一：CMake 命令行（推荐）</h3>
+
+<pre><code class="language-shell">cd CetDiagnosticInstrument\CetDiagnosticInstrument
+
+# 创建构建目录
+mkdir build
+cd build
+
+# 配置（指定 Qt 路径）
+cmake .. -G "MinGW Makefiles" ^
+  -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32 ^
+  -DCMAKE_BUILD_TYPE=Release
+
+# 编译
+cmake --build . --parallel
+
+# 输出文件：build\CetDiagnosticInstrument.exe</code></pre>
+
+<h3>方式二：CMake + Ninja</h3>
+
+<pre><code class="language-shell">cd CetDiagnosticInstrument\CetDiagnosticInstrument\build
+
+cmake .. -G "Ninja" ^
+  -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32 ^
+  -DCMAKE_BUILD_TYPE=Release
+
+ninja</code></pre>
+
+<h3>方式三：qmake</h3>
+
+<pre><code class="language-shell">cd CetDiagnosticInstrument\CetDiagnosticInstrument
+
+# 设置 Qt 环境
+set PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32\bin;%PATH%
+
+qmake CetDiagnosticInstrument.pro
+mingw32-make</code></pre>
+
+<h3>方式四：Qt Creator</h3>
+
+<ol>
+<li>打开 Qt Creator</li>
+<li>File → Open File or Project → 选择 `CetDiagnosticInstrument.pro` 或 `CMakeLists.txt`</li>
+<li>配置 Kit：选择 "Desktop Qt 5.15.2 MinGW 32-bit"</li>
+<li>构建配置选择 Release</li>
+<li>点击 Build → Build Project（或按 Ctrl+B）</li>
+</ol>
+
+<h2>运行方式</h2>
+
+<h3>调试模式</h3>
+
+<pre><code class="language-shell">cd CetDiagnosticInstrument\CetDiagnosticInstrument\build
+
+# 直接运行（需要 Qt DLL 在 PATH 中）
+set PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32\bin;%PATH%
+CetDiagnosticInstrument.exe
+
+# 或在 Qt Creator 中按 F5 调试运行</code></pre>
+
+<h3>发布模式</h3>
+
+<p>发布版本需要完整的运行环境，包括 Qt DLL、插件和依赖：</p>
+
+<pre><code>CetDiagnosticInstrument-Release/
+├── CetDiagnosticInstrument.exe     # 主程序
+├── ControlCAN.dll                  # CAN 驱动
+├── CetProductWizard.dll            # 产品向导
+├── libcrypto-1_1.dll               # OpenSSL
+├── libssl-1_1.dll                  # OpenSSL
+├── platforms/
+│   └── qwindows.dll               # Qt 平台插件
+├── styles/
+│   └── qwindowsvistastyle.dll     # Qt 样式插件
+├── plugins/
+│   ├── CetLogManagerPlugin.dll
+│   ├── CetLicensePlugin.dll
+│   ├── CetUpdatePlugin.dll
+│   ├── CetProgressPlugin.dll
+│   └── CetPlugins.ini
+├── kerneldlls/
+│   └── kerneldll.ini
+├── Qt5Core.dll
+├── Qt5Gui.dll
+├── Qt5Network.dll
+├── Qt5Widgets.dll
+└── Qt5Svg.dll</code></pre>
+
+<p>使用 <code>windeployqt</code> 自动收集 Qt 依赖：</p>
+
+<pre><code class="language-shell">cd CetDiagnosticInstrument-Release
+
+# 自动部署 Qt 依赖
+windeployqt --release --no-translations CetDiagnosticInstrument.exe</code></pre>
+
+<h2>常见问题</h2>
+
+<h3>1. "找不到串口/CAN 设备"</h3>
+
+<p><strong>原因</strong>：周立功 CAN 驱动未安装或设备未连接。</p>
+
+<p><strong>解决</strong>：</p>
+<ol>
+<li>确认 USBCAN 设备已通过 USB 连接</li>
+<li>在设备管理器中确认设备驱动已正确安装</li>
+<li>确认 `ControlCAN.dll` 与可执行文件在同一目录</li>
+</ol>
+
+<h3>2. "VCI_OpenDevice 返回 0"</h3>
+
+<p><strong>原因</strong>：设备类型参数不匹配或设备被其他程序占用。</p>
+
+<p><strong>解决</strong>：</p>
+<ol>
+<li>确认选择了正确的设备型号（USBCAN-1/2/2A/E-U/2E-U）</li>
+<li>关闭其他使用 CAN 设备的程序</li>
+<li>尝试重新插拔 USB 设备</li>
+</ol>
+
+<h3>3. "应用程序无法启动 (0xc000007b)"</h3>
+
+<p><strong>原因</strong>：32 位/64 位 DLL 混用。</p>
+
+<p><strong>解决</strong>：</p>
+<ol>
+<li>确保所有 Qt DLL 和 `ControlCAN.dll` 都是 32 位版本</li>
+<li>使用 Dependency Walker 检查可执行文件和 DLL 的位数</li>
+</ol>
+
+<h3>4. "CMake 找不到 Qt5"</h3>
+
+<p><strong>原因</strong>：CMake 不知道 Qt5 安装位置。</p>
+
+<p><strong>解决</strong>：</p>
+<pre><code class="language-shell"># 设置 CMAKE_PREFIX_PATH 指向 Qt5 安装目录
+cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32</code></pre>
+
+<h3>5. 编译错误 "C++17 required"</h3>
+
+<p><strong>原因</strong>：编译器不支持 C++17 或未启用。</p>
+
+<p><strong>解决</strong>：</p>
+<ul>
+<li>CMake：确保 `CMakeLists.txt` 中设置了 `set(CMAKE_CXX_STANDARD 17)`</li>
+<li>qmake：在 `.pro` 文件中添加 `CONFIG += c++17`</li>
+</ul>
+
+<h3>6. 插件加载失败</h3>
+
+<p><strong>原因</strong>：插件 DLL 不在 <code>./plugins/</code> 目录下。</p>
+
+<p><strong>解决</strong>：</p>
+<ol>
+<li>确认插件 DLL 文件存在于 `CetDiagnosticInstrument.exe` 所在目录的 `plugins/` 子目录中</li>
+<li>确认插件 DLL 是用相同 Qt 版本编译的</li>
+</ol>
+
+<hr>
+
+<h2>硬件设备配置与接线</h2>
+
+<h3>支持的设备型号</h3>
+
+<p>软件通过 <code>ControlCAN.dll</code> 驱动以下周立功设备：</p>
+
+<h4>USB 接口（推荐）</h4>
+
+<table>
+<tr><th>设备型号</th><th>类型ID</th><th>CAN通道数</th><th>说明</th></tr>
+<tr><td>USBCAN-I</td><td>3</td><td>1</td><td>单通道，基础款</td></tr>
+<tr><td>USBCAN-II / USBCAN-2A</td><td>4</td><td>2</td><td>双通道，最常用</td></tr>
+<tr><td>USBCAN-E-U</td><td>20</td><td>1</td><td>增强型单通道</td></tr>
+<tr><td>USBCAN-2E-U</td><td>21</td><td>2</td><td>增强型双通道</td></tr>
+</table>
+
+
+<h4>PCI/PCIe 接口</h4>
+
+<table>
+<tr><th>设备型号</th><th>类型ID</th><th>说明</th></tr>
+<tr><td>PCI5121</td><td>1</td><td>PCI 单通道</td></tr>
+<tr><td>PCI9810</td><td>2</td><td>PCI 双通道</td></tr>
+<tr><td>PCI9820 / PCI9820I</td><td>5 / 16</td><td>PCI 双通道增强</td></tr>
+<tr><td>PCI9840</td><td>14</td><td>PCI 四通道</td></tr>
+<tr><td>PCIe9120</td><td>27</td><td>PCIe 双通道</td></tr>
+<tr><td>PCIe9110</td><td>28</td><td>PCIe 单通道</td></tr>
+<tr><td>PCIe9140</td><td>29</td><td>PCIe 四通道</td></tr>
+</table>
+
+
+<h4>网络接口</h4>
+
+<table>
+<tr><th>设备型号</th><th>类型ID</th><th>说明</th></tr>
+<tr><td>CANETUDP / CANETE</td><td>12</td><td>CAN-Ethernet UDP</td></tr>
+<tr><td>CANETTCP</td><td>17</td><td>CAN-Ethernet TCP</td></tr>
+<tr><td>WIFICAN_TCP</td><td>25</td><td>WiFi CAN TCP</td></tr>
+<tr><td>WIFICAN_UDP</td><td>26</td><td>WiFi CAN UDP</td></tr>
+</table>
+
+
+<blockquote>**日常使用推荐**：USBCAN-II（类型ID=4），双通道，驱动稳定，免外部供电。
+</blockquote>
+
+<h3>硬件接线</h3>
+
+<h4>CAN 总线接口定义</h4>
+
+<p>周立功 USBCAN 系列设备使用 DB9 公头接口：</p>
+
+<pre><code>DB9 公头（设备侧）正视图：
+  ┌─────────────────────┐
+  │  1   2   3   4   5  │
+  │    6   7   8   9    │
+  └─────────────────────┘
+
+引脚定义：
+  Pin 2 — CAN_L（CAN 低）
+  Pin 7 — CAN_H（CAN 高）
+  Pin 3 — GND（信号地，可选）</code></pre>
+
+<h4>与 ECU 接线</h4>
+
+<pre><code>USBCAN 设备          ECU / 目标设备
+─────────────        ──────────────
+  Pin 7 (CAN_H) ──── CAN_H
+  Pin 2 (CAN_L) ──── CAN_L
+  Pin 3 (GND)   ──── GND（建议连接，减少共模干扰）</code></pre>
+
+<h4>终端电阻</h4>
+
+<p>CAN 总线两端各需接 <strong>120Ω 终端电阻</strong>：</p>
+
+<pre><code>USBCAN ──[120Ω]── CAN 总线 ──[120Ω]── ECU</code></pre>
+
+<ul>
+<li>USBCAN-II 设备内置终端电阻开关，拨到 ON 位置即可启用</li>
+<li>若总线上已有终端电阻，不要重复添加（会导致阻抗过低，通信异常）</li>
+<li>短距离（< 1m）测试时可不接终端电阻</li>
+</ul>
+
+<h4>双通道设备通道选择</h4>
+
+<p>USBCAN-II 有两个 DB9 接口（CH0 和 CH1），软件中通道编号从 0 开始：</p>
+<ul>
+<li>通道 0 → 设备上标注 CAN1 的接口</li>
+<li>通道 1 → 设备上标注 CAN2 的接口</li>
+</ul>
+
+<h3>软件配置步骤</h3>
+
+<p>在主窗口工具栏依次配置：</p>
+
+<table>
+<tr><th>配置项</th><th>说明</th><th>常用值</th></tr>
+<tr><td>设备类型</td><td>下拉选择硬件型号</td><td>USBCAN-II</td></tr>
+<tr><td>设备索引</td><td>同型号多设备时区分，从 0 开始</td><td>0</td></tr>
+<tr><td>CAN 通道</td><td>选择使用哪个通道</td><td>0（CH1）</td></tr>
+<tr><td>波特率</td><td>必须与总线一致</td><td>500Kbps</td></tr>
+</table>
+
+
+<h3>波特率配置</h3>
+
+<p>软件支持以下波特率，对应的寄存器值（Timing0/Timing1）：</p>
+
+<table>
+<tr><th>波特率</th><th>Timing0</th><th>Timing1</th><th>适用场景</th></tr>
+<tr><td>1000 Kbps</td><td>0x00</td><td>0x14</td><td>高速短距离</td></tr>
+<tr><td>800 Kbps</td><td>0x00</td><td>0x16</td><td>高速</td></tr>
+<tr><td>**500 Kbps**</td><td>**0x00**</td><td>**0x1C**</td><td>**汽车诊断最常用**</td></tr>
+<tr><td>250 Kbps</td><td>0x01</td><td>0x1C</td><td>标准汽车 CAN</td></tr>
+<tr><td>125 Kbps</td><td>0x03</td><td>0x1C</td><td>低速 CAN</td></tr>
+<tr><td>100 Kbps</td><td>0x04</td><td>0x1C</td><td>低速</td></tr>
+<tr><td>50 Kbps</td><td>0x09</td><td>0x1C</td><td>极低速</td></tr>
+<tr><td>20 Kbps</td><td>0x18</td><td>0x1C</td><td>极低速</td></tr>
+<tr><td>10 Kbps</td><td>0x31</td><td>0x1C</td><td>极低速</td></tr>
+<tr><td>5 Kbps</td><td>0xBF</td><td>0xFF</td><td>最低速</td></tr>
+</table>
+
+
+<blockquote>汽车 ECU 诊断通常使用 **500 Kbps**，部分车型使用 250 Kbps，请以 ECU 规格书为准。
+</blockquote>
+
+<h3>CAN ID 配置</h3>
+
+<p>在「自动诊断」对话框中配置：</p>
+
+<table>
+<tr><th>配置项</th><th>说明</th><th>典型值（UDS）</th></tr>
+<tr><td>请求 CAN ID</td><td>ECU 发出的诊断请求帧 ID</td><td>0x7E0</td></tr>
+<tr><td>响应 CAN ID</td><td>软件模拟 ECU 回复的帧 ID</td><td>0x7E8</td></tr>
+<tr><td>启动 CAN ID</td><td>触发诊断流程的起始帧 ID</td><td>0x7DF（广播）</td></tr>
+</table>
+
+
+<blockquote>UDS 标准 CAN ID 分配：物理寻址 0x7E0~0x7E7（请求），0x7E8~0x7EF（响应）；功能寻址 0x7DF。
+</blockquote>
+
+<h3>验收码和屏蔽码</h3>
+
+<p>控制硬件层 CAN ID 过滤（在 <code>VCI_INIT_CONFIG</code> 中配置）：</p>
+
+<table>
+<tr><th>参数</th><th>说明</th><th>默认值</th></tr>
+<tr><td>AccCode</td><td>验收码</td><td>0x00000000</td></tr>
+<tr><td>AccMask</td><td>屏蔽码</td><td>0xFFFFFFFF（接收全部）</td></tr>
+<tr><td>Filter</td><td>过滤方式</td><td>1（单滤波）</td></tr>
+</table>
+
+
+<p>屏蔽码 0xFFFFFFFF 表示接收所有 CAN ID，通常保持默认即可，使用软件层过滤器（FilterDialog）进行精细过滤。</p>
+
+<h3>发送类型说明</h3>
+
+<table>
+<tr><th>值</th><th>模式</th><th>说明</th></tr>
+<tr><td>0</td><td>正常发送</td><td>标准发送，等待 ACK</td></tr>
+<tr><td>1</td><td>单次发送</td><td>只发送一次，不重试</td></tr>
+<tr><td>2</td><td>自发自收</td><td>发送后自己接收（回环测试）</td></tr>
+<tr><td>3</td><td>单次自发自收</td><td>单次回环测试</td></tr>
+</table>
+
+
+<blockquote>正常使用选 **0（正常发送）**，回环测试时选 2。
+</blockquote>
+
+<h3>CAN 初始化流程</h3>
+
+<pre><code>1. VCI_OpenDevice(DevType, DevIndex, 0)
+   └─ 打开设备，建立 USB 连接
+
+2. VCI_InitCAN(DevType, DevIndex, Channel, &amp;config)
+   └─ 配置波特率、验收码、过滤方式
+
+3. VCI_StartCAN(DevType, DevIndex, Channel)
+   └─ 启动 CAN 控制器，开始收发
+
+4. MyCanThread::start()
+   └─ 启动接收线程，每 20μs 轮询一次</code></pre>
+
+<p>断开时：</p>
+<pre><code>VCI_CloseDevice(DevType, DevIndex)
+└─ 关闭设备，停止所有通道</code></pre>
+
+<h3>硬件故障排查</h3>
+
+<h4>设备打开成功但收不到数据</h4>
+
+<p><strong>原因</strong>：波特率与总线不匹配、终端电阻缺失或过多、CAN_H/CAN_L 接反</p>
+
+<p><strong>解决</strong>：</p>
+<ol>
+<li>用示波器确认总线波特率</li>
+<li>检查终端电阻（总线两端各 120Ω，并联后约 60Ω）</li>
+<li>交换 CAN_H 和 CAN_L 接线</li>
+</ol>
+
+<h4>总线报 ERR_CAN_BUSOFF</h4>
+
+<p><strong>原因</strong>：总线错误计数超过阈值，控制器进入 Bus-Off 状态</p>
+
+<p><strong>解决</strong>：</p>
+<ol>
+<li>断开设备重新连接（软件会重新初始化）</li>
+<li>检查总线物理连接和终端电阻</li>
+<li>确认总线上没有其他设备发送错误帧</li>
+</ol>
+
+<h4>发送帧失败（ERROR_SEND）</h4>
+
+<p><strong>原因</strong>：总线处于 Bus-Off 状态、发送缓冲区满、总线上没有其他节点应答（ACK 错误）</p>
+
+<p><strong>解决</strong>：</p>
+<ol>
+<li>确认总线上至少有一个其他 CAN 节点在线</li>
+<li>重新初始化设备</li>
+<li>降低发送频率</li>
+</ol>
+
+<div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+<script>
+hljs.highlightAll();
+document.querySelectorAll('pre').forEach(function(pre){var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='📋 复制';btn.addEventListener('click',function(){var code=pre.querySelector('code');navigator.clipboard.writeText(code?code.textContent:pre.textContent).then(function(){showToast('✅ 已复制代码块')})});pre.appendChild(btn)});
+function copyFullText(){var clone=document.getElementById('doc-content').cloneNode(true);clone.querySelectorAll('.copy-btn').forEach(function(b){b.remove()});var footer=clone.querySelector('.doc-footer');if(footer)footer.remove();navigator.clipboard.writeText(clone.textContent.trim()).then(function(){showToast('✅ 已复制全文')})}
+function showToast(msg){var toast=document.getElementById('toast');toast.textContent=msg;toast.className='show';setTimeout(function(){toast.className=''},2000)}
+</script>
+</body>
+</html>

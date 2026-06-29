@@ -1,0 +1,523 @@
+# CetDiagnosticInstrument 维护者指南
+
+## 代码风格规范
+
+### 命名规则
+
+| 类型 | 规则 | 示例 |
+|------|------|------|
+| 类名 | PascalCase | `MainWindow`, `MyCanThread`, `FilterDialog` |
+| 方法名 | camelCase | `controlCanDevice()`, `setDeviceParam()` |
+| 槽函数 | `slot` + PascalCase | `slotControlDevice()`, `slotShowLog()` |
+| 信号 | 描述性名称 | `showInfoSignal()`, `errorInfoSignal()` |
+| 成员变量 | `m_` 前缀 + camelCase | `m_devType`, `m_recvFrameCount` |
+| 枚举 | UPPER_SNAKE_CASE | `DIPRO_UDS`, `ERROR_SEND` |
+| 宏常量 | UPPER_SNAKE_CASE | `VER_MAJOR`, `VER_MINOR` |
+| 头文件保护 | 传统 `#ifndef`/`#define` | `#ifndef MYCANTHREAD_H` |
+
+### 缩进与格式
+
+- 缩进：4 空格（不使用 Tab）
+- 大括号：K&R 风格（左括号在行尾，右括号独占一行）
+- 行宽：建议不超过 120 字符
+- 空行：逻辑块之间使用空行分隔
+
+### 注释风格
+
+```cpp
+// 单行注释用于简短说明
+
+/*
+ * 多行注释用于复杂逻辑说明
+ * 或版权声明
+ */
+
+/// Doxygen 风格用于公开 API 文档（如需要）
+```
+
+### 头文件组织
+
+```cpp
+#ifndef CLASSNAME_H
+#define CLASSNAME_H
+
+// 1. Qt 头文件
+#include <QWidget>
+#include <QThread>
+
+// 2. 外部库头文件
+#include "ControlCAN.h"
+
+// 3. 项目内部头文件
+#include "filterdialog.h"
+
+// 类声明...
+#endif // CLASSNAME_H
+```
+
+## 版本控制工作流
+
+### 分支策略
+
+```
+main (master)          ← 生产就绪版本
+  │
+  ├── develop          ← 日常开发集成
+  │     │
+  │     ├── feature/xxx  ← 新功能开发
+  │     ├── bugfix/xxx   ← Bug 修复
+  │     └── hotfix/xxx   ← 紧急修复
+  │
+  └── release/vX.X.X   ← 发布准备
+```
+
+### Commit 消息格式
+
+遵循以下格式：
+
+```
+<类型>: <简短描述>
+
+<详细描述（可选）>
+```
+
+**类型**：
+- `Added` — 新功能
+- `Fixed` — Bug 修复
+- `Updated` — 功能增强/更新
+- `Changed` — 行为变更
+- `Removed` — 删除功能
+- `Refactored` — 代码重构
+
+**示例**：
+```
+Added: 支持 XCP 协议诊断功能
+
+- 添加 XCP_ecmHandle 协议处理器
+- 添加 XCP 协议配置页到 AutoDiagnose
+- 添加 CCP_CMD_E 枚举
+```
+
+### 发布标签
+
+```shell
+# 发布正式版
+git tag -a v4.4.0 -m "发布正式版 V4.4.0"
+git push origin v4.4.0
+```
+
+## 测试方法
+
+### 手动测试 CAN 功能
+
+**测试环境准备**：
+1. 准备两台 PC，各连接一个周立功 USBCAN 设备
+2. 用 CAN 总线电缆连接两个设备（注意终端电阻）
+3. 两台 PC 都运行 CetDiagnosticInstrument
+
+**基本收发测试**：
+1. 两台 PC 配置相同的波特率（如 500 Kbps）
+2. 在设备 A 上发送数据，观察设备 B 是否收到
+3. 验证收发帧计数是否一致
+
+**协议测试**：
+1. 设备 A 选择 UDS 协议，设置请求/响应 CAN ID
+2. 设备 A 启用自动应答模式
+3. 设备 B 发送 UDS 诊断请求（如 0x10 03）
+4. 验证设备 A 是否返回正确的正响应（0x50 03）
+
+**过滤功能测试**：
+1. 发送多种 CAN ID 的数据帧
+2. 配置过滤器只允许特定 ID 范围
+3. 验证日志中只显示允许的 ID
+
+### 虚拟 CAN 测试（无硬件）
+
+使用 ZLGCAN 虚拟设备驱动（如果可用）：
+1. 安装 ZLGCAN 虚拟设备驱动
+2. 在 CetDiagnosticInstrument 中选择虚拟设备类型
+3. 启用自动应答模式，发送诊断请求验证协议处理逻辑
+
+### 日志验证
+
+- 检查日志输出的时间戳格式是否正确
+- 验证十六进制数据显示的大小写切换
+- 验证日志保存功能（文件内容完整性）
+
+## 调试技巧
+
+### 使用 qDebug() 输出
+
+```cpp
+#include <QDebug>
+
+// 在关键位置添加调试输出
+qDebug() << "controlCanDevice:" << onoff;
+qDebug() << "VCI_Receive returned:" << count << "frames";
+qDebug() << "UDS service ID:" << Qt::hex << serviceId;
+```
+
+### 日志输出位置
+
+- 运行时日志：`CetDiagnosticInstrument.exe` 同级目录下的日志文件
+- Qt 调试输出：Qt Creator 的"应用程序输出"面板
+- 录制数据：通过 F2 快捷键打开的录制目录
+
+### 调试 CAN 通信
+
+1. **确认硬件连接**：检查设备管理器中的 USBCAN 设备状态
+2. **验证驱动加载**：`VCI_OpenDevice` 返回值检查
+3. **监控帧计数**：主窗口状态栏的收发帧计数
+4. **使用 CAN 分析仪**：独立硬件工具监控 CAN 总线流量
+
+### 虚拟串口/虚拟 CAN 工具推荐
+
+- **ZLGCAN 虚拟设备**：周立功提供的虚拟 CAN 驱动（用于无硬件测试）
+- **CANoe**：Vector 公司的专业 CAN 仿真工具
+- **CANalyzer**：Vector 公司的 CAN 分析工具
+- **PCAN-View**：PEAK-System 的 CAN 监控工具
+
+## 发布流程
+
+### 1. 更新版本号
+
+编辑 `CetDiagnosticInstrument/version.h`：
+
+```cpp
+#define VER_MAJOR           4
+#define VER_MINOR           4
+#define VER_MICRO           0
+#define RELEASE_DATE        "(CXYQK5152.CDSI440.G631)"  // 更新日期编码
+#define IS_RELEASE_VERSION  1   // 1=正式版, 0=补丁版
+```
+
+版本日期编码规则：`G<年><月><日>`，其中 G=26（2026 年），后续数字为月日。
+
+### 2. 构建 Release 版本
+
+```shell
+cd CetDiagnosticInstrument\CetDiagnosticInstrument\build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build . --parallel
+```
+
+### 3. 准备发布目录
+
+```shell
+# 创建发布目录
+mkdir CetDiagnosticInstrument-Release
+copy build\CetDiagnosticInstrument.exe CetDiagnosticInstrument-Release\
+
+# 使用 windeployqt 收集 Qt 依赖
+cd CetDiagnosticInstrument-Release
+windeployqt --release --no-translations CetDiagnosticInstrument.exe
+
+# 复制额外依赖
+copy ..\libs\*.dll .
+copy ..\plugins\*.dll .\plugins\
+copy ..\kerneldlls\* .\kerneldlls\
+```
+
+### 4. 创建补丁包
+
+```shell
+# 补丁包仅包含主程序 exe
+mkdir CetDiagnosticInstrument-Patch
+copy build\CetDiagnosticInstrument.exe CetDiagnosticInstrument-Patch\
+```
+
+### 5. 构建安装包（可选）
+
+使用 Inno Setup 编译器，项目文件位于 `CetDiagnosticInstrument-Setup/`。
+
+### 6. 打标签并归档
+
+```shell
+git tag -a v4.4.0 -m "发布正式版 V4.4.0"
+git push origin v4.4.0
+```
+
+## 常见修改场景示例
+
+### 场景一：如何增加新的波特率
+
+**文件**：`mainwindow.cpp` 和 `mycanthread.cpp`
+
+1. 在 `mainwindow.cpp` 中添加波特率 ComboBox 项：
+
+```cpp
+// 在构造函数中找到波特率 ComboBox 初始化代码，添加新项
+ui->baudrateComboBox->addItem("2500 Kbps");
+```
+
+2. 在 `mycanthread.cpp` 的 `getTimerStr()` 中添加定时器值：
+
+```cpp
+void MyCanThread::getTimerStr(int index, QString &tim0, QString &tim1) {
+    switch (index) {
+        // ... 现有 case ...
+        case 10:  // 2500 Kbps (新)
+            tim0 = "0x00";
+            tim1 = "0x11";
+            break;
+        default:
+            tim0 = "0x00";
+            tim1 = "0x14";
+            break;
+    }
+}
+```
+
+3. 在 `startupCanDevice()` 中同步更新定时器值的读取逻辑。
+
+### 场景二：如何修改接收缓存大小
+
+**文件**：`canthread/mycanthread.cpp`
+
+在 `run()` 方法中修改 `VCI_Receive` 的帧数参数：
+
+```cpp
+// 原代码：每次最多接收 500 帧
+ULONG count = VCI_Receive(m_devType, m_device, m_chanel, frames, 500, 10);
+
+// 修改为：每次最多接收 1000 帧
+ULONG count = VCI_Receive(m_devType, m_device, m_chanel, frames, 1000, 10);
+```
+
+注意：同时需要调整 `frames` 数组的大小声明。
+
+### 场景三：如何增加新的 UDS 服务支持
+
+**文件**：`canthread/mycanthread.cpp` 和 `canthread/mycanthread.h`
+
+1. 在 `mycanthread.h` 的 `UDS_SERVICE_E` 枚举中添加新服务 ID：
+
+```cpp
+enum UDS_SERVICE_E {
+    // ... 现有枚举 ...
+    UDS_NEW_SERVICE = 0xXX,  // 新服务
+};
+```
+
+2. 在 `UDS_ecmHandle()` 中添加处理分支：
+
+```cpp
+void MyCanThread::UDS_ecmHandle(uint canid, const BYTE *data, BYTE datalen) {
+    // ... 现有代码 ...
+    switch (data[1]) {
+        // ... 现有 case ...
+        case UDS_NEW_SERVICE: {
+            BYTE response[] = {0x02, (BYTE)(UDS_NEW_SERVICE + 0x40), 0x00};
+            sendCanData(false, m_rspcanid, response, sizeof(response));
+            break;
+        }
+        // ...
+    }
+}
+```
+
+### 场景四：如何修改日志缓冲区上限
+
+**文件**：`mainwindow.cpp`
+
+在 `slotShowLog()` 方法中修改清理阈值：
+
+```cpp
+void MainWindow::slotShowLog(const QString &info) {
+    // 原代码：1000 万行
+    if (ui->textBrowser->document()->blockCount() > 10000000) {
+        ui->textBrowser->clear();
+    }
+    // 修改为：500 万行
+    if (ui->textBrowser->document()->blockCount() > 5000000) {
+        ui->textBrowser->clear();
+    }
+    // ...
+}
+```
+
+### 场景五：如何增加新的插件接口
+
+1. 创建新的接口头文件（参考 `cetlicenseinterface.h`）：
+
+```cpp
+// cetnewinterface.h
+#ifndef CETNEWINTERFACE_H
+#define CETNEWINTERFACE_H
+
+#include <QtPlugin>
+
+class CetNewInterface {
+public:
+    virtual ~CetNewInterface() {}
+    virtual void doSomething() = 0;
+};
+
+Q_DECLARE_INTERFACE(CetNewInterface, "org.qter.plugin.CetNewInterface")
+
+#endif // CETNEWINTERFACE_H
+```
+
+2. 在 `MainWindow` 中加载插件：
+
+```cpp
+// mainwindow.cpp
+QObject *plugin = loadPlugin("CetNewPlugin");
+if (plugin) {
+    CetNewInterface *iface = qobject_cast<CetNewInterface *>(plugin);
+    if (iface) {
+        iface->doSomething();
+    }
+}
+```
+
+### 场景六：如何修改 CAN 帧格式显示
+
+**文件**：`canthread/mycanthread.cpp`
+
+修改 `analysisCanInfo()` 方法中的格式化逻辑：
+
+```cpp
+QString MyCanThread::analysisCanInfo(bool issend, const VCI_CAN_OBJ *info) {
+    // 修改时间戳格式
+    // 修改 CAN ID 显示格式（十六进制位数）
+    // 修改数据字节显示格式
+    // 修改帧类型标记（标准帧/扩展帧/远程帧）
+    // ...
+}
+```
+
+---
+
+## 插件开发完整指南
+
+### 插件架构概述
+
+```
+CetDiagnosticInstrument.exe
+  │
+  └─ QPluginLoader 分别加载各插件 DLL
+       │
+       ├─ CetLicensePlugin.dll → qobject_cast&lt;CetLicenseInterface*&gt;()    授权激活
+       ├─ CetUpdatePlugin.dll  → qobject_cast&lt;CetUpdateInterface*&gt;()     版本更新
+       ├─ CetLogManagerPlugin.dll → qobject_cast&lt;CetLogManagerInterface*&gt;() 日志管理
+       └─ CetProgressPlugin.dll → qobject_cast&lt;CetProgressInterface*&gt;()  进度条（预留）
+```
+
+主程序在启动时通过 `QPluginLoader` 分别加载 4 个插件 DLL，每个 DLL 实现对应的接口。插件 DLL 各自编译，各自实现独立的接口。
+
+### 开发环境要求
+
+- Qt 5.15.2 MinGW 32-bit（**必须与主程序版本完全一致**）
+- 编译器：MinGW 32-bit（与主程序相同工具链）
+- 构建类型：动态库（`.dll`）
+- 输出文件名：应与主程序加载的名称一致（如 `CetLicensePlugin.dll`）
+
+> Qt 插件对 Qt 版本和编译器版本敏感，版本不匹配会导致 `QPluginLoader::load()` 失败。
+
+### 插件实现模板
+
+以下以 `CetLicensePlugin.dll` 为例，展示如何实现单个插件接口。其他接口的实现方式相同。
+
+#### 项目结构
+
+```
+CetLicensePlugin/
+├── CetLicensePlugin.pro         # qmake 项目文件
+├── cetlicenseplugin.h           # 插件主类头文件
+├── cetlicenseplugin.cpp         # 插件主类实现
+└── cetlicenseinterface.h        # 复制自主程序
+```
+
+#### .pro 文件
+
+```qmake
+QT += core gui widgets network
+
+TEMPLATE = lib
+CONFIG += plugin
+
+TARGET = CetLicensePlugin
+
+HEADERS += \
+    cetlicenseplugin.h \
+    cetlicenseinterface.h
+
+SOURCES += cetlicenseplugin.cpp
+```
+
+#### 插件主类
+
+```cpp
+// cetlicenseplugin.h
+#ifndef CETLICENSEPLUGIN_H
+#define CETLICENSEPLUGIN_H
+
+#include <QObject>
+#include "cetlicenseinterface.h"
+
+class CetLicensePlugin : public QObject,
+                         public CetLicenseInterface
+{
+    Q_OBJECT
+    Q_PLUGIN_METADATA(IID "org.qter.plugin.CetLicenseInterface")
+    Q_INTERFACES(CetLicenseInterface)
+
+public:
+    explicit CetLicensePlugin(QObject *parent = nullptr);
+
+    // CetLicenseInterface
+    void initialize(const QString &productId) override;
+    int activate() override;
+    int activateWindow() override;
+    QString resultString() override;
+    QString solidKey() override;
+
+private:
+    QString m_productId;
+    QString m_solidKey;
+    int m_activateResult = ACTIVATE_CANCEL;
+};
+
+#endif // CETLICENSEPLUGIN_H
+```
+
+其他三个插件接口（`CetUpdateInterface`、`CetLogManagerInterface`、`CetProgressInterface`）各自编译为独立 DLL，实现方式同上。主程序通过 `QPluginLoader` 分别加载每个 DLL 并按接口类型 `qobject_cast` 转换。
+
+### 插件部署
+
+编译完成后，将生成的插件 DLL 放置在以下位置之一：
+
+1. **系统插件目录**（优先）：`D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/`（主程序首先搜索此目录）
+2. **本地 plugins 子目录**：将 `.dll` 文件放在 `./plugins/` 子目录下
+
+### 插件调试
+
+#### 确认插件加载成功
+
+在插件构造函数中加入日志输出：
+
+```cpp
+CetLicensePlugin::CetLicensePlugin(QObject *parent) : QObject(parent)
+{
+    qDebug() << "CetLicensePlugin loaded successfully";
+}
+```
+
+#### 常见加载失败原因
+
+| 原因 | 现象 | 解决 |
+|------|------|------|
+| Qt 版本不匹配 | `QPluginLoader::errorString()` 报版本错误 | 使用相同 Qt 5.15.2 MinGW 32-bit 编译 |
+| 接口 IID 不匹配 | `qobject_cast` 返回 nullptr | 检查 `Q_INTERFACES` 声明和接口头文件 |
+| 依赖 DLL 缺失 | 加载时崩溃或报错 | 确保插件依赖的 DLL 都在同一目录 |
+| 32/64 位不匹配 | 加载失败 | 主程序是 32-bit，插件也必须编译为 32-bit |
+
+#### 接口 IID 核对
+
+| 接口 | IID |
+|------|-----|
+| CetLicenseInterface | `org.qter.plugin.CetLicenseInterface` |
+| CetUpdateInterface | `org.qter.plugin.CetUpdateInterface` |
+| CetLogManagerInterface | `org.qter.plugin.CetLogManagerInterface` |
+| CetProgressInterface | `org.qter.plugin.CetProgressInterface` |
