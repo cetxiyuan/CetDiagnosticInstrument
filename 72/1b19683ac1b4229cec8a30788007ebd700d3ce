@@ -1,0 +1,52 @@
+CetDiagnosticInstrument/mainwindow/mainwindow.cpp
+  s_8cc836efc26cfb::t_914ac82201d8a6 19,26-31,33-34
+  s_ce916fac96efce::t_51917394273899 8
+  s_ce916fac96efce::t_fbbc75a8090370 32,35,178
+  s_ce916fac96efce::t_29ec04dd89b78d 175-177
+  s_ce916fac96efce::t_516b4b14a39156 179-180
+  s_c0cfe6d89889e0::t_344621bb1876e8 161-174,191-196
+CetDiagnosticInstrument/CetDiagnosticInstrument.pro
+  s_8cc836efc26cfb::t_d8889c51494bf6 35-36
+CetDiagnosticInstrument/mainwindow/mainwindow.h
+  s_20808756b2dd91::t_a7a70da0da179c 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "721b19683ac1b4229cec8a30788007ebd700d3ce",
+  "prompts": {},
+  "sessions": {
+    "s_20808756b2dd91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8c6f353110498bfa",
+        "model": "unknown"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_8cc836efc26cfb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "21097ebd-f0a6-4b05-aa1b-5f3cb8036e7d",
+        "model": "deepseek-v4-pro"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_c0cfe6d89889e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a7804e612caa1846f",
+        "model": "unknown"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_ce916fac96efce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7368a389-c476-4765-aca6-95f39d4e638a",
+        "model": "glm-5.2"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
