@@ -32,7 +32,8 @@ INCLUDEPATH += \
 	$$PWD/diagnose \
 	$$PWD/filter \
 	$$PWD/includes \
-	$$PWD/mainwindow
+	$$PWD/mainwindow \
+	$$PWD/../../CetToolDLLs/CetToolPlugins
 
 include ($$PWD/canthread/canthread.pri)
 include ($$PWD/diagnose/diagnose.pri)
