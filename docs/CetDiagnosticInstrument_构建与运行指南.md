@@ -132,11 +132,11 @@ CetDiagnosticInstrument-Release/
 ├── styles/
 │   └── qwindowsvistastyle.dll     # Qt 样式插件
 ├── plugins/
+│   ├── CetPlugins.ini             # 插件发现配置
 │   ├── CetLogManagerPlugin.dll
 │   ├── CetLicensePlugin.dll
 │   ├── CetUpdatePlugin.dll
-│   ├── CetProgressPlugin.dll
-│   └── CetPlugins.ini
+│   └── CetProgressPlugin.dll
 ├── kerneldlls/
 │   └── kerneldll.ini
 ├── Qt5Core.dll

@@ -4,55 +4,185 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CetDiagnosticInstrument 架构设计</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/shell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif; background: #fafafa; color: #1e2a3e; line-height: 1.75; font-size: 15px; }
-#doc-content { max-width: 1000px; margin: 0 auto; padding: 40px 30px 60px; background: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-h1 { font-size: 2em; margin: 1.2em 0 0.6em; padding-bottom: 0.3em; border-bottom: 2px solid #e2e8f0; color: #1a1a2e; }
-h2 { font-size: 1.5em; margin: 1.2em 0 0.5em; padding-bottom: 0.2em; border-bottom: 1px solid #e2e8f0; color: #2a2a3e; }
-h3 { font-size: 1.2em; margin: 1em 0 0.4em; color: #3a3a4e; }
-h4 { font-size: 1.05em; margin: 0.8em 0 0.3em; color: #4a4a5e; }
-p { margin: 0.6em 0; }
-a { color: #0366d6; text-decoration: none; } a:hover { text-decoration: underline; }
-pre { background: #1e1e1e; border-radius: 6px; padding: 16px; overflow-x: auto; margin: 12px 0; position: relative; }
-pre code { color: #abb2bf; font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", "Source Code Pro", Consolas, monospace; font-size: 13.5px; line-height: 1.6; }
-#doc-content code:not(pre code) { background: #f0f4f8 !important; color: #c7254e !important; padding: 2px 6px; border-radius: 3px; font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, monospace; font-size: 0.9em; }
-table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.95em; }
-th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
-th { background: #f6f8fa; font-weight: 600; }
-tr:nth-child(even) { background: #fafbfc; }
-blockquote { border-left: 4px solid #dfe2e5; padding: 8px 16px; margin: 12px 0; background: #f6f8fa; color: #6a737d; }
-ul, ol { padding-left: 2em; margin: 8px 0; }
-li { margin: 4px 0; }
-hr { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
-.copy-btn { position: absolute; top: 8px; right: 8px; background: #3a3a4a; color: #ccc; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
-.copy-btn:hover { opacity: 1; }
-#copy-all-btn { position: fixed; top: 16px; right: 16px; background: #0366d6; color: #fff; border: none; border-radius: 6px; padding: 8px 18px; font-size: 14px; cursor: pointer; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-#copy-all-btn:hover { background: #0256b6; }
-#toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 6px; font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-#toast.show { opacity: 1; }
-.doc-footer { text-align: center; color: #8a8a9a; font-size: 13px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
-@media (max-width: 768px) { #doc-content { padding: 20px 14px; } pre { padding: 10px; } table { font-size: 0.85em; } th, td { padding: 6px 8px; } }
+/* ── 页面基础 ── */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background: #fafafa;
+  color: #1e2a3e;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+#page-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* ── 顶部工具栏 ── */
+#toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+#btn-copy-all {
+  padding: 6px 16px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+#btn-copy-all:hover { background: #2563eb; }
+
+/* ── 标题 ── */
+#doc-content h1 { font-size: 1.9em; border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px; margin-top: 0; color: #1e2a3e; }
+#doc-content h2 { font-size: 1.45em; border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4px; margin-top: 2em; color: #1e2a3e; }
+#doc-content h3 { font-size: 1.2em; margin-top: 1.6em; color: #2d3748; }
+#doc-content h4 { font-size: 1.05em; margin-top: 1.4em; color: #2d3748; }
+
+/* ── 段落 & 列表 ── */
+#doc-content p  { margin: 0.8em 0; }
+#doc-content ul, #doc-content ol { padding-left: 1.6em; margin: 0.6em 0; }
+#doc-content li { margin: 0.3em 0; }
+
+/* ── 表格 ── */
+#doc-content table {
+  width: 100%; border-collapse: collapse;
+  margin: 1.2em 0; font-size: 0.93em;
+  background: #f6f8fa;
+}
+#doc-content th {
+  background: #edf2f7; color: #2d3748;
+  padding: 8px 12px; text-align: left;
+  border: 1px solid #e2e8f0;
+}
+#doc-content td {
+  padding: 7px 12px; border: 1px solid #e2e8f0; vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f0f4f8; }
+
+/* ── 引用块 ── */
+#doc-content blockquote {
+  margin: 1em 0; padding: 10px 16px;
+  background: #f0f4f8; border-left: 4px solid #3b82f6;
+  color: #3b3f46; border-radius: 0 4px 4px 0;
+}
+
+/* ── 行内代码（覆盖 hljs 深色主题） ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* ── 代码块容器 ── */
+#doc-content pre {
+  position: relative;
+  border-radius: 8px;
+  margin: 1.2em 0;
+  overflow-x: auto;
+}
+/* 默认浅色文字兜底（hljs 未能识别时） */
+#doc-content pre code {
+  color: #abb2bf;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  display: block;
+  padding: 1em 1.2em;
+}
+
+/* ── 代码块复制按钮 ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+#doc-content pre:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+
+/* ── 水平线 ── */
+#doc-content hr {
+  border: none; border-top: 1px solid #e2e8f0; margin: 2em 0;
+}
+
+/* ── 图片 ── */
+#doc-content img {
+  max-width: 100%; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+/* ── 页脚 ── */
+#doc-footer {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ── 复制提示浮层 ── */
+#copy-toast {
+  position: fixed;
+  bottom: 32px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; color: #f1f5f9;
+  padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+  z-index: 9999;
+}
+#copy-toast.show { opacity: 1; }
+
+/* ── 响应式 ── */
+@media (max-width: 640px) {
+  #page-wrap { padding: 16px 14px 48px; }
+  #doc-content h1 { font-size: 1.5em; }
+  #doc-content h2 { font-size: 1.25em; }
+}
 </style>
 </head>
 <body>
-<button id="copy-all-btn" onclick="copyFullText()">📋 复制全文</button>
-<div id="toast"></div>
-<div id="doc-content">
-<h1>CetDiagnosticInstrument 架构设计</h1>
-
-<h2>整体架构概览</h2>
-
+<div id="page-wrap">
+  <div id="toolbar">
+    <button id="btn-copy-all">📄 复制全文</button>
+  </div>
+  <div id="doc-content">
+<h1 id="cetdiagnosticinstrument">CetDiagnosticInstrument 架构设计</h1>
+<h2 id="_1">整体架构概览</h2>
 <p>CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线诊断工具，用于汽车电子 ECU/DCU 模块的 OTA 固件升级和诊断，支持 UDS（ISO 14229）、CCP 和 XCP 三种诊断协议。</p>
-
-<h3>架构图</h3>
-
-<pre><code>┌─────────────────────────────────────────────────────────────────┐
+<h3 id="_2">架构图</h3>
+<div class="codehilite"><pre><span></span><code>┌─────────────────────────────────────────────────────────────────┐
 │                        MainWindow (QMainWindow)                  │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌────────────────────┐ │
 │  │ 设备管理  │ │ 日志显示  │ │ 协议选择  │ │  插件管理           │ │
@@ -88,257 +218,305 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
                            │ USB
 ┌──────────────────────────▼──────────────────────────────────────┐
 │                    CAN 总线硬件设备                                │
-└──────────────────────────────────────────────────────────────────┘</code></pre>
+└──────────────────────────────────────────────────────────────────┘
+</code></pre></div>
 
-<h2>模块划分与职责</h2>
-
-<h3>1. mainwindow 模块（主窗口与插件管理）</h3>
-
+<h2 id="_3">模块划分与职责</h2>
+<h3 id="1-mainwindow">1. mainwindow 模块（主窗口与插件管理）</h3>
 <table>
-<tr><th>文件</th><th>职责</th></tr>
-<tr><td>`mainwindow.h/cpp`</td><td>主窗口，负责 UI 布局、设备连接管理、日志显示、插件加载、协议切换</td></tr>
-<tr><td>`productwizard.h`</td><td>产品功能向导（DLL 导出），提供 Basic/Custom/FullFunction 三种模式</td></tr>
-<tr><td>`cetlicenseinterface.h`</td><td>许可证激活插件接口</td></tr>
-<tr><td>`cetupdateinterface.h`</td><td>自动更新检查插件接口</td></tr>
-<tr><td>`cetlogmanagerinterface.h`</td><td>日志管理插件接口</td></tr>
-<tr><td>`cetprogressinterface.h`</td><td>进度显示插件接口（空标记接口）</td></tr>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mainwindow.h/cpp</code></td>
+<td>主窗口，负责 UI 布局、设备连接管理、日志显示、协议切换</td>
+</tr>
+<tr>
+<td><code>cettoolplugincontext.h</code></td>
+<td>插件管理上下文，统一管理所有功能插件的加载、生命周期和完整性校验</td>
+</tr>
+<tr>
+<td><code>productwizard.h</code></td>
+<td>产品功能向导（DLL 导出），提供 Basic/Custom/FullFunction 三种模式</td>
+</tr>
+<tr>
+<td><code>cetlicenseinterface.h</code></td>
+<td>许可证激活插件接口</td>
+</tr>
+<tr>
+<td><code>cetupdateinterface.h</code></td>
+<td>自动更新检查插件接口</td>
+</tr>
+<tr>
+<td><code>cetlogmanagerinterface.h</code></td>
+<td>日志管理插件接口</td>
+</tr>
+<tr>
+<td><code>cetprogressinterface.h</code></td>
+<td>进度显示插件接口（空标记接口）</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>2. canthread 模块（CAN 通信核心）</h3>
-
+<h3 id="2-canthread-can">2. canthread 模块（CAN 通信核心）</h3>
 <table>
-<tr><th>文件</th><th>职责</th></tr>
-<tr><td>`mycanthread.h/cpp`</td><td>CAN 收发线程，封装 ZLG CAN 驱动 API，实现 UDS/CCP/XCP 协议模拟</td></tr>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mycanthread.h/cpp</code></td>
+<td>CAN 收发线程，封装 ZLG CAN 驱动 API，实现 UDS/CCP/XCP 协议模拟</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>3. diagnose 模块（诊断配置）</h3>
-
+<h3 id="3-diagnose">3. diagnose 模块（诊断配置）</h3>
 <table>
-<tr><th>文件</th><th>职责</th></tr>
-<tr><td>`autodiagnose.h/cpp`</td><td>自动诊断对话框，配置各协议的 CAN ID、启动数据、流控、CCP 资源</td></tr>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>autodiagnose.h/cpp</code></td>
+<td>自动诊断对话框，配置各协议的 CAN ID、启动数据、流控、CCP 资源</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>4. filter 模块（CAN ID 过滤）</h3>
-
+<h3 id="4-filter-can-id">4. filter 模块（CAN ID 过滤）</h3>
 <table>
-<tr><th>文件</th><th>职责</th></tr>
-<tr><td>`filterdialog.h/cpp`</td><td>CAN ID 过滤器对话框，支持添加/删除/导入/导出过滤规则</td></tr>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filterdialog.h/cpp</code></td>
+<td>CAN ID 过滤器对话框，支持添加/删除/导入/导出过滤规则</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>5. includes 模块（外部 API 头文件）</h3>
-
+<h3 id="5-includes-api">5. includes 模块（外部 API 头文件）</h3>
 <table>
-<tr><th>文件</th><th>职责</th></tr>
-<tr><td>`ControlCAN.h`</td><td>周立功 USBCAN 设备驱动 C API 声明（设备类型、结构体、函数指针）</td></tr>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ControlCAN.h</code></td>
+<td>周立功 USBCAN 设备驱动 C API 声明（设备类型、结构体、函数指针）</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>6. libs 模块（静态链接库）</h3>
-
+<h3 id="6-libs">6. libs 模块（静态链接库）</h3>
 <table>
-<tr><th>文件</th><th>职责</th></tr>
-<tr><td>`ControlCAN.lib`</td><td>周立功 CAN 驱动导入库</td></tr>
-<tr><td>`CetProductWizard.lib`</td><td>产品向导 DLL 导入库</td></tr>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ControlCAN.lib</code></td>
+<td>周立功 CAN 驱动导入库</td>
+</tr>
+<tr>
+<td><code>CetProductWizard.lib</code></td>
+<td>产品向导 DLL 导入库</td>
+</tr>
+</tbody>
 </table>
-
-
-<h2>核心类/组件</h2>
-
-<h3>MainWindow（QMainWindow）</h3>
-
+<h2 id="_4">核心类/组件</h2>
+<h3 id="mainwindowqmainwindow">MainWindow（QMainWindow）</h3>
 <p>主窗口，应用程序的入口界面和控制器。</p>
-
-<p><strong>职责</strong>：管理设备连接、日志显示、协议切换、插件加载、UI 交互</p>
-
-<p><strong>重要方法</strong>：</p>
-<ul>
-<li>`loadPlugin(const QString &dllname)` → `QObject*` — 从 `./plugins/` 目录动态加载插件 DLL</li>
-<li>`initFeaturesPlugin()` — 初始化许可证激活（30 秒延迟自动激活）、更新检查、日志管理、进度插件</li>
-</ul>
-
-<p><strong>重要槽函数</strong>：</p>
-<ul>
-<li>`slotControlDevice()` — 打开/关闭 CAN 设备，启动/停止接收线程</li>
-<li>`slotShowLog(const QString &info)` — 追加日志到 QTextBrowser，更新收发帧计数（上限 1000 万行自动清空）</li>
-<li>`slotSaveLog()` — 保存当前日志到文件</li>
-<li>`slotClearLog()` — 清空日志和帧计数</li>
-<li>`slotRadioButton()` — 切换自动应答/点触发模式</li>
-<li>`slotControlAutoDiagnose()` — 启动自动诊断流程</li>
-<li>`slotBaudrateIndex(int index)` — 波特率切换时更新定时器寄存器显示</li>
-<li>`slotFilterDialog()` — 打开过滤器对话框，应用过滤参数</li>
-<li>`slotProtocolSelect(int index)` — 选择协议（None/UDS/CCP/XCP），启用/禁用诊断按钮</li>
-<li>`slotErrorInfo(int error, const QString &extend)` — 弹出错误信息对话框</li>
-</ul>
-
-<p><strong>事件重写</strong>：</p>
-<ul>
-<li>`keyPressEvent(QKeyEvent*)` — F2 打开录制目录</li>
-<li>`closeEvent(QCloseEvent*)` — 关闭前确认对话框</li>
-</ul>
-
-<h3>MyCanThread（QThread）</h3>
-
+<p><strong>职责</strong>：管理设备连接、日志显示、协议切换、UI 交互</p>
+<p><strong>重要成员</strong>：<br />
+- <code>CetToolPluginContext *const m_toolPluginCtx</code> — 插件管理上下文，统一管理许可证、更新、日志、进度四个插件</p>
+<p><strong>重要槽函数</strong>：<br />
+- <code>slotControlDevice()</code> — 打开/关闭 CAN 设备，启动/停止接收线程<br />
+- <code>slotShowLog(const QString &amp;info)</code> — 追加日志到 QTextBrowser，更新收发帧计数（上限 1000 万行自动清空）<br />
+- <code>slotSaveLog()</code> — 保存当前日志到文件<br />
+- <code>slotClearLog()</code> — 清空日志和帧计数<br />
+- <code>slotRadioButton()</code> — 切换自动应答/点触发模式<br />
+- <code>slotControlAutoDiagnose()</code> — 启动自动诊断流程<br />
+- <code>slotBaudrateIndex(int index)</code> — 波特率切换时更新定时器寄存器显示<br />
+- <code>slotFilterDialog()</code> — 打开过滤器对话框，应用过滤参数<br />
+- <code>slotProtocolSelect(int index)</code> — 选择协议（None/UDS/CCP/XCP），启用/禁用诊断按钮<br />
+- <code>slotErrorInfo(int error, const QString &amp;extend)</code> — 弹出错误信息对话框</p>
+<p><strong>事件重写</strong>：<br />
+- <code>keyPressEvent(QKeyEvent*)</code> — F2 打开录制目录<br />
+- <code>closeEvent(QCloseEvent*)</code> — 关闭前确认对话框</p>
+<h3 id="cettoolplugincontextqwidget">CetToolPluginContext（QWidget）</h3>
+<p>插件管理上下文，统一管理所有功能插件的加载和生命周期。</p>
+<p><strong>职责</strong>：插件 DLL 加载、完整性校验（SHA256 哈希）、插件接口生命周期管理</p>
+<p><strong>重要方法</strong>：<br />
+- <code>CetToolPluginContext(const QString &amp;selfHash, QWidget *parent)</code> — 构造函数，接收 CetProductWizard.dll 的 SHA256 哈希进行自完整性校验<br />
+- <code>void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu, const QString &amp;productName, const QString &amp;versionTitle, const QString &amp;appName, const QString &amp;appVersion, std::function&lt;void(bool)&gt; onActivated)</code> — 初始化所有功能插件（许可证激活、更新检查、日志管理、进度条）<br />
+- <code>QObject *loadPlugin(const QString &amp;dllName, QString *errInfo)</code> — 带完整性校验的插件 DLL 加载</p>
+<p><strong>接口访问器</strong>：<br />
+- <code>logManager()</code> → <code>CetLogManagerInterface*</code><br />
+- <code>license()</code> → <code>CetLicenseInterface*</code><br />
+- <code>updater()</code> → <code>CetUpdateInterface*</code><br />
+- <code>progress()</code> → <code>CetProgressInterface*</code></p>
+<p><strong>校验机制</strong>：构造函数内对 <code>CetProductWizard.dll</code> 做 SHA256 哈希校验，防止 DLL 被替换或篡改。校验失败时四个插件接口指针均为 <code>nullptr</code>，所有插件功能不可用。</p>
+<h3 id="mycanthreadqthread">MyCanThread（QThread）</h3>
 <p>CAN 通信核心线程，封装 ZLG 设备驱动并实现协议模拟。</p>
-
 <p><strong>职责</strong>：CAN 设备操作、数据收发、协议解析与模拟、OTA 数据包管理</p>
-
-<p><strong>重要方法</strong>：</p>
-<ul>
-<li>`bool controlCanDevice(bool onoff)` — 通过 `VCI_OpenDevice`/`VCI_CloseDevice` 打开/关闭 CAN 设备</li>
-<li>`bool startupCanDevice()` — 初始化 CAN 参数（`VCI_InitCAN` + `VCI_StartCAN`）</li>
-<li>`void setDeviceParam(uint accCode, uint accMask, int timingid, int sendType, int remoteFlag, int externFlag)` — 设置 CAN 验收码/屏蔽码/定时器</li>
-<li>`void setDeviceCanid(uint reqcanid, uint rspcanid)` — 设置请求/响应 CAN ID</li>
-<li>`void setProtocol(int protocol)` — 设置协议（DIPRO_UDS/CCP/XCP）</li>
-<li>`void setAutoResponse(int response)` — 启用/禁用 ECU 自动应答模拟</li>
-<li>`void setFilterParam(int currentMode, const uint32_t *fromLowHex, const uint32_t *toHighHex, int len)` — 设置 CAN ID 过滤参数</li>
-<li>`void startupAutoDiagI(uint32_t startCANID, const BYTE *data, uint8_t datalen)` — 打开 OTA 数据包文件并发送初始诊断帧</li>
-<li>`void transferOtaData(const BYTE *data, BYTE datalen)` — 写入 OTA 传输数据到文件</li>
-<li>`void getFrameCount(uint &recvCount, uint &sendCount)` — 获取收发帧计数</li>
-<li>`void getTimerStr(int index, QString &tim0, QString &tim1)` — 获取波特率对应的定时器寄存器值</li>
-</ul>
-
-<p><strong>重要槽函数</strong>：</p>
-<ul>
-<li>`slotStreamControl(int)` — 启用/禁用流控帧应答</li>
-<li>`slotGenaratePacket(int)` — 启用/禁用 OTA 数据包文件生成</li>
-<li>`slotWithCutline(int)` — 启用/禁用日志分隔线</li>
-<li>`slotStreamInterval(const QString &value)` — 设置帧间隔（毫秒）</li>
-<li>`slotCcpResource(int resUse, int resSave)` — 设置 CCP 资源可用/保护字节</li>
-</ul>
-
-<p><strong>信号</strong>：</p>
-<ul>
-<li>`showInfoSignal(const QString &info)` — 每收到或发送一帧 CAN 数据时发射，携带格式化后的显示字符串</li>
-<li>`errorInfoSignal(int error, const QString &extend)` — 设备错误时发射，携带错误码和扩展信息</li>
-</ul>
-
-<p><strong>关键私有方法</strong>：</p>
-<ul>
-<li>`QString analysisCanInfo(bool issend, const VCI_CAN_OBJ *info)` — 将 CAN 帧格式化为显示字符串</li>
-<li>`void UDS_ecmHandle(uint canid, const BYTE *data, BYTE datalen)` — UDS 协议 ECU 模拟</li>
-<li>`void CCP_ecmHandle(uint canid, const BYTE *data, BYTE datalen)` — CCP 协议 ECU 模拟</li>
-<li>`void XCP_ecmHandle(uint canid, const BYTE *data, BYTE datalen)` — XCP 协议 ECU 模拟</li>
-<li>`void sendCanData(bool iswithcutline, uint canid, const BYTE *data, BYTE datalen)` — 通过 `VCI_Transmit` 发送 CAN 帧</li>
-</ul>
-
+<p><strong>重要方法</strong>：<br />
+- <code>bool controlCanDevice(bool onoff)</code> — 通过 <code>VCI_OpenDevice</code>/<code>VCI_CloseDevice</code> 打开/关闭 CAN 设备<br />
+- <code>bool startupCanDevice()</code> — 初始化 CAN 参数（<code>VCI_InitCAN</code> + <code>VCI_StartCAN</code>）<br />
+- <code>void setDeviceParam(uint accCode, uint accMask, int timingid, int sendType, int remoteFlag, int externFlag)</code> — 设置 CAN 验收码/屏蔽码/定时器<br />
+- <code>void setDeviceCanid(uint reqcanid, uint rspcanid)</code> — 设置请求/响应 CAN ID<br />
+- <code>void setProtocol(int protocol)</code> — 设置协议（DIPRO_UDS/CCP/XCP）<br />
+- <code>void setAutoResponse(int response)</code> — 启用/禁用 ECU 自动应答模拟<br />
+- <code>void setFilterParam(int currentMode, const uint32_t *fromLowHex, const uint32_t *toHighHex, int len)</code> — 设置 CAN ID 过滤参数<br />
+- <code>void startupAutoDiagI(uint32_t startCANID, const BYTE *data, uint8_t datalen)</code> — 打开 OTA 数据包文件并发送初始诊断帧<br />
+- <code>void transferOtaData(const BYTE *data, BYTE datalen)</code> — 写入 OTA 传输数据到文件<br />
+- <code>void getFrameCount(uint &amp;recvCount, uint &amp;sendCount)</code> — 获取收发帧计数<br />
+- <code>void getTimerStr(int index, QString &amp;tim0, QString &amp;tim1)</code> — 获取波特率对应的定时器寄存器值</p>
+<p><strong>重要槽函数</strong>：<br />
+- <code>slotStreamControl(int)</code> — 启用/禁用流控帧应答<br />
+- <code>slotGenaratePacket(int)</code> — 启用/禁用 OTA 数据包文件生成<br />
+- <code>slotWithCutline(int)</code> — 启用/禁用日志分隔线<br />
+- <code>slotStreamInterval(const QString &amp;value)</code> — 设置帧间隔（毫秒）<br />
+- <code>slotCcpResource(int resUse, int resSave)</code> — 设置 CCP 资源可用/保护字节</p>
+<p><strong>信号</strong>：<br />
+- <code>showInfoSignal(const QString &amp;info)</code> — 每收到或发送一帧 CAN 数据时发射，携带格式化后的显示字符串<br />
+- <code>errorInfoSignal(int error, const QString &amp;extend)</code> — 设备错误时发射，携带错误码和扩展信息</p>
+<p><strong>关键私有方法</strong>：<br />
+- <code>QString analysisCanInfo(bool issend, const VCI_CAN_OBJ *info)</code> — 将 CAN 帧格式化为显示字符串<br />
+- <code>void UDS_ecmHandle(uint canid, const BYTE *data, BYTE datalen)</code> — UDS 协议 ECU 模拟<br />
+- <code>void CCP_ecmHandle(uint canid, const BYTE *data, BYTE datalen)</code> — CCP 协议 ECU 模拟<br />
+- <code>void XCP_ecmHandle(uint canid, const BYTE *data, BYTE datalen)</code> — XCP 协议 ECU 模拟<br />
+- <code>void sendCanData(bool iswithcutline, uint canid, const BYTE *data, BYTE datalen)</code> — 通过 <code>VCI_Transmit</code> 发送 CAN 帧</p>
 <p><strong>线程主循环 <code>run()</code></strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">usleep</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span><span class="w">  </span><span class="c1">// 20 微秒轮询间隔</span>
+<span class="w">        </span><span class="n">VCI_GetReceiveNum</span><span class="p">();</span><span class="w">  </span><span class="c1">// 查询可读帧数</span>
+<span class="w">        </span><span class="n">VCI_Receive</span><span class="p">();</span><span class="w">         </span><span class="c1">// 读取最多 500 帧</span>
+<span class="w">        </span><span class="c1">// 应用 ID 过滤（m_currentMode: 0=禁用, 1=阻止, 2=仅允许）</span>
+<span class="w">        </span><span class="c1">// 逐帧格式化并发射 showInfoSignal</span>
+<span class="w">        </span><span class="c1">// 分发到协议处理器（switch m_protocol）</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void run() {
-    while (设备已连接) {
-        usleep(20);  // 20 微秒轮询间隔
-        VCI_GetReceiveNum();  // 查询可读帧数
-        VCI_Receive();         // 读取最多 500 帧
-        // 应用 ID 过滤
-        // 逐帧格式化并发射 showInfoSignal
-        // 分发到协议处理器
-        // 处理 OTA 流控
-    }
-}</code></pre>
-
-<h3>AutoDiagnose（QDialog）</h3>
-
+<h3 id="autodiagnoseqdialog">AutoDiagnose（QDialog）</h3>
 <p>诊断协议参数配置对话框。</p>
-
 <p><strong>职责</strong>：配置各协议（UDS/CCP/XCP）的 CAN ID、启动数据、流控参数、CCP 资源</p>
-
-<p><strong>重要方法</strong>：</p>
-<ul>
-<li>`bool getStartCanid(int protocol, uint32_t *startcanid, uint8_t *data, uint8_t *datalen)` — 获取指定协议的启动 CAN ID 和数据</li>
-<li>`bool getCommCanid(int protocol, uint32_t *reqcanid, uint32_t *rspcanid)` — 获取指定协议的请求/响应 CAN ID</li>
-</ul>
-
-<p><strong>信号</strong>：</p>
-<ul>
-<li>`signalCcpResource(int resUse, int resSave)` — CCP 资源配置变更时发射</li>
-</ul>
-
-<h3>FilterDialog（QDialog）</h3>
-
+<p><strong>重要方法</strong>：<br />
+- <code>bool getStartCanid(int protocol, uint32_t *startcanid, uint8_t *data, uint8_t *datalen)</code> — 获取指定协议的启动 CAN ID 和数据<br />
+- <code>bool getCommCanid(int protocol, uint32_t *reqcanid, uint32_t *rspcanid)</code> — 获取指定协议的请求/响应 CAN ID</p>
+<p><strong>信号</strong>：<br />
+- <code>signalCcpResource(int resUse, int resSave)</code> — CCP 资源配置变更时发射</p>
+<h3 id="filterdialogqdialog">FilterDialog（QDialog）</h3>
 <p>CAN ID 过滤器对话框。</p>
-
 <p><strong>职责</strong>：管理 CAN ID 过滤规则，支持黑名单/白名单模式</p>
-
-<p><strong>重要方法</strong>：</p>
-<ul>
-<li>`int getFilterMode()` — 返回过滤模式：0=禁用，1=阻止列表，2=仅允许列表</li>
-<li>`int getFilterParam(uint32_t *fromLowHex, uint32_t *toHighHex)` — 获取过滤范围数组和数量</li>
-</ul>
-
-<p><strong>重要槽函数</strong>：</p>
-<ul>
-<li>`slotAdditionButton()` — 添加过滤范围行（最多 100 行）</li>
-<li>`slotClearButton()` — 清空所有规则</li>
-<li>`slotExportButton()` — 导出过滤规则到 `.filter` 文件（CSV 格式）</li>
-<li>`slotImportButton()` — 从 `.filter` 文件导入规则</li>
-<li>`slotOkButton()` — 提交变更并接受对话框</li>
-<li>`slotCancelButton()` — 回退到上次提交状态并取消</li>
-</ul>
-
-<h3>插件接口</h3>
-
+<p><strong>重要方法</strong>：<br />
+- <code>int getFilterMode()</code> — 返回过滤模式：0=禁用，1=阻止列表，2=仅允许列表<br />
+- <code>int getFilterParam(uint32_t *fromLowHex, uint32_t *toHighHex)</code> — 获取过滤范围数组和数量</p>
+<p><strong>重要槽函数</strong>：<br />
+- <code>slotAdditionButton()</code> — 添加过滤范围行（最多 100 行）<br />
+- <code>slotClearButton()</code> — 清空所有规则<br />
+- <code>slotExportButton()</code> — 导出过滤规则到 <code>.filter</code> 文件（CSV 格式）<br />
+- <code>slotImportButton()</code> — 从 <code>.filter</code> 文件导入规则<br />
+- <code>slotOkButton()</code> — 提交变更并接受对话框<br />
+- <code>slotCancelButton()</code> — 回退到上次提交状态并取消</p>
+<h3 id="_5">插件接口</h3>
 <table>
-<tr><th>接口类</th><th>关键方法</th><th>用途</th></tr>
-<tr><td>`CetLicenseInterface`</td><td>`initialize()`, `activate()`, `activateWindow()`, `resultString()`, `solidKey()`</td><td>许可证激活管理</td></tr>
-<tr><td>`CetUpdateInterface`</td><td>`checkUpdate()`, `inUpdating()`</td><td>版本更新检查</td></tr>
-<tr><td>`CetLogManagerInterface`</td><td>`show()`</td><td>日志管理窗口</td></tr>
-<tr><td>`CetProgressInterface`</td><td>（空标记接口）</td><td>进度显示</td></tr>
+<thead>
+<tr>
+<th>接口类</th>
+<th>关键方法</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CetLicenseInterface</code></td>
+<td><code>initialize()</code>, <code>activate()</code>, <code>activateWindow()</code>, <code>resultString()</code>, <code>solidKey()</code></td>
+<td>许可证激活管理</td>
+</tr>
+<tr>
+<td><code>CetUpdateInterface</code></td>
+<td><code>checkUpdate()</code>, <code>inUpdating()</code></td>
+<td>版本更新检查</td>
+</tr>
+<tr>
+<td><code>CetLogManagerInterface</code></td>
+<td><code>show()</code></td>
+<td>日志管理窗口</td>
+</tr>
+<tr>
+<td><code>CetProgressInterface</code></td>
+<td>（空标记接口）</td>
+<td>进度显示</td>
+</tr>
+</tbody>
 </table>
+<h2 id="_6">关键数据流</h2>
+<h3 id="can">场景一：设备连接与 CAN 数据接收</h3>
+<div class="codehilite"><pre><span></span><code><span class="err">用户点击</span><span class="s">&quot;连接&quot;</span><span class="err">按钮</span>
+<span class="w">  </span><span class="err">│</span>
+<span class="w">  </span><span class="err">▼</span>
+<span class="n">MainWindow</span><span class="o">::</span><span class="n">slotControlDevice</span><span class="p">()</span>
+<span class="w">  </span><span class="err">│</span>
+<span class="w">  </span><span class="err">├─►</span><span class="w"> </span><span class="n">canThread</span><span class="o">-&gt;</span><span class="n">setDeviceInfo</span><span class="p">(</span><span class="err">设备类型</span><span class="p">,</span><span class="w"> </span><span class="err">设备索引</span><span class="p">,</span><span class="w"> </span><span class="err">通道索引</span><span class="p">)</span>
+<span class="w">  </span><span class="err">├─►</span><span class="w"> </span><span class="n">canThread</span><span class="o">-&gt;</span><span class="n">controlCanDevice</span><span class="p">(</span><span class="kr">true</span><span class="p">)</span>
+<span class="w">  </span><span class="err">│</span><span class="w">     </span><span class="err">├─►</span><span class="w"> </span><span class="n">VCI_OpenDevice</span><span class="p">(</span><span class="n">devType</span><span class="p">,</span><span class="w"> </span><span class="n">deviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">chanInd</span><span class="p">)</span>
+<span class="w">  </span><span class="err">│</span><span class="w">     </span><span class="err">└─►</span><span class="w"> </span><span class="err">成功返回</span><span class="w"> </span><span class="kr">true</span>
+<span class="w">  </span><span class="err">├─►</span><span class="w"> </span><span class="n">canThread</span><span class="o">-&gt;</span><span class="n">setDeviceParam</span><span class="p">(</span><span class="err">验收码</span><span class="p">,</span><span class="w"> </span><span class="err">屏蔽码</span><span class="p">,</span><span class="w"> </span><span class="err">波特率索引</span><span class="p">,</span><span class="w"> </span><span class="err">发送类型</span><span class="p">,</span><span class="w"> </span><span class="err">远程帧</span><span class="p">,</span><span class="w"> </span><span class="err">扩展帧</span><span class="p">)</span>
+<span class="w">  </span><span class="err">├─►</span><span class="w"> </span><span class="n">canThread</span><span class="o">-&gt;</span><span class="n">startupCanDevice</span><span class="p">()</span>
+<span class="w">  </span><span class="err">│</span><span class="w">     </span><span class="err">├─►</span><span class="w"> </span><span class="n">VCI_InitCAN</span><span class="p">(</span><span class="n">devType</span><span class="p">,</span><span class="w"> </span><span class="n">devInd</span><span class="p">,</span><span class="w"> </span><span class="n">chanInd</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">initConfig</span><span class="p">)</span>
+<span class="w">  </span><span class="err">│</span><span class="w">     </span><span class="err">└─►</span><span class="w"> </span><span class="n">VCI_StartCAN</span><span class="p">(</span><span class="n">devType</span><span class="p">,</span><span class="w"> </span><span class="n">devInd</span><span class="p">,</span><span class="w"> </span><span class="n">chanInd</span><span class="p">)</span>
+<span class="w">  </span><span class="err">├─►</span><span class="w"> </span><span class="n">canThread</span><span class="o">-&gt;</span><span class="n">setThrowRecvSignal</span><span class="p">(</span><span class="kr">true</span><span class="p">)</span>
+<span class="w">  </span><span class="err">└─►</span><span class="w"> </span><span class="n">canThread</span><span class="o">-&gt;</span><span class="n">start</span><span class="p">(</span><span class="n">QThread</span><span class="o">::</span><span class="n">HighestPriority</span><span class="p">)</span>
+<span class="w">        </span><span class="err">│</span>
+<span class="w">        </span><span class="err">▼</span>
+<span class="w">  </span><span class="n">MyCanThread</span><span class="o">::</span><span class="n">run</span><span class="p">()</span><span class="w">  </span><span class="p">[</span><span class="err">后台线程循环</span><span class="p">]</span>
+<span class="w">        </span><span class="err">│</span>
+<span class="w">        </span><span class="err">├─►</span><span class="w"> </span><span class="n">usleep</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<span class="w">        </span><span class="err">├─►</span><span class="w"> </span><span class="n">VCI_GetReceiveNum</span><span class="p">(</span><span class="n">devType</span><span class="p">,</span><span class="w"> </span><span class="n">devInd</span><span class="p">,</span><span class="w"> </span><span class="n">chanInd</span><span class="p">)</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="err">可读帧数量</span>
+<span class="w">        </span><span class="err">├─►</span><span class="w"> </span><span class="n">VCI_Receive</span><span class="p">(</span><span class="n">devType</span><span class="p">,</span><span class="w"> </span><span class="n">devInd</span><span class="p">,</span><span class="w"> </span><span class="n">chanInd</span><span class="p">,</span><span class="w"> </span><span class="n">frames</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span><span class="w">  </span><span class="c1">// 等待 50ms</span>
+<span class="w">        </span><span class="err">├─►</span><span class="w"> </span><span class="err">应用</span><span class="w"> </span><span class="n">ID</span><span class="w"> </span><span class="err">过滤规则</span>
+<span class="w">        </span><span class="err">├─►</span><span class="w"> </span><span class="err">逐帧</span><span class="w"> </span><span class="n">analysisCanInfo</span><span class="p">(</span><span class="kr">false</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">frame</span><span class="p">)</span>
+<span class="w">        </span><span class="err">├─►</span><span class="w"> </span><span class="n">emit</span><span class="w"> </span><span class="n">showInfoSignal</span><span class="p">(</span><span class="n">formattedString</span><span class="p">)</span>
+<span class="w">        </span><span class="err">│</span><span class="w">     </span><span class="err">│</span>
+<span class="w">        </span><span class="err">│</span><span class="w">     </span><span class="err">▼</span><span class="w">  </span><span class="p">[</span><span class="err">跨线程</span><span class="w"> </span><span class="n">QueuedConnection</span><span class="p">]</span>
+<span class="w">        </span><span class="err">│</span><span class="w">  </span><span class="n">MainWindow</span><span class="o">::</span><span class="n">slotShowLog</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+<span class="w">        </span><span class="err">│</span><span class="w">     </span><span class="err">├─►</span><span class="w"> </span><span class="err">更新接收帧计数标签</span>
+<span class="w">        </span><span class="err">│</span><span class="w">     </span><span class="err">└─►</span><span class="w"> </span><span class="err">追加到</span><span class="w"> </span><span class="n">QTextBrowser</span><span class="err">（上限</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="err">万行自动清空）</span>
+<span class="w">        </span><span class="err">│</span>
+<span class="w">        </span><span class="err">└─►</span><span class="w"> </span><span class="err">协议分发</span>
+<span class="w">              </span><span class="err">├─►</span><span class="w"> </span><span class="nf">if</span><span class="w"> </span><span class="p">(</span><span class="n">protocol</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">UDS</span><span class="p">)</span><span class="w">  </span><span class="n">UDS_ecmHandle</span><span class="p">(</span><span class="n">canid</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span>
+<span class="w">              </span><span class="err">├─►</span><span class="w"> </span><span class="nf">if</span><span class="w"> </span><span class="p">(</span><span class="n">protocol</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">CCP</span><span class="p">)</span><span class="w">  </span><span class="n">CCP_ecmHandle</span><span class="p">(</span><span class="n">canid</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span>
+<span class="w">              </span><span class="err">└─►</span><span class="w"> </span><span class="nf">if</span><span class="w"> </span><span class="p">(</span><span class="n">protocol</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">XCP</span><span class="p">)</span><span class="w">  </span><span class="n">XCP_ecmHandle</span><span class="p">(</span><span class="n">canid</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span>
+</code></pre></div>
 
-
-<h2>关键数据流</h2>
-
-<h3>场景一：设备连接与 CAN 数据接收</h3>
-
-<pre><code>用户点击"连接"按钮
-  │
-  ▼
-MainWindow::slotControlDevice()
-  │
-  ├─► canThread-&gt;setDeviceInfo(设备类型, 设备索引, 通道索引)
-  ├─► canThread-&gt;controlCanDevice(true)
-  │     ├─► VCI_OpenDevice(devType, deviceInd, 0)
-  │     └─► 成功返回 true
-  ├─► canThread-&gt;setDeviceParam(验收码, 屏蔽码, 波特率索引, 发送类型, 远程帧, 扩展帧)
-  ├─► canThread-&gt;startupCanDevice()
-  │     ├─► VCI_InitCAN(devType, devInd, chanInd, &amp;initConfig)
-  │     └─► VCI_StartCAN(devType, devInd, chanInd)
-  ├─► canThread-&gt;setThrowRecvSignal(true)
-  └─► canThread-&gt;start(QThread::HighestPriority)
-        │
-        ▼
-  MyCanThread::run()  [后台线程循环]
-        │
-        ├─► usleep(20)
-        ├─► VCI_GetReceiveNum(devType, devInd, chanInd) → 可读帧数量
-        ├─► VCI_Receive(devType, devInd, chanInd, frames, 500, 50)  // 等待 50ms
-        ├─► 应用 ID 过滤规则
-        ├─► 逐帧 analysisCanInfo(false, &amp;frame)
-        ├─► emit showInfoSignal(formattedString)
-        │     │
-        │     ▼  [跨线程 QueuedConnection]
-        │  MainWindow::slotShowLog(info)
-        │     ├─► 更新接收帧计数标签
-        │     └─► 追加到 QTextBrowser（上限 1000 万行自动清空）
-        │
-        └─► 协议分发
-              ├─► if (protocol == UDS)  UDS_ecmHandle(canid, data, len)
-              ├─► if (protocol == CCP)  CCP_ecmHandle(canid, data, len)
-              └─► if (protocol == XCP)  XCP_ecmHandle(canid, data, len)</code></pre>
-
-<h3>场景二：UDS 诊断请求与 ECU 模拟应答</h3>
-
-<pre><code>用户发送 UDS 诊断请求（如 0x10 诊断会话控制）
+<h3 id="uds-ecu">场景二：UDS 诊断请求与 ECU 模拟应答</h3>
+<div class="codehilite"><pre><span></span><code>用户发送 UDS 诊断请求（如 0x10 诊断会话控制）
   │
   ▼
 sendCanData(false, reqCanId, [0x02, 0x10, 0x03], 3)
   │
   ├─► 构造 VCI_CAN_OBJ {ID=reqCanId, Data=[0x02, 0x10, 0x03], DataLen=3, ...}
   ├─► VCI_Transmit(devType, devInd, chanInd, &amp;frame, 1)
-  ├─► emit showInfoSignal("发送: ...")  → MainWindow::slotShowLog()
+  ├─► emit showInfoSignal(&quot;发送: ...&quot;)  → MainWindow::slotShowLog()
   │
   ▼
 （如果自动应答模式开启，ECU 模拟器收到后）
@@ -347,20 +525,20 @@ sendCanData(false, reqCanId, [0x02, 0x10, 0x03], 3)
 UDS_ecmHandle(reqCanId, [0x02, 0x10, 0x03], 3)
   │
   ├─► 解析服务 ID = 0x10 (UDS_SESSION_CTR)
-  ├─► 构造正响应: [0x02, 0x50, 0x03, 0x00, 0x32, 0x00, 0xC8]
-  │     (0x50 = 0x10 + 0x40 正响应, 后续为会话参数)
+  ├─► 构造正响应: [0x06, 0x50, 0x03, 0x00, 0x32, 0x01, 0xEA, 0xFF]
+  │     (0x50 = 0x10 + 0x40 正响应, 后续为会话参数: P2=50ms, P2*=490ms)
   ├─► sendCanData(false, rspCanId, responseData, responseLen)
   │     ├─► VCI_Transmit(...)
-  │     └─► emit showInfoSignal("接收: ...")  → MainWindow::slotShowLog()
+  │     └─► emit showInfoSignal(&quot;接收: ...&quot;)  → MainWindow::slotShowLog()
   │
   └─► 对于多帧传输:
         ├─► 首帧 (data[0] &amp; 0x10): 发送流控帧 0x30
         ├─► 连续帧 (data[0] &amp; 0x20): 验证序列号，累积数据
-        └─► 全部接收完成后发送最终响应</code></pre>
+        └─► 全部接收完成后发送最终响应
+</code></pre></div>
 
-<h3>场景三：OTA 数据升级流程</h3>
-
-<pre><code>诊断工具                            ECU
+<h3 id="ota">场景三：OTA 数据升级流程</h3>
+<div class="codehilite"><pre><span></span><code>诊断工具                            ECU
    │                                │
    │──── 诊断会话控制 (0x10 03) ────►│
    │◄─── 正响应 (0x50 03) ──────────│
@@ -385,30 +563,55 @@ UDS_ecmHandle(reqCanId, [0x02, 0x10, 0x03], 3)
    │◄─── 正响应 (0x77) ─────────────│
    │                                │
    │──── ECU 复位 (0x11 01) ───────►│
-   │◄─── 正响应 (0x51 01) ──────────│</code></pre>
+   │◄─── 正响应 (0x51 01) ──────────│
+</code></pre></div>
 
-<h2>依赖关系</h2>
-
-<h3>外部库依赖</h3>
-
+<h2 id="_7">依赖关系</h2>
+<h3 id="_8">外部库依赖</h3>
 <table>
-<tr><th>依赖</th><th>版本</th><th>用途</th><th>链接方式</th></tr>
-<tr><td>Qt</td><td>5.15.2</td><td>GUI 框架（Widgets, Network）</td><td>动态链接</td></tr>
-<tr><td>ControlCAN</td><td>—</td><td>周立功 USBCAN 设备驱动</td><td>动态链接（lib + dll）</td></tr>
-<tr><td>CetProductWizard</td><td>—</td><td>产品功能向导</td><td>动态链接（lib + dll）</td></tr>
-<tr><td>OpenSSL</td><td>1.1.x</td><td>许可证/更新加密通信</td><td>运行时 DLL</td></tr>
+<thead>
+<tr>
+<th>依赖</th>
+<th>版本</th>
+<th>用途</th>
+<th>链接方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qt</td>
+<td>5.15.2</td>
+<td>GUI 框架（Widgets, Network）</td>
+<td>动态链接</td>
+</tr>
+<tr>
+<td>ControlCAN</td>
+<td>—</td>
+<td>周立功 USBCAN 设备驱动</td>
+<td>动态链接（lib + dll）</td>
+</tr>
+<tr>
+<td>CetProductWizard</td>
+<td>—</td>
+<td>产品功能向导</td>
+<td>动态链接（lib + dll）</td>
+</tr>
+<tr>
+<td>OpenSSL</td>
+<td>1.1.x</td>
+<td>许可证/更新加密通信</td>
+<td>运行时 DLL</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>Qt 模块依赖</h3>
-
-<pre><code>Qt5::Widgets   ← 主窗口、对话框、UI 控件
+<h3 id="qt">Qt 模块依赖</h3>
+<div class="codehilite"><pre><span></span><code>Qt5::Widgets   ← 主窗口、对话框、UI 控件
 Qt5::Network   ← 更新检查 HTTP 请求
-Qt5::Core      ← 信号/槽、线程、文件 I/O（隐式依赖）</code></pre>
+Qt5::Core      ← 信号/槽、线程、文件 I/O（隐式依赖）
+</code></pre></div>
 
-<h3>内部模块依赖关系</h3>
-
-<pre><code>mainwindow
+<h3 id="_9">内部模块依赖关系</h3>
+<div class="codehilite"><pre><span></span><code>mainwindow
   ├──► canthread (MyCanThread 实例)
   ├──► diagnose  (AutoDiagnose 对话框)
   ├──► filter    (FilterDialog 对话框)
@@ -421,147 +624,148 @@ diagnose
   └──► canthread (直接连接 MyCanThread 的槽)
 
 filter
-  └──► (独立模块，仅通过 MainWindow 传递过滤参数)</code></pre>
+  └──► (独立模块，仅通过 MainWindow 传递过滤参数)
+</code></pre></div>
 
-<h3>运行时插件依赖</h3>
+<h3 id="_10">运行时插件依赖</h3>
+<div class="codehilite"><pre><span></span><code>CetDiagnosticInstrument.exe
+  ├── CetProductWizard.dll（内嵌 CetToolPluginContext 插件管理）
+  └── ./plugins/
+        ├── CetPlugins.ini         （插件发现配置）
+        ├── CetLogManagerPlugin.dll
+        ├── CetLicensePlugin.dll
+        ├── CetUpdatePlugin.dll
+        └── CetProgressPlugin.dll
+</code></pre></div>
 
-<pre><code>CetDiagnosticInstrument.exe
-  ├── ./plugins/CetLogManagerPlugin.dll
-  ├── ./plugins/CetLicensePlugin.dll
-  ├── ./plugins/CetUpdatePlugin.dll
-  └── ./plugins/CetProgressPlugin.dll</code></pre>
-
-<h2>设计决策与取舍</h2>
-
-<h3>决策 1：使用独立线程轮询 CAN 接收，而非事件驱动</h3>
-
+<p>插件加载流程：<code>MainWindow</code> → <code>CetToolPluginContext</code>（从 <code>CetProductWizard.dll</code> 导出）→ 带完整性校验加载各个功能插件 DLL。</p>
+<h2 id="_11">设计决策与取舍</h2>
+<h3 id="1-can">决策 1：使用独立线程轮询 CAN 接收，而非事件驱动</h3>
 <p><strong>选择</strong>：使用 <code>QThread::run()</code> 中的 <code>usleep(20)</code> 忙轮询 <code>VCI_GetReceiveNum</code> / <code>VCI_Receive</code>。</p>
-
 <p><strong>理由</strong>：周立功 ControlCAN 驱动是同步 C API，不支持异步回调或 Windows 事件对象。在 Qt 事件循环中轮询会导致 UI 冻结。使用独立线程（<code>QThread::HighestPriority</code>）配合 20 微秒轮询间隔，在高负载 CAN 总线（如 500 Kbps 满载）下不会丢帧。</p>
-
 <p><strong>代价</strong>：CPU 持续占用（即使无数据也会轮询），但 20us 间隔在实践中对现代 CPU 影响极小。</p>
-
-<h3>决策 2：ECU 模拟器（协议处理器）内置于 CAN 线程，而非独立模块</h3>
-
+<h3 id="2ecu-can">决策 2：ECU 模拟器（协议处理器）内置于 CAN 线程，而非独立模块</h3>
 <p><strong>选择</strong>：UDS/CCP/XCP 协议处理逻辑（<code>UDS_ecmHandle</code>、<code>CCP_ecmHandle</code>、<code>XCP_ecmHandle</code>）直接实现在 <code>MyCanThread</code> 中，而非抽象为独立的协议栈。</p>
-
-<p><strong>理由</strong>：</p>
-<ul>
-<li>协议处理器需要直接访问 CAN 发送能力（`sendCanData`），分离会增加跨模块调用开销</li>
-<li>当前协议模拟只覆盖常用服务 ID，并非完整的 UDS/CCP/XCP 协议栈，抽象为独立模块会增加不必要的复杂度</li>
-<li>使用私有方法即可满足当前需求，不需要虚函数多态</li>
-</ul>
-
+<p><strong>理由</strong>：<br />
+- 协议处理器需要直接访问 CAN 发送能力（<code>sendCanData</code>），分离会增加跨模块调用开销<br />
+- 当前协议模拟只覆盖常用服务 ID，并非完整的 UDS/CCP/XCP 协议栈，抽象为独立模块会增加不必要的复杂度<br />
+- 使用私有方法即可满足当前需求，不需要虚函数多态</p>
 <p><strong>代价</strong>：<code>mycanthread.cpp</code> 文件较大，如果未来需要支持新的协议或扩展协议功能，该类会持续膨胀。建议在代码量超过 2000 行时考虑重构为策略模式。</p>
-
-<h3>决策 3：插件架构实现功能模块化</h3>
-
-<p><strong>选择</strong>：许可证、更新检查、日志管理、进度显示通过 Qt 插件系统（<code>QPluginLoader</code>）动态加载。</p>
-
-<p><strong>理由</strong>：</p>
-<ul>
-<li>许可证管理独立于主程序，可以单独更新激活逻辑</li>
-<li>更新检查逻辑独立，可以适配不同的更新服务器</li>
-<li>日志管理独立，可以替换为不同的日志存储方案</li>
-<li>降低主程序的编译依赖</li>
-</ul>
-
-<p><strong>代价</strong>：需要维护插件接口的 ABI 兼容性，插件 DLL 路径管理增加了部署复杂度。</p>
-
-<h3>决策 4：32 位 MinGW 工具链</h3>
-
+<h3 id="3cettoolplugincontext">决策 3：CetToolPluginContext 统一插件管理</h3>
+<p><strong>选择</strong>：通过 <code>CetToolPluginContext</code>（从 <code>CetProductWizard.dll</code> 导出）统一管理所有功能插件，而非 MainWindow 直接加载每个 DLL。</p>
+<p><strong>理由</strong>：<br />
+- <code>CetToolPluginContext</code> 在构造时对 <code>CetProductWizard.dll</code> 做 SHA256 完整性校验，防止 DLL 被替换或篡改<br />
+- 四个插件接口的生命周期集中管理，减少 MainWindow 的职责<br />
+- 多个项目（如 CetSimulator、CetCanBus）可复用同一套插件管理逻辑<br />
+- 插件加载失败或校验不通过时，所有接口安全返回 <code>nullptr</code>，不会因部分插件异常导致程序崩溃</p>
+<p><strong>代价</strong>：增加了 <code>CetProductWizard.dll</code> 的依赖，DLL 校验失败时所有插件功能不可用。</p>
+<h3 id="432-mingw">决策 4：32 位 MinGW 工具链</h3>
 <p><strong>选择</strong>：使用 Qt 5.15.2 MinGW 32-bit 编译，而非 64 位或 MSVC。</p>
-
 <p><strong>理由</strong>：周立功 ControlCAN.dll 提供的 32 位 DLL 在 MinGW 下兼容性最好。32 位可执行文件在大多数 Windows 环境下运行无需额外运行时。</p>
-
 <p><strong>代价</strong>：32 位进程内存限制 2GB（实际可用约 1.8GB），日志缓冲区上限设为 1000 万行以控制内存使用。</p>
-
-<h2>扩展点</h2>
-
-<h3>1. 新增 CAN 设备类型</h3>
-
+<h2 id="_12">扩展点</h2>
+<h3 id="1-can_1">1. 新增 CAN 设备类型</h3>
 <p>修改位置：<code>mainwindow.cpp</code> 构造函数中的 <code>m_mapDevtype</code> 初始化，以及 <code>ControlCAN.h</code> 中的设备类型常量。</p>
-
-<h3>2. 新增诊断协议</h3>
-
-<p>需要修改的位置：</p>
-<ul>
-<li>`canthread/mycanthread.h` 中的 `DI_PROTOCOL_E` 枚举</li>
-<li>`canthread/mycanthread.cpp` 的 `run()` 中添加分发分支</li>
-<li>新增 `xxx_ecmHandle()` 私有方法</li>
-<li>`mainwindow.cpp` 中添加协议选择 UI 项</li>
-<li>`diagnose/autodiagnose.ui` 中添加协议配置页</li>
-</ul>
-
-<h3>3. 新增插件接口</h3>
-
-<p>创建新的接口头文件（参考 <code>cetlicenseinterface.h</code>），使用 <code>Q_DECLARE_INTERFACE</code> 宏，在 <code>MainWindow::initFeaturesPlugin()</code> 中加载。</p>
-
-<h3>4. 新增波特率</h3>
-
+<h3 id="2">2. 新增诊断协议</h3>
+<p>需要修改的位置：<br />
+- <code>canthread/mycanthread.h</code> 中的 <code>DI_PROTOCOL_E</code> 枚举<br />
+- <code>canthread/mycanthread.cpp</code> 的 <code>run()</code> 中添加分发分支<br />
+- 新增 <code>xxx_ecmHandle()</code> 私有方法<br />
+- <code>mainwindow.cpp</code> 中添加协议选择 UI 项<br />
+- <code>diagnose/autodiagnose.ui</code> 中添加协议配置页</p>
+<h3 id="3">3. 新增插件接口</h3>
+<p>创建新的接口头文件（参考 <code>cetlicenseinterface.h</code>），使用 <code>Q_DECLARE_INTERFACE</code> 宏，在 <code>CetToolPluginContext::initFeatures()</code> 中加载。</p>
+<h3 id="4">4. 新增波特率</h3>
 <p>修改 <code>mainwindow.cpp</code> 中的波特率 ComboBox 初始化，以及 <code>mycanthread.cpp</code> 中的 <code>getTimerStr()</code> 方法和 <code>startupCanDevice()</code> 中的定时器配置。</p>
-
-<h3>5. 日志输出格式定制</h3>
-
+<h3 id="5">5. 日志输出格式定制</h3>
 <p>修改 <code>mycanthread.cpp</code> 中的 <code>analysisCanInfo()</code> 方法，该方法控制每条 CAN 帧的显示格式。</p>
+<hr />
+<h2 id="_13">版本与发布体系</h2>
+<h3 id="versionh">版本号定义（version.h）</h3>
+<div class="codehilite"><pre><span></span><code><span class="cp">#define VER_MAJOR   4</span>
+<span class="cp">#define VER_MINOR   5</span>
+<span class="cp">#define VER_MICRO   0</span>
+<span class="cp">#define PRODUCT_NAME CetDiagnosticInstrument450</span>
+</code></pre></div>
 
-<hr>
-
-<h2>版本与发布体系</h2>
-
-<h3>版本号定义（version.h）</h3>
-
-<pre><code class="language-cpp">#define VER_MAJOR   4
-#define VER_MINOR   4
-#define VER_MICRO   0
-#define PRODUCT_NAME CetDiagnosticInstrument440</code></pre>
-
-<p>版本编码格式：<code>(CXYQK5152.CDSI440.G631)</code></p>
+<p>版本编码格式：<code>(CXYQK5152.CDSI450.G716)</code><br />
+- <code>CXYQK5152</code>：CetXiyuan Qt Kernel 5.15.2<br />
+- <code>CDSI450</code>：产品代号 + 主次版本<br />
+- <code>G716</code>：日期编码（G=2026年，7=7月，16-7=9日）</p>
+<h3 id="_14">发布目录结构</h3>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>用途</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CetDiagnosticInstrument-Release/</code></td>
+<td>完整发布包</td>
+<td>主程序 + Qt DLL + 依赖库 + 插件目录</td>
+</tr>
+<tr>
+<td><code>CetDiagnosticInstrument-Patch/</code></td>
+<td>补丁包</td>
+<td>仅主程序 exe</td>
+</tr>
+<tr>
+<td><code>CetDiagnosticInstrument-Setup/</code></td>
+<td>安装包构建</td>
+<td>Inno Setup 脚本 + 输出 exe</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_15">模块职责边界总结</h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>职责</th>
+<th>不负责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MainWindow</code></td>
+<td>UI 控制、用户交互、插件协调</td>
+<td>CAN 通信、协议解析</td>
+</tr>
+<tr>
+<td><code>MyCanThread</code></td>
+<td>CAN 收发、协议自动响应、OTA 数据提取</td>
+<td>UI 更新（通过信号通知）</td>
+</tr>
+<tr>
+<td><code>AutoDiagnose</code></td>
+<td>诊断参数配置 UI</td>
+<td>实际发送诊断帧</td>
+</tr>
+<tr>
+<td><code>FilterDialog</code></td>
+<td>过滤规则配置 UI</td>
+<td>实际过滤逻辑（由 CAN 线程执行）</td>
+</tr>
+<tr>
+<td>插件接口</td>
+<td>定义扩展点契约</td>
+<td>具体实现（由 DLL 提供）</td>
+</tr>
+<tr>
+<td><code>ControlCAN</code></td>
+<td>硬件抽象层</td>
+<td>协议逻辑</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_16">架构特点总结</h2>
 <ul>
-<li>`CXYQK5152`：CetXiyuan Qt Kernel 5.15.2</li>
-<li>`CDSI440`：产品代号 + 主次版本</li>
-<li>`G631`：日期编码（G=2026年，6=6月，31-6=25日）</li>
+<li><strong>单线程 UI + 独立 CAN 线程</strong>：主窗口运行在 Qt 主线程，CAN 收发在独立 <code>QThread</code> 中，通过信号槽跨线程通信，避免 UI 阻塞。</li>
+<li><strong>插件化扩展</strong>：授权、更新、日志、进度条等非核心功能通过 Qt 插件机制解耦，4 个独立插件 DLL 通过 <code>CetToolPluginContext</code> 统一管理，带 SHA256 完整性校验。</li>
+<li><strong>双构建系统</strong>：同时维护 CMakeLists.txt 和 .pro 文件，兼容 Qt Creator 和 CMake 工作流。</li>
+<li><strong>Qt 自动处理</strong>：<code>AUTOUIC ON</code>、<code>AUTOMOC ON</code>、<code>AUTORCC ON</code>（自动处理 .ui、MOC、.qrc）。</li>
 </ul>
 
-<h3>发布目录结构</h3>
-
-<table>
-<tr><th>目录</th><th>用途</th><th>内容</th></tr>
-<tr><td>`CetDiagnosticInstrument-Release/`</td><td>完整发布包</td><td>主程序 + Qt DLL + 依赖库 + 插件目录</td></tr>
-<tr><td>`CetDiagnosticInstrument-Patch/`</td><td>补丁包</td><td>仅主程序 exe</td></tr>
-<tr><td>`CetDiagnosticInstrument-Setup/`</td><td>安装包构建</td><td>Inno Setup 脚本 + 输出 exe</td></tr>
-</table>
-
-
-<h2>模块职责边界总结</h2>
-
-<table>
-<tr><th>模块</th><th>职责</th><th>不负责</th></tr>
-<tr><td>`MainWindow`</td><td>UI 控制、用户交互、插件协调</td><td>CAN 通信、协议解析</td></tr>
-<tr><td>`MyCanThread`</td><td>CAN 收发、协议自动响应、OTA 数据提取</td><td>UI 更新（通过信号通知）</td></tr>
-<tr><td>`AutoDiagnose`</td><td>诊断参数配置 UI</td><td>实际发送诊断帧</td></tr>
-<tr><td>`FilterDialog`</td><td>过滤规则配置 UI</td><td>实际过滤逻辑（由 CAN 线程执行）</td></tr>
-<tr><td>插件接口</td><td>定义扩展点契约</td><td>具体实现（由 DLL 提供）</td></tr>
-<tr><td>`ControlCAN`</td><td>硬件抽象层</td><td>协议逻辑</td></tr>
-</table>
-
-
-<h2>架构特点总结</h2>
-
-<ul>
-<li>**单线程 UI + 独立 CAN 线程**：主窗口运行在 Qt 主线程，CAN 收发在独立 `QThread` 中，通过信号槽跨线程通信，避免 UI 阻塞。</li>
-<li>**插件化扩展**：授权、更新、日志、进度条等非核心功能通过 Qt 插件机制解耦，4 个独立插件 DLL 分别通过 `QPluginLoader` 在运行时加载。</li>
-<li>**双构建系统**：同时维护 CMakeLists.txt 和 .pro 文件，兼容 Qt Creator 和 CMake 工作流。</li>
-<li>**Qt 自动处理**：`AUTOUIC ON`、`AUTOMOC ON`、`AUTORCC ON`（自动处理 .ui、MOC、.qrc）。</li>
-</ul>
-
-<div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
-</div>
-<script>
-hljs.highlightAll();
-document.querySelectorAll('pre').forEach(function(pre){var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='📋 复制';btn.addEventListener('click',function(){var code=pre.querySelector('code');navigator.clipboard.writeText(code?code.textContent:pre.textContent).then(function(){showToast('✅ 已复制代码块')})});pre.appendChild(btn)});
-function copyFullText(){var clone=document.getElementById('doc-content').cloneNode(true);clone.querySelectorAll('.copy-btn').forEach(function(b){b.remove()});var footer=clone.querySelector('.doc-footer');if(footer)footer.remove();navigator.clipboard.writeText(clone.textContent.trim()).then(function(){showToast('✅ 已复制全文')})}
-function showToast(msg){var toast=document.getElementById('toast');toast.textContent=msg;toast.className='show';setTimeout(function(){toast.className=''},2000)}
-</script>
-</body>
-</html>

@@ -30,6 +30,7 @@ ISO 14229 UDS 服务 ID 枚举。
 | `UDS_CLR_DIAGNOSTIC_INFO` | 0x14 | 清除诊断消息 |
 | `UDS_READ_DTC_INFO` | 0x19 | 读取 DTC 信息 |
 | `UDS_READ_DATA_BYID` | 0x22 | 按标识符读取数据 |
+| `UDS_READ_MEMORY` | 0x23 | 读取内存 |
 | `UDS_SECURITY_ACCESS` | 0x27 | 安全访问 |
 | `UDS_COM_CTR` | 0x28 | 通信控制 |
 | `UDS_READ_DATA_PERIODID` | 0x2A | 读取数据（周期标识符） |
@@ -145,14 +146,14 @@ QString timeStampToTimeStr(UINT TimeStamp)
 
 **继承**：QMainWindow
 
-**用途**：应用程序主窗口，管理设备连接、日志显示、协议切换、插件加载。
+**用途**：应用程序主窗口，管理设备连接、日志显示、协议切换。
 
 #### 公共方法
 
 ```cpp
 explicit MainWindow(QWidget *parent = 0)
 ```
-构造函数。初始化 UI、设备类型映射、状态栏、创建 `MyCanThread`、`FilterDialog`、`AutoDiagnose` 实例，加载插件，连接所有信号/槽。
+构造函数。初始化 UI、设备类型映射、状态栏、创建 `MyCanThread`、`FilterDialog`、`AutoDiagnose` 实例，初始化 `CetToolPluginContext` 加载插件，连接所有信号/槽。
 
 ```cpp
 ~MainWindow()
@@ -184,6 +185,51 @@ explicit MainWindow(QWidget *parent = 0)
 void keyPressEvent(QKeyEvent *event)  // F2 键打开录制目录
 void closeEvent(QCloseEvent *event)  // 关闭前确认
 ```
+
+### CetToolPluginContext
+
+**头文件**：`mainwindow/cettoolplugincontext.h`
+
+**继承**：QWidget
+
+**用途**：插件管理上下文，统一管理所有功能插件的加载和生命周期，内嵌 SHA256 完整性校验。
+
+#### 公共方法
+
+```cpp
+explicit CetToolPluginContext(const QString &selfHash, QWidget *parent = nullptr)
+```
+构造函数。对 `CetProductWizard.dll` 做 SHA256 哈希校验，校验结果由 `selfHash` 参数提供。
+
+```cpp
+void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu,
+                  const QString &productName, const QString &versionTitle,
+                  const QString &appName, const QString &appVersion,
+                  std::function<void(bool activated)> onActivated = nullptr)
+```
+初始化所有功能插件。
+- **参数**：
+  - `logManagerMenu` — 日志管理器菜单（插件挂载点）
+  - `licenseMenu` — 许可证菜单（插件挂载点）
+  - `productName` — 产品名称（PRODUCT_NAME 宏）
+  - `versionTitle` — 版本标题（TIP_VERSION 宏）
+  - `appName` — 应用名称（APP_NAME 宏）
+  - `appVersion` — 应用版本（APP_VERSION 宏）
+  - `onActivated` — 许可证激活完成后的回调（可选）
+
+```cpp
+QObject *loadPlugin(const QString &dllName, QString *errInfo = nullptr)
+```
+带完整性校验的插件 DLL 加载。校验失败时 `errInfo` 输出错误详情。
+
+#### 接口访问器
+
+| 访问器 | 返回类型 | 说明 |
+|--------|----------|------|
+| `logManager()` | `CetLogManagerInterface*` | 日志管理接口，校验失败时为 `nullptr` |
+| `license()` | `CetLicenseInterface*` | 许可证接口，校验失败时为 `nullptr` |
+| `updater()` | `CetUpdateInterface*` | 更新检查接口，校验失败时为 `nullptr` |
+| `progress()` | `CetProgressInterface*` | 进度条接口，校验失败时为 `nullptr` |
 
 ### MyCanThread
 
@@ -491,28 +537,29 @@ Q_DECLARE_INTERFACE(CetProgressInterface, "org.qter.plugin.CetProgressInterface"
 
 **继承**：QDialog
 
-**用途**：产品功能向导，提供 Basic/Custom/FullFunction 三种功能模式选择。此类编译为 `CetProductWizard.dll`。
+**用途**：产品功能向导，提供 Basic/Custom/FullFunction 三种功能模式选择。此类编译为 `CetProductWizard.dll`，内嵌 `CetToolPluginContext` 的完整性校验。
 
 #### 公共方法
 
 ```cpp
 explicit ProductWizard(const QString &name, QLayout *layout,
                        QWidget *parent = nullptr)
+int exec()  // 重写 exec，加载上次保存的模式
 ```
 
 ```cpp
 static void addItem(bool displayable, const QString &text,
                     QAction *act1, QAction *act2 = nullptr,
-                    QAction *act3 = nullptr, QAction *act4 = nullptr)
+                    QAction *act3 = nullptr)
 static void addItem(bool displayable, const QString &text,
                     QWidget *wgt1, QWidget *wgt2 = nullptr,
-                    QWidget *wgt3 = nullptr, QWidget *wgt4 = nullptr)
+                    QWidget *wgt3 = nullptr)
 static void addItems(bool displayable, const QString &text,
                      QList<QAction *> &actions)
 static void addItems(bool displayable, const QString &text,
                      QList<QWidget *> &widgets)
 ```
-注册功能项，支持按模式显示/隐藏。
+注册功能项，支持按模式显示/隐藏。每个 `addItem` 最多支持 3 个控件或动作。
 
 ```cpp
 static QGridLayout *wizardLayout()
@@ -525,6 +572,23 @@ static QGridLayout *wizardLayout()
 void itemsDisabled(QList<QObject *> items)
 ```
 当功能被禁用时发射。
+
+#### 私有结构体
+
+```cpp
+struct ItemMember {
+    QCheckBox *checkBox;
+    QList<QObject *> objects;
+    int isActions     : 1;  // 是否包含 QAction 对象
+    int isWidgets     : 1;  // 是否包含 QWidget 对象
+    int isDisplayable : 1;  // 是否可显示
+};
+```
+
+#### 私有成员
+
+- `QSettings *const m_settings` — 持久化存储用户选择的功能模式
+- `Reward *const m_reward` — 打赏组件
 
 #### 私有枚举
 

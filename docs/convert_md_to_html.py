@@ -23,10 +23,10 @@ OUT_DIR      = os.path.join(SCRIPT_DIR, 'html')   # docs/html/
 ASSETS_DIR   = os.path.join(OUT_DIR, 'assets')
 
 MD_FILES = [
-    'CAN设备配置和接线指南.md',
-    '软件架构和功能模块说明.md',
-    '协议报文格式说明.md',
-    '插件开发指南.md',
+    'CetDiagnosticInstrument_API参考.md',
+    'CetDiagnosticInstrument_构建与运行指南.md',
+    'CetDiagnosticInstrument_维护者指南.md',
+    'CetDiagnosticInstrument_架构设计.md',
 ]
 
 os.makedirs(OUT_DIR,    exist_ok=True)

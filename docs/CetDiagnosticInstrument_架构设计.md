@@ -52,7 +52,8 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
 
 | 文件 | 职责 |
 |------|------|
-| `mainwindow.h/cpp` | 主窗口，负责 UI 布局、设备连接管理、日志显示、插件加载、协议切换 |
+| `mainwindow.h/cpp` | 主窗口，负责 UI 布局、设备连接管理、日志显示、协议切换 |
+| `cettoolplugincontext.h` | 插件管理上下文，统一管理所有功能插件的加载、生命周期和完整性校验 |
 | `productwizard.h` | 产品功能向导（DLL 导出），提供 Basic/Custom/FullFunction 三种模式 |
 | `cetlicenseinterface.h` | 许可证激活插件接口 |
 | `cetupdateinterface.h` | 自动更新检查插件接口 |
@@ -96,11 +97,10 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
 
 主窗口，应用程序的入口界面和控制器。
 
-**职责**：管理设备连接、日志显示、协议切换、插件加载、UI 交互
+**职责**：管理设备连接、日志显示、协议切换、UI 交互
 
-**重要方法**：
-- `loadPlugin(const QString &dllname)` → `QObject*` — 从 `./plugins/` 目录动态加载插件 DLL
-- `initFeaturesPlugin()` — 初始化许可证激活（30 秒延迟自动激活）、更新检查、日志管理、进度插件
+**重要成员**：
+- `CetToolPluginContext *const m_toolPluginCtx` — 插件管理上下文，统一管理许可证、更新、日志、进度四个插件
 
 **重要槽函数**：
 - `slotControlDevice()` — 打开/关闭 CAN 设备，启动/停止接收线程
@@ -117,6 +117,25 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
 **事件重写**：
 - `keyPressEvent(QKeyEvent*)` — F2 打开录制目录
 - `closeEvent(QCloseEvent*)` — 关闭前确认对话框
+
+### CetToolPluginContext（QWidget）
+
+插件管理上下文，统一管理所有功能插件的加载和生命周期。
+
+**职责**：插件 DLL 加载、完整性校验（SHA256 哈希）、插件接口生命周期管理
+
+**重要方法**：
+- `CetToolPluginContext(const QString &selfHash, QWidget *parent)` — 构造函数，接收 CetProductWizard.dll 的 SHA256 哈希进行自完整性校验
+- `void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu, const QString &productName, const QString &versionTitle, const QString &appName, const QString &appVersion, std::function<void(bool)> onActivated)` — 初始化所有功能插件（许可证激活、更新检查、日志管理、进度条）
+- `QObject *loadPlugin(const QString &dllName, QString *errInfo)` — 带完整性校验的插件 DLL 加载
+
+**接口访问器**：
+- `logManager()` → `CetLogManagerInterface*`
+- `license()` → `CetLicenseInterface*`
+- `updater()` → `CetUpdateInterface*`
+- `progress()` → `CetProgressInterface*`
+
+**校验机制**：构造函数内对 `CetProductWizard.dll` 做 SHA256 哈希校验，防止 DLL 被替换或篡改。校验失败时四个插件接口指针均为 `nullptr`，所有插件功能不可用。
 
 ### MyCanThread（QThread）
 
@@ -159,14 +178,13 @@ CAN 通信核心线程，封装 ZLG 设备驱动并实现协议模拟。
 
 ```cpp
 void run() {
-    while (设备已连接) {
+    while (true) {
         usleep(20);  // 20 微秒轮询间隔
         VCI_GetReceiveNum();  // 查询可读帧数
         VCI_Receive();         // 读取最多 500 帧
-        // 应用 ID 过滤
+        // 应用 ID 过滤（m_currentMode: 0=禁用, 1=阻止, 2=仅允许）
         // 逐帧格式化并发射 showInfoSignal
-        // 分发到协议处理器
-        // 处理 OTA 流控
+        // 分发到协议处理器（switch m_protocol）
     }
 }
 ```
@@ -223,7 +241,7 @@ MainWindow::slotControlDevice()
   │
   ├─► canThread->setDeviceInfo(设备类型, 设备索引, 通道索引)
   ├─► canThread->controlCanDevice(true)
-  │     ├─► VCI_OpenDevice(devType, deviceInd, 0)
+  │     ├─► VCI_OpenDevice(devType, deviceInd, chanInd)
   │     └─► 成功返回 true
   ├─► canThread->setDeviceParam(验收码, 屏蔽码, 波特率索引, 发送类型, 远程帧, 扩展帧)
   ├─► canThread->startupCanDevice()
@@ -272,8 +290,8 @@ sendCanData(false, reqCanId, [0x02, 0x10, 0x03], 3)
 UDS_ecmHandle(reqCanId, [0x02, 0x10, 0x03], 3)
   │
   ├─► 解析服务 ID = 0x10 (UDS_SESSION_CTR)
-  ├─► 构造正响应: [0x02, 0x50, 0x03, 0x00, 0x32, 0x00, 0xC8]
-  │     (0x50 = 0x10 + 0x40 正响应, 后续为会话参数)
+  ├─► 构造正响应: [0x06, 0x50, 0x03, 0x00, 0x32, 0x01, 0xEA, 0xFF]
+  │     (0x50 = 0x10 + 0x40 正响应, 后续为会话参数: P2=50ms, P2*=490ms)
   ├─► sendCanData(false, rspCanId, responseData, responseLen)
   │     ├─► VCI_Transmit(...)
   │     └─► emit showInfoSignal("接收: ...")  → MainWindow::slotShowLog()
@@ -357,11 +375,16 @@ filter
 
 ```
 CetDiagnosticInstrument.exe
-  ├── ./plugins/CetLogManagerPlugin.dll
-  ├── ./plugins/CetLicensePlugin.dll
-  ├── ./plugins/CetUpdatePlugin.dll
-  └── ./plugins/CetProgressPlugin.dll
+  ├── CetProductWizard.dll（内嵌 CetToolPluginContext 插件管理）
+  └── ./plugins/
+        ├── CetPlugins.ini         （插件发现配置）
+        ├── CetLogManagerPlugin.dll
+        ├── CetLicensePlugin.dll
+        ├── CetUpdatePlugin.dll
+        └── CetProgressPlugin.dll
 ```
+
+插件加载流程：`MainWindow` → `CetToolPluginContext`（从 `CetProductWizard.dll` 导出）→ 带完整性校验加载各个功能插件 DLL。
 
 ## 设计决策与取舍
 
@@ -384,17 +407,17 @@ CetDiagnosticInstrument.exe
 
 **代价**：`mycanthread.cpp` 文件较大，如果未来需要支持新的协议或扩展协议功能，该类会持续膨胀。建议在代码量超过 2000 行时考虑重构为策略模式。
 
-### 决策 3：插件架构实现功能模块化
+### 决策 3：CetToolPluginContext 统一插件管理
 
-**选择**：许可证、更新检查、日志管理、进度显示通过 Qt 插件系统（`QPluginLoader`）动态加载。
+**选择**：通过 `CetToolPluginContext`（从 `CetProductWizard.dll` 导出）统一管理所有功能插件，而非 MainWindow 直接加载每个 DLL。
 
 **理由**：
-- 许可证管理独立于主程序，可以单独更新激活逻辑
-- 更新检查逻辑独立，可以适配不同的更新服务器
-- 日志管理独立，可以替换为不同的日志存储方案
-- 降低主程序的编译依赖
+- `CetToolPluginContext` 在构造时对 `CetProductWizard.dll` 做 SHA256 完整性校验，防止 DLL 被替换或篡改
+- 四个插件接口的生命周期集中管理，减少 MainWindow 的职责
+- 多个项目（如 CetSimulator、CetCanBus）可复用同一套插件管理逻辑
+- 插件加载失败或校验不通过时，所有接口安全返回 `nullptr`，不会因部分插件异常导致程序崩溃
 
-**代价**：需要维护插件接口的 ABI 兼容性，插件 DLL 路径管理增加了部署复杂度。
+**代价**：增加了 `CetProductWizard.dll` 的依赖，DLL 校验失败时所有插件功能不可用。
 
 ### 决策 4：32 位 MinGW 工具链
 
@@ -421,7 +444,7 @@ CetDiagnosticInstrument.exe
 
 ### 3. 新增插件接口
 
-创建新的接口头文件（参考 `cetlicenseinterface.h`），使用 `Q_DECLARE_INTERFACE` 宏，在 `MainWindow::initFeaturesPlugin()` 中加载。
+创建新的接口头文件（参考 `cetlicenseinterface.h`），使用 `Q_DECLARE_INTERFACE` 宏，在 `CetToolPluginContext::initFeatures()` 中加载。
 
 ### 4. 新增波特率
 
@@ -439,15 +462,15 @@ CetDiagnosticInstrument.exe
 
 ```cpp
 #define VER_MAJOR   4
-#define VER_MINOR   4
+#define VER_MINOR   5
 #define VER_MICRO   0
-#define PRODUCT_NAME CetDiagnosticInstrument440
+#define PRODUCT_NAME CetDiagnosticInstrument450
 ```
 
-版本编码格式：`(CXYQK5152.CDSI440.G631)`
+版本编码格式：`(CXYQK5152.CDSI450.G716)`
 - `CXYQK5152`：CetXiyuan Qt Kernel 5.15.2
-- `CDSI440`：产品代号 + 主次版本
-- `G631`：日期编码（G=2026年，6=6月，31-6=25日）
+- `CDSI450`：产品代号 + 主次版本
+- `G716`：日期编码（G=2026年，7=7月，16-7=9日）
 
 ### 发布目录结构
 
@@ -471,6 +494,6 @@ CetDiagnosticInstrument.exe
 ## 架构特点总结
 
 - **单线程 UI + 独立 CAN 线程**：主窗口运行在 Qt 主线程，CAN 收发在独立 `QThread` 中，通过信号槽跨线程通信，避免 UI 阻塞。
-- **插件化扩展**：授权、更新、日志、进度条等非核心功能通过 Qt 插件机制解耦，4 个独立插件 DLL 分别通过 `QPluginLoader` 在运行时加载。
+- **插件化扩展**：授权、更新、日志、进度条等非核心功能通过 Qt 插件机制解耦，4 个独立插件 DLL 通过 `CetToolPluginContext` 统一管理，带 SHA256 完整性校验。
 - **双构建系统**：同时维护 CMakeLists.txt 和 .pro 文件，兼容 Qt Creator 和 CMake 工作流。
 - **Qt 自动处理**：`AUTOUIC ON`、`AUTOMOC ON`、`AUTORCC ON`（自动处理 .ui、MOC、.qrc）。

@@ -102,8 +102,8 @@ Added: 支持 XCP 协议诊断功能
 
 ```shell
 # 发布正式版
-git tag -a v4.4.0 -m "发布正式版 V4.4.0"
-git push origin v4.4.0
+git tag -a v4.5.0 -m "发布正式版 V4.5.0"
+git push origin v4.5.0
 ```
 
 ## 测试方法
@@ -185,13 +185,13 @@ qDebug() << "UDS service ID:" << Qt::hex << serviceId;
 
 ```cpp
 #define VER_MAJOR           4
-#define VER_MINOR           4
+#define VER_MINOR           5
 #define VER_MICRO           0
-#define RELEASE_DATE        "(CXYQK5152.CDSI440.G631)"  // 更新日期编码
+#define RELEASE_DATE        "(CXYQK5152.CDSI450.G716)"  // 更新日期编码
 #define IS_RELEASE_VERSION  1   // 1=正式版, 0=补丁版
 ```
 
-版本日期编码规则：`G<年><月><日>`，其中 G=26（2026 年），后续数字为月日。
+版本日期编码规则：`G<年><月><日>`，其中 G=26（2026 年），H=27（2027 年）依此类推。后续两位数为月日编号（从绝对日期中减去月份数），详见 `version.h` 注释。
 
 ### 2. 构建 Release 版本
 
@@ -233,8 +233,8 @@ copy build\CetDiagnosticInstrument.exe CetDiagnosticInstrument-Patch\
 ### 6. 打标签并归档
 
 ```shell
-git tag -a v4.4.0 -m "发布正式版 V4.4.0"
-git push origin v4.4.0
+git tag -a v4.5.0 -m "发布正式版 V4.5.0"
+git push origin v4.5.0
 ```
 
 ## 常见修改场景示例
@@ -250,25 +250,20 @@ git push origin v4.4.0
 ui->baudrateComboBox->addItem("2500 Kbps");
 ```
 
-2. 在 `mycanthread.cpp` 的 `getTimerStr()` 中添加定时器值：
+2. 在 `mycanthread.cpp` 的 `g_tim0[]` 和 `g_tim1[]` 数组中添加定时器值：
 
 ```cpp
-void MyCanThread::getTimerStr(int index, QString &tim0, QString &tim1) {
-    switch (index) {
-        // ... 现有 case ...
-        case 10:  // 2500 Kbps (新)
-            tim0 = "0x00";
-            tim1 = "0x11";
-            break;
-        default:
-            tim0 = "0x00";
-            tim1 = "0x14";
-            break;
-    }
-}
+static const QString g_tim0[11] = {
+    "00", "00", "00", "01", "03", "04", "09", "18", "31", "BF",
+    "00"  // 新增：2500 Kbps
+};
+static const QString g_tim1[11] = {
+    "14", "16", "1C", "1C", "1C", "1C", "1C", "1C", "1C", "FF",
+    "11"  // 新增：2500 Kbps
+};
 ```
 
-3. 在 `startupCanDevice()` 中同步更新定时器值的读取逻辑。
+3. 如果新增的波特率索引超出 `getTimerStr()` 的范围检查（当前为 `index > 10`），需同步更新该边界值。
 
 ### 场景二：如何修改接收缓存大小
 
@@ -278,10 +273,10 @@ void MyCanThread::getTimerStr(int index, QString &tim0, QString &tim1) {
 
 ```cpp
 // 原代码：每次最多接收 500 帧
-ULONG count = VCI_Receive(m_devType, m_device, m_chanel, frames, 500, 10);
+ULONG count = VCI_Receive(m_devType, m_device, m_chanel, frames, 500, 50);
 
 // 修改为：每次最多接收 1000 帧
-ULONG count = VCI_Receive(m_devType, m_device, m_chanel, frames, 1000, 10);
+ULONG count = VCI_Receive(m_devType, m_device, m_chanel, frames, 1000, 50);
 ```
 
 注意：同时需要调整 `frames` 数组的大小声明。
@@ -358,11 +353,12 @@ Q_DECLARE_INTERFACE(CetNewInterface, "org.qter.plugin.CetNewInterface")
 #endif // CETNEWINTERFACE_H
 ```
 
-2. 在 `MainWindow` 中加载插件：
+2. 在 `CetToolPluginContext` 或调用方中加载插件：
 
 ```cpp
-// mainwindow.cpp
-QObject *plugin = loadPlugin("CetNewPlugin");
+// 通过 CetToolPluginContext 加载插件
+QString errInfo;
+QObject *plugin = m_toolPluginCtx->loadPlugin("CetNewPlugin", &errInfo);
 if (plugin) {
     CetNewInterface *iface = qobject_cast<CetNewInterface *>(plugin);
     if (iface) {
@@ -396,7 +392,9 @@ QString MyCanThread::analysisCanInfo(bool issend, const VCI_CAN_OBJ *info) {
 ```
 CetDiagnosticInstrument.exe
   │
-  └─ QPluginLoader 分别加载各插件 DLL
+  ├─ CetProductWizard.dll（内嵌 CetToolPluginContext 插件管理 + 完整性校验）
+  │
+  └─ CetToolPluginContext::loadPlugin() → QPluginLoader 加载各插件 DLL
        │
        ├─ CetLicensePlugin.dll → qobject_cast&lt;CetLicenseInterface*&gt;()    授权激活
        ├─ CetUpdatePlugin.dll  → qobject_cast&lt;CetUpdateInterface*&gt;()     版本更新
@@ -404,7 +402,7 @@ CetDiagnosticInstrument.exe
        └─ CetProgressPlugin.dll → qobject_cast&lt;CetProgressInterface*&gt;()  进度条（预留）
 ```
 
-主程序在启动时通过 `QPluginLoader` 分别加载 4 个插件 DLL，每个 DLL 实现对应的接口。插件 DLL 各自编译，各自实现独立的接口。
+主程序在启动时通过 `CetToolPluginContext`（从 `CetProductWizard.dll` 导出）统一管理 4 个插件 DLL 的加载。`CetToolPluginContext` 在构造时对 DLL 做 SHA256 完整性校验，校验通过后才加载各功能插件。每个插件 DLL 各自编译，各自实现独立的接口。
 
 ### 开发环境要求
 
@@ -486,10 +484,12 @@ private:
 
 ### 插件部署
 
-编译完成后，将生成的插件 DLL 放置在以下位置之一：
+编译完成后，将生成的插件 DLL 和 `CetPlugins.ini` 放置在以下位置之一：
 
 1. **系统插件目录**（优先）：`D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/`（主程序首先搜索此目录）
-2. **本地 plugins 子目录**：将 `.dll` 文件放在 `./plugins/` 子目录下
+2. **本地 plugins 子目录**：将 `.dll` 文件和 `CetPlugins.ini` 放在 `./plugins/` 子目录下
+
+> `CetProductWizard.dll` 必须放在主程序同目录（而非 plugins 子目录），因为 `CetToolPluginContext` 在构造时需要校验此 DLL 的完整性。
 
 ### 插件调试
 

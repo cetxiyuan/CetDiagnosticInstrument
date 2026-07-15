@@ -3,625 +3,1229 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CetDiagnosticInstrument API参考</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<title>CetDiagnosticInstrument API 参考</title>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/shell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif; background: #fafafa; color: #1e2a3e; line-height: 1.75; font-size: 15px; }
-#doc-content { max-width: 1000px; margin: 0 auto; padding: 40px 30px 60px; background: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-h1 { font-size: 2em; margin: 1.2em 0 0.6em; padding-bottom: 0.3em; border-bottom: 2px solid #e2e8f0; color: #1a1a2e; }
-h2 { font-size: 1.5em; margin: 1.2em 0 0.5em; padding-bottom: 0.2em; border-bottom: 1px solid #e2e8f0; color: #2a2a3e; }
-h3 { font-size: 1.2em; margin: 1em 0 0.4em; color: #3a3a4e; }
-h4 { font-size: 1.05em; margin: 0.8em 0 0.3em; color: #4a4a5e; }
-p { margin: 0.6em 0; }
-a { color: #0366d6; text-decoration: none; } a:hover { text-decoration: underline; }
-pre { background: #1e1e1e; border-radius: 6px; padding: 16px; overflow-x: auto; margin: 12px 0; position: relative; }
-pre code { color: #abb2bf; font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", "Source Code Pro", Consolas, monospace; font-size: 13.5px; line-height: 1.6; }
-#doc-content code:not(pre code) { background: #f0f4f8 !important; color: #c7254e !important; padding: 2px 6px; border-radius: 3px; font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, monospace; font-size: 0.9em; }
-table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.95em; }
-th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
-th { background: #f6f8fa; font-weight: 600; }
-tr:nth-child(even) { background: #fafbfc; }
-blockquote { border-left: 4px solid #dfe2e5; padding: 8px 16px; margin: 12px 0; background: #f6f8fa; color: #6a737d; }
-ul, ol { padding-left: 2em; margin: 8px 0; }
-li { margin: 4px 0; }
-hr { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
-.copy-btn { position: absolute; top: 8px; right: 8px; background: #3a3a4a; color: #ccc; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
-.copy-btn:hover { opacity: 1; }
-#copy-all-btn { position: fixed; top: 16px; right: 16px; background: #0366d6; color: #fff; border: none; border-radius: 6px; padding: 8px 18px; font-size: 14px; cursor: pointer; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-#copy-all-btn:hover { background: #0256b6; }
-#toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 6px; font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-#toast.show { opacity: 1; }
-.doc-footer { text-align: center; color: #8a8a9a; font-size: 13px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
-@media (max-width: 768px) { #doc-content { padding: 20px 14px; } pre { padding: 10px; } table { font-size: 0.85em; } th, td { padding: 6px 8px; } }
+/* ── 页面基础 ── */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background: #fafafa;
+  color: #1e2a3e;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+#page-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* ── 顶部工具栏 ── */
+#toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+#btn-copy-all {
+  padding: 6px 16px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+#btn-copy-all:hover { background: #2563eb; }
+
+/* ── 标题 ── */
+#doc-content h1 { font-size: 1.9em; border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px; margin-top: 0; color: #1e2a3e; }
+#doc-content h2 { font-size: 1.45em; border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4px; margin-top: 2em; color: #1e2a3e; }
+#doc-content h3 { font-size: 1.2em; margin-top: 1.6em; color: #2d3748; }
+#doc-content h4 { font-size: 1.05em; margin-top: 1.4em; color: #2d3748; }
+
+/* ── 段落 & 列表 ── */
+#doc-content p  { margin: 0.8em 0; }
+#doc-content ul, #doc-content ol { padding-left: 1.6em; margin: 0.6em 0; }
+#doc-content li { margin: 0.3em 0; }
+
+/* ── 表格 ── */
+#doc-content table {
+  width: 100%; border-collapse: collapse;
+  margin: 1.2em 0; font-size: 0.93em;
+  background: #f6f8fa;
+}
+#doc-content th {
+  background: #edf2f7; color: #2d3748;
+  padding: 8px 12px; text-align: left;
+  border: 1px solid #e2e8f0;
+}
+#doc-content td {
+  padding: 7px 12px; border: 1px solid #e2e8f0; vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f0f4f8; }
+
+/* ── 引用块 ── */
+#doc-content blockquote {
+  margin: 1em 0; padding: 10px 16px;
+  background: #f0f4f8; border-left: 4px solid #3b82f6;
+  color: #3b3f46; border-radius: 0 4px 4px 0;
+}
+
+/* ── 行内代码（覆盖 hljs 深色主题） ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* ── 代码块容器 ── */
+#doc-content pre {
+  position: relative;
+  border-radius: 8px;
+  margin: 1.2em 0;
+  overflow-x: auto;
+}
+/* 默认浅色文字兜底（hljs 未能识别时） */
+#doc-content pre code {
+  color: #abb2bf;
+  font-size: 0.88em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  display: block;
+  padding: 1em 1.2em;
+}
+
+/* ── 代码块复制按钮 ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+#doc-content pre:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+
+/* ── 水平线 ── */
+#doc-content hr {
+  border: none; border-top: 1px solid #e2e8f0; margin: 2em 0;
+}
+
+/* ── 图片 ── */
+#doc-content img {
+  max-width: 100%; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+/* ── 页脚 ── */
+#doc-footer {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ── 复制提示浮层 ── */
+#copy-toast {
+  position: fixed;
+  bottom: 32px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; color: #f1f5f9;
+  padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+  z-index: 9999;
+}
+#copy-toast.show { opacity: 1; }
+
+/* ── 响应式 ── */
+@media (max-width: 640px) {
+  #page-wrap { padding: 16px 14px 48px; }
+  #doc-content h1 { font-size: 1.5em; }
+  #doc-content h2 { font-size: 1.25em; }
+}
 </style>
 </head>
 <body>
-<button id="copy-all-btn" onclick="copyFullText()">📋 复制全文</button>
-<div id="toast"></div>
-<div id="doc-content">
-<h1>CetDiagnosticInstrument API 参考</h1>
-
-<h2>命名空间</h2>
-
+<div id="page-wrap">
+  <div id="toolbar">
+    <button id="btn-copy-all">📄 复制全文</button>
+  </div>
+  <div id="doc-content">
+<h1 id="cetdiagnosticinstrument-api">CetDiagnosticInstrument API 参考</h1>
+<h2 id="_1">命名空间</h2>
 <p>本项目不使用显式命名空间，所有类定义在全局命名空间中。</p>
-
-<h2>全局枚举</h2>
-
-<h3>DI_PROTOCOL_E（canthread/mycanthread.h）</h3>
-
+<h2 id="_2">全局枚举</h2>
+<h3 id="di_protocol_ecanthreadmycanthreadh">DI_PROTOCOL_E（canthread/mycanthread.h）</h3>
 <p>诊断协议类型枚举。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">DI_PROTOCOL_E</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">DIPRO_UNKNOWN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="c1">// 未选择协议</span>
+<span class="w">    </span><span class="n">DIPRO_UDS</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">  </span><span class="c1">// ISO 14229 UDS 协议</span>
+<span class="w">    </span><span class="n">DIPRO_CCP</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">  </span><span class="c1">// CAN Calibration Protocol</span>
+<span class="w">    </span><span class="n">DIPRO_XCP</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w">   </span><span class="c1">// Universal Measurement and Calibration Protocol</span>
+<span class="p">};</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">enum DI_PROTOCOL_E {
-    DIPRO_UNKNOWN = 0,  // 未选择协议
-    DIPRO_UDS     = 1,  // ISO 14229 UDS 协议
-    DIPRO_CCP     = 2,  // CAN Calibration Protocol
-    DIPRO_XCP     = 3   // Universal Measurement and Calibration Protocol
-};</code></pre>
-
-<h3>UDS_SERVICE_E（canthread/mycanthread.h）</h3>
-
+<h3 id="uds_service_ecanthreadmycanthreadh">UDS_SERVICE_E（canthread/mycanthread.h）</h3>
 <p>ISO 14229 UDS 服务 ID 枚举。</p>
-
 <table>
-<tr><th>枚举值</th><th>值</th><th>说明</th></tr>
-<tr><td>`UDS_SESSION_CTR`</td><td>0x10</td><td>诊断会话控制</td></tr>
-<tr><td>`UDS_ECU_RESET`</td><td>0x11</td><td>ECU 复位</td></tr>
-<tr><td>`UDS_CLR_DIAGNOSTIC_INFO`</td><td>0x14</td><td>清除诊断消息</td></tr>
-<tr><td>`UDS_READ_DTC_INFO`</td><td>0x19</td><td>读取 DTC 信息</td></tr>
-<tr><td>`UDS_READ_DATA_BYID`</td><td>0x22</td><td>按标识符读取数据</td></tr>
-<tr><td>`UDS_SECURITY_ACCESS`</td><td>0x27</td><td>安全访问</td></tr>
-<tr><td>`UDS_COM_CTR`</td><td>0x28</td><td>通信控制</td></tr>
-<tr><td>`UDS_READ_DATA_PERIODID`</td><td>0x2A</td><td>读取数据（周期标识符）</td></tr>
-<tr><td>`UDS_DYN_DEFINE_ID`</td><td>0x2C</td><td>动态定义数据标识符</td></tr>
-<tr><td>`UDS_WRITE_DATA_BYID`</td><td>0x2E</td><td>按标识符写入数据</td></tr>
-<tr><td>`UDS_IO_CTR_BYID`</td><td>0x2F</td><td>输入输出控制</td></tr>
-<tr><td>`UDS_ROUTINE_CTR`</td><td>0x31</td><td>例程控制</td></tr>
-<tr><td>`UDS_REQ_DOWNLOAD`</td><td>0x34</td><td>请求下载</td></tr>
-<tr><td>`UDS_TRANSFER_DATA`</td><td>0x36</td><td>传输数据</td></tr>
-<tr><td>`UDS_REQ_TRANSFER_EXIT`</td><td>0x37</td><td>请求退出传输</td></tr>
-<tr><td>`UDS_WRITE_FINGER_PRINT`</td><td>0x3B</td><td>写指纹</td></tr>
-<tr><td>`UDS_WRITE_MEMORY`</td><td>0x3D</td><td>写入内存</td></tr>
-<tr><td>`UDS_TESTER_PRESENT`</td><td>0x3E</td><td>诊断设备在线</td></tr>
-<tr><td>`UDS_CTR_DTCSETTING`</td><td>0x85</td><td>控制 DTC 设置</td></tr>
-<tr><td>`UDS_RW_INFO`</td><td>0xBF</td><td>读写信息</td></tr>
+<thead>
+<tr>
+<th>枚举值</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UDS_SESSION_CTR</code></td>
+<td>0x10</td>
+<td>诊断会话控制</td>
+</tr>
+<tr>
+<td><code>UDS_ECU_RESET</code></td>
+<td>0x11</td>
+<td>ECU 复位</td>
+</tr>
+<tr>
+<td><code>UDS_CLR_DIAGNOSTIC_INFO</code></td>
+<td>0x14</td>
+<td>清除诊断消息</td>
+</tr>
+<tr>
+<td><code>UDS_READ_DTC_INFO</code></td>
+<td>0x19</td>
+<td>读取 DTC 信息</td>
+</tr>
+<tr>
+<td><code>UDS_READ_DATA_BYID</code></td>
+<td>0x22</td>
+<td>按标识符读取数据</td>
+</tr>
+<tr>
+<td><code>UDS_READ_MEMORY</code></td>
+<td>0x23</td>
+<td>读取内存</td>
+</tr>
+<tr>
+<td><code>UDS_SECURITY_ACCESS</code></td>
+<td>0x27</td>
+<td>安全访问</td>
+</tr>
+<tr>
+<td><code>UDS_COM_CTR</code></td>
+<td>0x28</td>
+<td>通信控制</td>
+</tr>
+<tr>
+<td><code>UDS_READ_DATA_PERIODID</code></td>
+<td>0x2A</td>
+<td>读取数据（周期标识符）</td>
+</tr>
+<tr>
+<td><code>UDS_DYN_DEFINE_ID</code></td>
+<td>0x2C</td>
+<td>动态定义数据标识符</td>
+</tr>
+<tr>
+<td><code>UDS_WRITE_DATA_BYID</code></td>
+<td>0x2E</td>
+<td>按标识符写入数据</td>
+</tr>
+<tr>
+<td><code>UDS_IO_CTR_BYID</code></td>
+<td>0x2F</td>
+<td>输入输出控制</td>
+</tr>
+<tr>
+<td><code>UDS_ROUTINE_CTR</code></td>
+<td>0x31</td>
+<td>例程控制</td>
+</tr>
+<tr>
+<td><code>UDS_REQ_DOWNLOAD</code></td>
+<td>0x34</td>
+<td>请求下载</td>
+</tr>
+<tr>
+<td><code>UDS_TRANSFER_DATA</code></td>
+<td>0x36</td>
+<td>传输数据</td>
+</tr>
+<tr>
+<td><code>UDS_REQ_TRANSFER_EXIT</code></td>
+<td>0x37</td>
+<td>请求退出传输</td>
+</tr>
+<tr>
+<td><code>UDS_WRITE_FINGER_PRINT</code></td>
+<td>0x3B</td>
+<td>写指纹</td>
+</tr>
+<tr>
+<td><code>UDS_WRITE_MEMORY</code></td>
+<td>0x3D</td>
+<td>写入内存</td>
+</tr>
+<tr>
+<td><code>UDS_TESTER_PRESENT</code></td>
+<td>0x3E</td>
+<td>诊断设备在线</td>
+</tr>
+<tr>
+<td><code>UDS_CTR_DTCSETTING</code></td>
+<td>0x85</td>
+<td>控制 DTC 设置</td>
+</tr>
+<tr>
+<td><code>UDS_RW_INFO</code></td>
+<td>0xBF</td>
+<td>读写信息</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>CCP_CMD_E（canthread/mycanthread.h）</h3>
-
+<h3 id="ccp_cmd_ecanthreadmycanthreadh">CCP_CMD_E（canthread/mycanthread.h）</h3>
 <p>CCP 协议命令码枚举。</p>
-
 <table>
-<tr><th>枚举值</th><th>值</th><th>说明</th></tr>
-<tr><td>`CCP_CONNECT`</td><td>0x01</td><td>连接</td></tr>
-<tr><td>`CCP_SET_MTA`</td><td>0x02</td><td>设置内存传输地址</td></tr>
-<tr><td>`CCP_DNLOAD`</td><td>0x03</td><td>数据下载</td></tr>
-<tr><td>`CCP_UPLOAD`</td><td>0x04</td><td>数据上传</td></tr>
-<tr><td>`CCP_TEST`</td><td>0x05</td><td>测试可用性</td></tr>
-<tr><td>`CCP_START_STOP`</td><td>0x06</td><td>开始/停止数据传输</td></tr>
-<tr><td>`CCP_DISCONNECT`</td><td>0x07</td><td>断开连接</td></tr>
-<tr><td>`CCP_START_STOP_ALL`</td><td>0x08</td><td>开始/停止同步数据传输</td></tr>
-<tr><td>`CCP_GET_ACTIVE_CAL_PAGE`</td><td>0x09</td><td>获取当前活动标定页</td></tr>
-<tr><td>`CCP_SET_S_STATUS`</td><td>0x0C</td><td>设置会话状态</td></tr>
-<tr><td>`CCP_GET_S_STATUS`</td><td>0x0D</td><td>获取会话状态</td></tr>
-<tr><td>`CCP_BUILD_CHECKSUM`</td><td>0x0E</td><td>建立校验和</td></tr>
-<tr><td>`CCP_SHORT_UP`</td><td>0x0F</td><td>短上传</td></tr>
-<tr><td>`CCP_CLEAR_MEMORY`</td><td>0x10</td><td>清除内存</td></tr>
-<tr><td>`CCP_SELECT_CAL_PAGE`</td><td>0x11</td><td>选择标定数据页</td></tr>
-<tr><td>`CCP_GET_SEED`</td><td>0x12</td><td>获取种子</td></tr>
-<tr><td>`CCP_UNLOCK`</td><td>0x13</td><td>解除保护/解锁</td></tr>
-<tr><td>`CCP_GET_DAQ_SIZE`</td><td>0x14</td><td>获取 DAQ 列表大小</td></tr>
-<tr><td>`CCP_SET_DAQ_PTR`</td><td>0x15</td><td>设置 DAQ 列表指针</td></tr>
-<tr><td>`CCP_WRITE_DAQ`</td><td>0x16</td><td>写 DAQ 列表入口</td></tr>
-<tr><td>`CCP_EXCHANGE_ID`</td><td>0x17</td><td>交换站点标识</td></tr>
-<tr><td>`CCP_PROGRAM`</td><td>0x18</td><td>编程</td></tr>
-<tr><td>`CCP_MOVE`</td><td>0x19</td><td>移动内存块</td></tr>
-<tr><td>`CCP_GET_VERSION`</td><td>0x1B</td><td>获取 CCP 版本</td></tr>
-<tr><td>`CCP_DIAG_SERVICE`</td><td>0x20</td><td>诊断服务</td></tr>
-<tr><td>`CCP_ACTION_SERVICE`</td><td>0x21</td><td>动作服务</td></tr>
-<tr><td>`CCP_PROGRAM_6`</td><td>0x22</td><td>编程（6 字节）</td></tr>
-<tr><td>`CCP_DNLOAD_6`</td><td>0x23</td><td>数据下载（6 字节）</td></tr>
+<thead>
+<tr>
+<th>枚举值</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CCP_CONNECT</code></td>
+<td>0x01</td>
+<td>连接</td>
+</tr>
+<tr>
+<td><code>CCP_SET_MTA</code></td>
+<td>0x02</td>
+<td>设置内存传输地址</td>
+</tr>
+<tr>
+<td><code>CCP_DNLOAD</code></td>
+<td>0x03</td>
+<td>数据下载</td>
+</tr>
+<tr>
+<td><code>CCP_UPLOAD</code></td>
+<td>0x04</td>
+<td>数据上传</td>
+</tr>
+<tr>
+<td><code>CCP_TEST</code></td>
+<td>0x05</td>
+<td>测试可用性</td>
+</tr>
+<tr>
+<td><code>CCP_START_STOP</code></td>
+<td>0x06</td>
+<td>开始/停止数据传输</td>
+</tr>
+<tr>
+<td><code>CCP_DISCONNECT</code></td>
+<td>0x07</td>
+<td>断开连接</td>
+</tr>
+<tr>
+<td><code>CCP_START_STOP_ALL</code></td>
+<td>0x08</td>
+<td>开始/停止同步数据传输</td>
+</tr>
+<tr>
+<td><code>CCP_GET_ACTIVE_CAL_PAGE</code></td>
+<td>0x09</td>
+<td>获取当前活动标定页</td>
+</tr>
+<tr>
+<td><code>CCP_SET_S_STATUS</code></td>
+<td>0x0C</td>
+<td>设置会话状态</td>
+</tr>
+<tr>
+<td><code>CCP_GET_S_STATUS</code></td>
+<td>0x0D</td>
+<td>获取会话状态</td>
+</tr>
+<tr>
+<td><code>CCP_BUILD_CHECKSUM</code></td>
+<td>0x0E</td>
+<td>建立校验和</td>
+</tr>
+<tr>
+<td><code>CCP_SHORT_UP</code></td>
+<td>0x0F</td>
+<td>短上传</td>
+</tr>
+<tr>
+<td><code>CCP_CLEAR_MEMORY</code></td>
+<td>0x10</td>
+<td>清除内存</td>
+</tr>
+<tr>
+<td><code>CCP_SELECT_CAL_PAGE</code></td>
+<td>0x11</td>
+<td>选择标定数据页</td>
+</tr>
+<tr>
+<td><code>CCP_GET_SEED</code></td>
+<td>0x12</td>
+<td>获取种子</td>
+</tr>
+<tr>
+<td><code>CCP_UNLOCK</code></td>
+<td>0x13</td>
+<td>解除保护/解锁</td>
+</tr>
+<tr>
+<td><code>CCP_GET_DAQ_SIZE</code></td>
+<td>0x14</td>
+<td>获取 DAQ 列表大小</td>
+</tr>
+<tr>
+<td><code>CCP_SET_DAQ_PTR</code></td>
+<td>0x15</td>
+<td>设置 DAQ 列表指针</td>
+</tr>
+<tr>
+<td><code>CCP_WRITE_DAQ</code></td>
+<td>0x16</td>
+<td>写 DAQ 列表入口</td>
+</tr>
+<tr>
+<td><code>CCP_EXCHANGE_ID</code></td>
+<td>0x17</td>
+<td>交换站点标识</td>
+</tr>
+<tr>
+<td><code>CCP_PROGRAM</code></td>
+<td>0x18</td>
+<td>编程</td>
+</tr>
+<tr>
+<td><code>CCP_MOVE</code></td>
+<td>0x19</td>
+<td>移动内存块</td>
+</tr>
+<tr>
+<td><code>CCP_GET_VERSION</code></td>
+<td>0x1B</td>
+<td>获取 CCP 版本</td>
+</tr>
+<tr>
+<td><code>CCP_DIAG_SERVICE</code></td>
+<td>0x20</td>
+<td>诊断服务</td>
+</tr>
+<tr>
+<td><code>CCP_ACTION_SERVICE</code></td>
+<td>0x21</td>
+<td>动作服务</td>
+</tr>
+<tr>
+<td><code>CCP_PROGRAM_6</code></td>
+<td>0x22</td>
+<td>编程（6 字节）</td>
+</tr>
+<tr>
+<td><code>CCP_DNLOAD_6</code></td>
+<td>0x23</td>
+<td>数据下载（6 字节）</td>
+</tr>
+</tbody>
 </table>
+<h3 id="mycanthread">MyCanThread 匿名错误码枚举</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">ERROR_UNKOWN</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="c1">// 未知错误</span>
+<span class="w">    </span><span class="n">ERROR_SEND</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">  </span><span class="c1">// 发送失败</span>
+<span class="w">    </span><span class="n">ERROR_RECV</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">  </span><span class="c1">// 接收失败</span>
+<span class="w">    </span><span class="n">ERROR_OPEN_DEVICE</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w">  </span><span class="c1">// 打开设备失败</span>
+<span class="w">    </span><span class="n">ERROR_CANINIT_DEVICE</span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w">  </span><span class="c1">// CAN 初始化失败</span>
+<span class="w">    </span><span class="n">ERROR_STARTUP_DEVICE</span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">  </span><span class="c1">// 启动设备失败</span>
+<span class="w">    </span><span class="n">ERROR_CLOSE_DEVICE</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="w">   </span><span class="c1">// 关闭设备失败</span>
+<span class="p">};</span>
+</code></pre></div>
 
+<h3 id="cetlicenseinterfaceactivateresult">CetLicenseInterface::ActivateResult</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">ActivateResult</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">ACTIVATE_CANCEL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="c1">// 用户取消激活</span>
+<span class="w">    </span><span class="n">ACTIVATE_OK</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">  </span><span class="c1">// 激活成功</span>
+<span class="w">    </span><span class="n">ACTIVATE_ER</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w">  </span><span class="c1">// 激活失败</span>
+<span class="p">};</span>
+</code></pre></div>
 
-<h3>MyCanThread 匿名错误码枚举</h3>
-
-<pre><code class="language-cpp">enum {
-    ERROR_UNKOWN        = 0,  // 未知错误
-    ERROR_SEND          = 1,  // 发送失败
-    ERROR_RECV          = 2,  // 接收失败
-    ERROR_OPEN_DEVICE   = 3,  // 打开设备失败
-    ERROR_CANINIT_DEVICE= 4,  // CAN 初始化失败
-    ERROR_STARTUP_DEVICE= 5,  // 启动设备失败
-    ERROR_CLOSE_DEVICE  = 6   // 关闭设备失败
-};</code></pre>
-
-<h3>CetLicenseInterface::ActivateResult</h3>
-
-<pre><code class="language-cpp">enum ActivateResult {
-    ACTIVATE_CANCEL = 0,  // 用户取消激活
-    ACTIVATE_OK     = 1,  // 激活成功
-    ACTIVATE_ER      = 2  // 激活失败
-};</code></pre>
-
-<h2>全局函数</h2>
-
-<h3>isInRange（canthread/mycanthread.cpp）</h3>
-
-<pre><code class="language-cpp">bool isInRange(uint32_t candid, const uint32_t *fromLowHex,
-               const uint32_t *toHighHex, int len)</code></pre>
+<h2 id="_3">全局函数</h2>
+<h3 id="isinrangecanthreadmycanthreadcpp">isInRange（canthread/mycanthread.cpp）</h3>
+<div class="codehilite"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">isInRange</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">candid</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">fromLowHex</span><span class="p">,</span>
+<span class="w">               </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">toHighHex</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="p">)</span>
+</code></pre></div>
 
 <p>检查 CAN ID 是否落入任一过滤范围。</p>
-
-<p><strong>参数</strong>：</p>
-<ul>
-<li>`candid` — 待检查的 CAN ID</li>
-<li>`fromLowHex` — 过滤范围下限数组</li>
-<li>`toHighHex` — 过滤范围上限数组</li>
-<li>`len` — 数组长度</li>
-</ul>
-
+<p><strong>参数</strong>：<br />
+- <code>candid</code> — 待检查的 CAN ID<br />
+- <code>fromLowHex</code> — 过滤范围下限数组<br />
+- <code>toHighHex</code> — 过滤范围上限数组<br />
+- <code>len</code> — 数组长度</p>
 <p><strong>返回值</strong>：<code>true</code> 如果 <code>candid</code> 在任一 <code>[fromLowHex[i], toHighHex[i]]</code> 范围内。</p>
-
-<h3>timeStampToTimeStr（canthread/mycanthread.cpp）</h3>
-
-<pre><code class="language-cpp">QString timeStampToTimeStr(UINT TimeStamp)</code></pre>
+<h3 id="timestamptotimestrcanthreadmycanthreadcpp">timeStampToTimeStr（canthread/mycanthread.cpp）</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">QString</span><span class="w"> </span><span class="n">timeStampToTimeStr</span><span class="p">(</span><span class="n">UINT</span><span class="w"> </span><span class="n">TimeStamp</span><span class="p">)</span>
+</code></pre></div>
 
 <p>将硬件时间戳（微秒）转换为 <code>HH:MM:SS:mmm</code> 格式字符串。</p>
-
-<p><strong>参数</strong>：</p>
-<ul>
-<li>`TimeStamp` — 硬件时间戳（微秒）</li>
-</ul>
-
+<p><strong>参数</strong>：<br />
+- <code>TimeStamp</code> — 硬件时间戳（微秒）</p>
 <p><strong>返回值</strong>：格式化的时间字符串。</p>
-
-<h2>核心类 API</h2>
-
-<h3>MainWindow</h3>
-
+<h2 id="api">核心类 API</h2>
+<h3 id="mainwindow">MainWindow</h3>
 <p><strong>头文件</strong>：<code>mainwindow/mainwindow.h</code></p>
-
 <p><strong>继承</strong>：QMainWindow</p>
+<p><strong>用途</strong>：应用程序主窗口，管理设备连接、日志显示、协议切换。</p>
+<h4 id="_4">公共方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">MainWindow</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
 
-<p><strong>用途</strong>：应用程序主窗口，管理设备连接、日志显示、协议切换、插件加载。</p>
+<p>构造函数。初始化 UI、设备类型映射、状态栏、创建 <code>MyCanThread</code>、<code>FilterDialog</code>、<code>AutoDiagnose</code> 实例，初始化 <code>CetToolPluginContext</code> 加载插件，连接所有信号/槽。</p>
+<div class="codehilite"><pre><span></span><code><span class="o">~</span><span class="n">MainWindow</span><span class="p">()</span>
+</code></pre></div>
 
-<h4>公共方法</h4>
-
-<pre><code class="language-cpp">explicit MainWindow(QWidget *parent = 0)</code></pre>
-<p>构造函数。初始化 UI、设备类型映射、状态栏、创建 <code>MyCanThread</code>、<code>FilterDialog</code>、<code>AutoDiagnose</code> 实例，加载插件，连接所有信号/槽。</p>
-
-<pre><code class="language-cpp">~MainWindow()</code></pre>
 <p>析构函数。删除所有插件接口、标签、线程、对话框。</p>
-
-<h4>公共槽</h4>
-
+<h4 id="_5">公共槽</h4>
 <table>
-<tr><th>槽函数</th><th>触发时机</th><th>行为</th></tr>
-<tr><td>`slotStyleActions(QAction *action)`</td><td>用户选择样式菜单项</td><td>切换应用程序视觉风格</td></tr>
-<tr><td>`slotControlDevice()`</td><td>用户点击"连接/断开"按钮</td><td>打开/关闭 CAN 设备，启停接收线程</td></tr>
-<tr><td>`slotSaveLog()`</td><td>用户点击"保存日志"按钮</td><td>遍历 QTextDocument 块，保存到文件</td></tr>
-<tr><td>`slotClearLog()`</td><td>用户点击"清空日志"按钮</td><td>清空文本浏览器和帧计数</td></tr>
-<tr><td>`slotClearCountButton()`</td><td>用户点击"清零计数"按钮</td><td>重置收发帧计数器</td></tr>
-<tr><td>`slotRadioButton()`</td><td>用户切换应答模式单选按钮</td><td>切换自动应答/点触发模式</td></tr>
-<tr><td>`slotControlAutoDiagnose()`</td><td>用户点击"自动诊断"按钮</td><td>读取 CAN ID 配置，发送启动帧</td></tr>
-<tr><td>`slotShowLog(const QString &info)`</td><td>`MyCanThread::showInfoSignal` 发射</td><td>追加日志文本，更新帧计数</td></tr>
-<tr><td>`slotBaudrateIndex(int index)`</td><td>用户切换波特率下拉框</td><td>更新定时器寄存器显示</td></tr>
-<tr><td>`slotTimeComboBox(int index)`</td><td>用户切换时间显示模式</td><td>切换相对时间/时钟时间</td></tr>
-<tr><td>`slotCaseHexComboBox(int index)`</td><td>用户切换十六进制大小写</td><td>切换大写/小写十六进制显示</td></tr>
-<tr><td>`slotErrorInfo(int error, const QString &extend)`</td><td>`MyCanThread::errorInfoSignal` 发射</td><td>弹出错误信息对话框</td></tr>
-<tr><td>`slotFilterDialog()`</td><td>用户点击"过滤器"按钮</td><td>打开过滤器对话框，应用过滤参数</td></tr>
-<tr><td>`slotProtocolSelect(int index)`</td><td>用户切换协议选择</td><td>切换 None/UDS/CCP/XCP，启用/禁用诊断按钮</td></tr>
+<thead>
+<tr>
+<th>槽函数</th>
+<th>触发时机</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slotStyleActions(QAction *action)</code></td>
+<td>用户选择样式菜单项</td>
+<td>切换应用程序视觉风格</td>
+</tr>
+<tr>
+<td><code>slotControlDevice()</code></td>
+<td>用户点击"连接/断开"按钮</td>
+<td>打开/关闭 CAN 设备，启停接收线程</td>
+</tr>
+<tr>
+<td><code>slotSaveLog()</code></td>
+<td>用户点击"保存日志"按钮</td>
+<td>遍历 QTextDocument 块，保存到文件</td>
+</tr>
+<tr>
+<td><code>slotClearLog()</code></td>
+<td>用户点击"清空日志"按钮</td>
+<td>清空文本浏览器和帧计数</td>
+</tr>
+<tr>
+<td><code>slotClearCountButton()</code></td>
+<td>用户点击"清零计数"按钮</td>
+<td>重置收发帧计数器</td>
+</tr>
+<tr>
+<td><code>slotRadioButton()</code></td>
+<td>用户切换应答模式单选按钮</td>
+<td>切换自动应答/点触发模式</td>
+</tr>
+<tr>
+<td><code>slotControlAutoDiagnose()</code></td>
+<td>用户点击"自动诊断"按钮</td>
+<td>读取 CAN ID 配置，发送启动帧</td>
+</tr>
+<tr>
+<td><code>slotShowLog(const QString &amp;info)</code></td>
+<td><code>MyCanThread::showInfoSignal</code> 发射</td>
+<td>追加日志文本，更新帧计数</td>
+</tr>
+<tr>
+<td><code>slotBaudrateIndex(int index)</code></td>
+<td>用户切换波特率下拉框</td>
+<td>更新定时器寄存器显示</td>
+</tr>
+<tr>
+<td><code>slotTimeComboBox(int index)</code></td>
+<td>用户切换时间显示模式</td>
+<td>切换相对时间/时钟时间</td>
+</tr>
+<tr>
+<td><code>slotCaseHexComboBox(int index)</code></td>
+<td>用户切换十六进制大小写</td>
+<td>切换大写/小写十六进制显示</td>
+</tr>
+<tr>
+<td><code>slotErrorInfo(int error, const QString &amp;extend)</code></td>
+<td><code>MyCanThread::errorInfoSignal</code> 发射</td>
+<td>弹出错误信息对话框</td>
+</tr>
+<tr>
+<td><code>slotFilterDialog()</code></td>
+<td>用户点击"过滤器"按钮</td>
+<td>打开过滤器对话框，应用过滤参数</td>
+</tr>
+<tr>
+<td><code>slotProtocolSelect(int index)</code></td>
+<td>用户切换协议选择</td>
+<td>切换 None/UDS/CCP/XCP，启用/禁用诊断按钮</td>
+</tr>
+</tbody>
 </table>
+<h4 id="_6">受保护的事件重写</h4>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">keyPressEvent</span><span class="p">(</span><span class="n">QKeyEvent</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span><span class="w">  </span><span class="c1">// F2 键打开录制目录</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">closeEvent</span><span class="p">(</span><span class="n">QCloseEvent</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span><span class="w">  </span><span class="c1">// 关闭前确认</span>
+</code></pre></div>
 
+<h3 id="cettoolplugincontext">CetToolPluginContext</h3>
+<p><strong>头文件</strong>：<code>mainwindow/cettoolplugincontext.h</code></p>
+<p><strong>继承</strong>：QWidget</p>
+<p><strong>用途</strong>：插件管理上下文，统一管理所有功能插件的加载和生命周期，内嵌 SHA256 完整性校验。</p>
+<h4 id="_7">公共方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">CetToolPluginContext</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">selfHash</span><span class="p">,</span><span class="w"> </span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+</code></pre></div>
 
-<h4>受保护的事件重写</h4>
+<p>构造函数。对 <code>CetProductWizard.dll</code> 做 SHA256 哈希校验，校验结果由 <code>selfHash</code> 参数提供。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">initFeatures</span><span class="p">(</span><span class="n">QMenu</span><span class="w"> </span><span class="o">*</span><span class="n">logManagerMenu</span><span class="p">,</span><span class="w"> </span><span class="n">QMenu</span><span class="w"> </span><span class="o">*</span><span class="n">licenseMenu</span><span class="p">,</span>
+<span class="w">                  </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">productName</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">versionTitle</span><span class="p">,</span>
+<span class="w">                  </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appName</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appVersion</span><span class="p">,</span>
+<span class="w">                  </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">activated</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">onActivated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void keyPressEvent(QKeyEvent *event)  // F2 键打开录制目录
-void closeEvent(QCloseEvent *event)  // 关闭前确认</code></pre>
+<p>初始化所有功能插件。<br />
+- <strong>参数</strong>：<br />
+  - <code>logManagerMenu</code> — 日志管理器菜单（插件挂载点）<br />
+  - <code>licenseMenu</code> — 许可证菜单（插件挂载点）<br />
+  - <code>productName</code> — 产品名称（PRODUCT_NAME 宏）<br />
+  - <code>versionTitle</code> — 版本标题（TIP_VERSION 宏）<br />
+  - <code>appName</code> — 应用名称（APP_NAME 宏）<br />
+  - <code>appVersion</code> — 应用版本（APP_VERSION 宏）<br />
+  - <code>onActivated</code> — 许可证激活完成后的回调（可选）</p>
+<div class="codehilite"><pre><span></span><code><span class="n">QObject</span><span class="w"> </span><span class="o">*</span><span class="n">loadPlugin</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">dllName</span><span class="p">,</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">*</span><span class="n">errInfo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+</code></pre></div>
 
-<h3>MyCanThread</h3>
-
+<p>带完整性校验的插件 DLL 加载。校验失败时 <code>errInfo</code> 输出错误详情。</p>
+<h4 id="_8">接口访问器</h4>
+<table>
+<thead>
+<tr>
+<th>访问器</th>
+<th>返回类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logManager()</code></td>
+<td><code>CetLogManagerInterface*</code></td>
+<td>日志管理接口，校验失败时为 <code>nullptr</code></td>
+</tr>
+<tr>
+<td><code>license()</code></td>
+<td><code>CetLicenseInterface*</code></td>
+<td>许可证接口，校验失败时为 <code>nullptr</code></td>
+</tr>
+<tr>
+<td><code>updater()</code></td>
+<td><code>CetUpdateInterface*</code></td>
+<td>更新检查接口，校验失败时为 <code>nullptr</code></td>
+</tr>
+<tr>
+<td><code>progress()</code></td>
+<td><code>CetProgressInterface*</code></td>
+<td>进度条接口，校验失败时为 <code>nullptr</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="mycanthread_1">MyCanThread</h3>
 <p><strong>头文件</strong>：<code>canthread/mycanthread.h</code></p>
-
 <p><strong>继承</strong>：QThread</p>
-
 <p><strong>用途</strong>：CAN 通信核心线程，封装 ZLG CAN 驱动 API，实现 UDS/CCP/XCP 协议模拟。</p>
+<h4 id="_9">公共方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">MyCanThread</span><span class="p">()</span>
+<span class="n">MyCanThread</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">device</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">chanel</span><span class="p">)</span>
+</code></pre></div>
 
-<h4>公共方法</h4>
-
-<pre><code class="language-cpp">MyCanThread()
-MyCanThread(int type, int device, int chanel)</code></pre>
 <p>构造函数。默认构造或带设备参数构造。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">controlCanDevice</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">onoff</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">bool controlCanDevice(bool onoff)</code></pre>
-<p>打开或关闭 CAN 设备。</p>
-<ul>
-<li>**参数**：`onoff` — `true` 打开，`false` 关闭</li>
-<li>**返回值**：操作是否成功</li>
-<li>**调用**：`VCI_OpenDevice` / `VCI_CloseDevice`</li>
-</ul>
+<p>打开或关闭 CAN 设备。<br />
+- <strong>参数</strong>：<code>onoff</code> — <code>true</code> 打开，<code>false</code> 关闭<br />
+- <strong>返回值</strong>：操作是否成功<br />
+- <strong>调用</strong>：<code>VCI_OpenDevice</code> / <code>VCI_CloseDevice</code></p>
+<div class="codehilite"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">startupCanDevice</span><span class="p">()</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">bool startupCanDevice()</code></pre>
-<p>初始化 CAN 参数并启动通道。</p>
-<ul>
-<li>**返回值**：操作是否成功</li>
-<li>**调用**：`VCI_InitCAN` + `VCI_StartCAN`</li>
-</ul>
+<p>初始化 CAN 参数并启动通道。<br />
+- <strong>返回值</strong>：操作是否成功<br />
+- <strong>调用</strong>：<code>VCI_InitCAN</code> + <code>VCI_StartCAN</code></p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setDeviceParam</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">accCode</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">accMask</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">timingid</span><span class="p">,</span>
+<span class="w">                    </span><span class="kt">int</span><span class="w"> </span><span class="n">sendType</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">remoteFlag</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">externFlag</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setDeviceParam(uint accCode, uint accMask, int timingid,
-                    int sendType, int remoteFlag, int externFlag)</code></pre>
-<p>设置 CAN 设备参数。</p>
-<ul>
-<li>**参数**：</li>
-<li>`accCode` — 验收码（32 位）</li>
-<li>`accMask` — 屏蔽码（32 位）</li>
-<li>`timingid` — 波特率索引（0-9）</li>
-<li>`sendType` — 发送类型（0=正常，1=单次，2=自发自收）</li>
-<li>`remoteFlag` — 远程帧标志</li>
-<li>`externFlag` — 扩展帧标志</li>
-</ul>
+<p>设置 CAN 设备参数。<br />
+- <strong>参数</strong>：<br />
+  - <code>accCode</code> — 验收码（32 位）<br />
+  - <code>accMask</code> — 屏蔽码（32 位）<br />
+  - <code>timingid</code> — 波特率索引（0-9）<br />
+  - <code>sendType</code> — 发送类型（0=正常，1=单次，2=自发自收）<br />
+  - <code>remoteFlag</code> — 远程帧标志<br />
+  - <code>externFlag</code> — 扩展帧标志</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setDeviceCanid</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">reqcanid</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">rspcanid</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setDeviceCanid(uint reqcanid, uint rspcanid)</code></pre>
 <p>设置诊断协议的请求/响应 CAN ID。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setProtocol</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">protocol</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setProtocol(int protocol)</code></pre>
 <p>设置诊断协议。参数值为 <code>DIPRO_UDS</code>、<code>DIPRO_CCP</code>、<code>DIPRO_XCP</code>。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setAutoResponse</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">response</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setAutoResponse(int response)</code></pre>
 <p>启用/禁用 ECU 自动应答模拟（非零值启用）。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setFilterParam</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">currentMode</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">fromLowHex</span><span class="p">,</span>
+<span class="w">                    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">toHighHex</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setFilterParam(int currentMode, const uint32_t *fromLowHex,
-                    const uint32_t *toHighHex, int len)</code></pre>
-<p>设置 CAN ID 过滤参数。</p>
-<ul>
-<li>**参数**：</li>
-<li>`currentMode` — 0=禁用，1=阻止列表，2=仅允许列表</li>
-<li>`fromLowHex` — 过滤下限数组</li>
-<li>`toHighHex` — 过滤上限数组</li>
-<li>`len` — 数组长度</li>
-</ul>
+<p>设置 CAN ID 过滤参数。<br />
+- <strong>参数</strong>：<br />
+  - <code>currentMode</code> — 0=禁用，1=阻止列表，2=仅允许列表<br />
+  - <code>fromLowHex</code> — 过滤下限数组<br />
+  - <code>toHighHex</code> — 过滤上限数组<br />
+  - <code>len</code> — 数组长度</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">startupAutoDiagI</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">startCANID</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">BYTE</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">datalen</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void startupAutoDiagI(uint32_t startCANID, const BYTE *data, uint8_t datalen)</code></pre>
 <p>启动自动诊断：打开 OTA 数据包输出文件，发送初始诊断帧。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">transferOtaData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">BYTE</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">BYTE</span><span class="w"> </span><span class="n">datalen</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void transferOtaData(const BYTE *data, BYTE datalen)</code></pre>
 <p>将 OTA 传输数据写入文件。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setDeviceInfo</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">device</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">chanel</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setDeviceInfo(int type, int device, int chanel)</code></pre>
 <p>设置设备类型、设备索引和通道号。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setShowTimeParam</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">showrelativetime</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setShowTimeParam(bool showrelativetime)</code></pre>
 <p>设置时间显示模式。<code>true</code> 为相对时间，<code>false</code> 为绝对时钟时间。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">setShowHexParam</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">showhexupper</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void setShowHexParam(bool showhexupper)</code></pre>
 <p>设置十六进制显示大小写。<code>true</code> 为大写，<code>false</code> 为小写。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">getFrameCount</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="o">&amp;</span><span class="n">recvCount</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sendCount</span><span class="p">)</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">setFrameCount</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">recvCount</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">sendCount</span><span class="p">)</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">getTimerStr</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tim0</span><span class="p">,</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tim1</span><span class="p">)</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">setThrowRecvSignal</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">throwrecvsignal</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">void getFrameCount(uint &amp;recvCount, uint &amp;sendCount)
-void setFrameCount(uint recvCount, uint sendCount)
-void getTimerStr(int index, QString &amp;tim0, QString &amp;tim1)
-void setThrowRecvSignal(bool throwrecvsignal)</code></pre>
-
-<h4>公共槽</h4>
-
+<h4 id="_10">公共槽</h4>
 <table>
-<tr><th>槽函数</th><th>参数</th><th>说明</th></tr>
-<tr><td>`slotStreamControl(int)`</td><td>0/1</td><td>启用/禁用流控帧自动应答</td></tr>
-<tr><td>`slotGenaratePacket(int)`</td><td>0/1</td><td>启用/禁用 OTA 数据包文件生成</td></tr>
-<tr><td>`slotWithCutline(int)`</td><td>0/1</td><td>启用/禁用日志分隔线</td></tr>
-<tr><td>`slotStreamInterval(const QString &value)`</td><td>毫秒数值</td><td>设置帧间隔延时</td></tr>
-<tr><td>`slotCcpResource(int resUse, int resSave)`</td><td>资源字节</td><td>设置 CCP 资源可用/保护字节</td></tr>
+<thead>
+<tr>
+<th>槽函数</th>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slotStreamControl(int)</code></td>
+<td>0/1</td>
+<td>启用/禁用流控帧自动应答</td>
+</tr>
+<tr>
+<td><code>slotGenaratePacket(int)</code></td>
+<td>0/1</td>
+<td>启用/禁用 OTA 数据包文件生成</td>
+</tr>
+<tr>
+<td><code>slotWithCutline(int)</code></td>
+<td>0/1</td>
+<td>启用/禁用日志分隔线</td>
+</tr>
+<tr>
+<td><code>slotStreamInterval(const QString &amp;value)</code></td>
+<td>毫秒数值</td>
+<td>设置帧间隔延时</td>
+</tr>
+<tr>
+<td><code>slotCcpResource(int resUse, int resSave)</code></td>
+<td>资源字节</td>
+<td>设置 CCP 资源可用/保护字节</td>
+</tr>
+</tbody>
 </table>
-
-
-<h4>信号</h4>
-
+<h4 id="_11">信号</h4>
 <table>
-<tr><th>信号</th><th>签名</th><th>触发时机</th></tr>
-<tr><td>`showInfoSignal`</td><td>`void showInfoSignal(const QString &info)`</td><td>每收到或发送一帧 CAN 数据时发射</td></tr>
-<tr><td>`errorInfoSignal`</td><td>`void errorInfoSignal(int error, const QString &extend)`</td><td>设备操作失败时发射</td></tr>
+<thead>
+<tr>
+<th>信号</th>
+<th>签名</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>showInfoSignal</code></td>
+<td><code>void showInfoSignal(const QString &amp;info)</code></td>
+<td>每收到或发送一帧 CAN 数据时发射</td>
+</tr>
+<tr>
+<td><code>errorInfoSignal</code></td>
+<td><code>void errorInfoSignal(int error, const QString &amp;extend)</code></td>
+<td>设备操作失败时发射</td>
+</tr>
+</tbody>
 </table>
+<h4 id="_12">受保护的方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">run</span><span class="p">()</span>
+</code></pre></div>
 
-
-<h4>受保护的方法</h4>
-
-<pre><code class="language-cpp">void run()</code></pre>
 <p>线程主循环。持续轮询 <code>VCI_GetReceiveNum</code> / <code>VCI_Receive</code>，应用过滤，格式化，发射 <code>showInfoSignal</code>，分发到协议处理器。</p>
-
-<h3>AutoDiagnose</h3>
-
+<h3 id="autodiagnose">AutoDiagnose</h3>
 <p><strong>头文件</strong>：<code>diagnose/autodiagnose.h</code></p>
-
 <p><strong>继承</strong>：QDialog</p>
-
 <p><strong>用途</strong>：诊断协议参数配置对话框，支持 UDS/CCP/XCP 三种协议的 CAN ID、启动数据、流控参数配置。</p>
+<h4 id="_13">公共方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">AutoDiagnose</span><span class="p">(</span><span class="n">QThread</span><span class="w"> </span><span class="o">*</span><span class="kr">thread</span><span class="p">,</span><span class="w"> </span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
 
-<h4>公共方法</h4>
-
-<pre><code class="language-cpp">explicit AutoDiagnose(QThread *thread, QWidget *parent = 0)</code></pre>
 <p>构造函数。接收 <code>MyCanThread</code> 指针，连接流控和 CCP 资源信号。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">getStartCanid</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">protocol</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">startcanid</span><span class="p">,</span>
+<span class="w">                   </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">datalen</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">bool getStartCanid(int protocol, uint32_t *startcanid,
-                   uint8_t *data, uint8_t *datalen)</code></pre>
-<p>获取指定协议的启动 CAN ID 和数据。</p>
-<ul>
-<li>**参数**：</li>
-<li>`protocol` — `DIPRO_UDS`、`DIPRO_CCP` 或 `DIPRO_XCP`</li>
-<li>`startcanid` — [输出] 启动 CAN ID</li>
-<li>`data` — [输出] 数据字节数组</li>
-<li>`datalen` — [输出] 数据长度</li>
-<li>**返回值**：是否成功获取</li>
-</ul>
+<p>获取指定协议的启动 CAN ID 和数据。<br />
+- <strong>参数</strong>：<br />
+  - <code>protocol</code> — <code>DIPRO_UDS</code>、<code>DIPRO_CCP</code> 或 <code>DIPRO_XCP</code><br />
+  - <code>startcanid</code> — [输出] 启动 CAN ID<br />
+  - <code>data</code> — [输出] 数据字节数组<br />
+  - <code>datalen</code> — [输出] 数据长度<br />
+- <strong>返回值</strong>：是否成功获取</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">getCommCanid</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">protocol</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">reqcanid</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">rspcanid</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">bool getCommCanid(int protocol, uint32_t *reqcanid, uint32_t *rspcanid)</code></pre>
-<p>获取指定协议的请求/响应 CAN ID。</p>
-<ul>
-<li>**参数**：</li>
-<li>`protocol` — 协议类型</li>
-<li>`reqcanid` — [输出] 请求 CAN ID</li>
-<li>`rspcanid` — [输出] 响应 CAN ID</li>
-<li>**返回值**：是否成功获取</li>
-</ul>
-
-<h4>信号</h4>
-
+<p>获取指定协议的请求/响应 CAN ID。<br />
+- <strong>参数</strong>：<br />
+  - <code>protocol</code> — 协议类型<br />
+  - <code>reqcanid</code> — [输出] 请求 CAN ID<br />
+  - <code>rspcanid</code> — [输出] 响应 CAN ID<br />
+- <strong>返回值</strong>：是否成功获取</p>
+<h4 id="_14">信号</h4>
 <table>
-<tr><th>信号</th><th>签名</th><th>触发时机</th></tr>
-<tr><td>`signalCcpResource`</td><td>`void signalCcpResource(int resUse, int resSave)`</td><td>用户修改 CCP 资源配置时</td></tr>
+<thead>
+<tr>
+<th>信号</th>
+<th>签名</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signalCcpResource</code></td>
+<td><code>void signalCcpResource(int resUse, int resSave)</code></td>
+<td>用户修改 CCP 资源配置时</td>
+</tr>
+</tbody>
 </table>
+<h4 id="_15">公共槽</h4>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">slotCcpResourceHande</span><span class="p">()</span>
+</code></pre></div>
 
-
-<h4>公共槽</h4>
-
-<pre><code class="language-cpp">void slotCcpResourceHande()</code></pre>
 <p>计算 CCP 资源可用/保护字节掩码并发射 <code>signalCcpResource</code>。</p>
-
-<h3>FilterDialog</h3>
-
+<h3 id="filterdialog">FilterDialog</h3>
 <p><strong>头文件</strong>：<code>filter/filterdialog.h</code></p>
-
 <p><strong>继承</strong>：QDialog</p>
-
 <p><strong>用途</strong>：CAN ID 过滤器，支持黑名单（阻止）和白名单（仅允许）两种模式，最多 100 条过滤规则。</p>
+<h4 id="_16">公共方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">FilterDialog</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
 
-<h4>公共方法</h4>
-
-<pre><code class="language-cpp">explicit FilterDialog(QWidget *parent = 0)</code></pre>
 <p>构造函数。</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">getFilterMode</span><span class="p">()</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">int getFilterMode()</code></pre>
-<p>获取过滤模式。</p>
-<ul>
-<li>**返回值**：0=禁用，1=阻止列表，2=仅允许列表</li>
-</ul>
+<p>获取过滤模式。<br />
+- <strong>返回值</strong>：0=禁用，1=阻止列表，2=仅允许列表</p>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">getFilterParam</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">fromLowHex</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">toHighHex</span><span class="p">)</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">int getFilterParam(uint32_t *fromLowHex, uint32_t *toHighHex)</code></pre>
-<p>获取过滤范围数组。</p>
-<ul>
-<li>**参数**：</li>
-<li>`fromLowHex` — [输出] 过滤下限数组</li>
-<li>`toHighHex` — [输出] 过滤上限数组</li>
-<li>**返回值**：过滤规则数量</li>
-</ul>
-
-<h4>公共槽</h4>
-
+<p>获取过滤范围数组。<br />
+- <strong>参数</strong>：<br />
+  - <code>fromLowHex</code> — [输出] 过滤下限数组<br />
+  - <code>toHighHex</code> — [输出] 过滤上限数组<br />
+- <strong>返回值</strong>：过滤规则数量</p>
+<h4 id="_17">公共槽</h4>
 <table>
-<tr><th>槽函数</th><th>触发时机</th><th>行为</th></tr>
-<tr><td>`slotModeComboBox(int index)`</td><td>用户切换过滤模式</td><td>启用/禁用过滤输入区域</td></tr>
-<tr><td>`slotAdditionButton()`</td><td>用户点击"添加"按钮</td><td>添加过滤范围行（最多 100 行）</td></tr>
-<tr><td>`slotClearButton()`</td><td>用户点击"清空"按钮</td><td>删除所有规则</td></tr>
-<tr><td>`slotExportButton()`</td><td>用户点击"导出"按钮</td><td>保存为 `.filter` 文件（CSV 格式）</td></tr>
-<tr><td>`slotImportButton()`</td><td>用户点击"导入"按钮</td><td>从 `.filter` 文件加载规则</td></tr>
-<tr><td>`slotOkButton()`</td><td>用户点击"确定"按钮</td><td>提交变更并接受对话框</td></tr>
-<tr><td>`slotCancelButton()`</td><td>用户点击"取消"按钮</td><td>回退并拒绝对话框</td></tr>
-<tr><td>`slotDelTableWidget(int row, int column)`</td><td>用户点击 [Del] 单元格</td><td>删除指定行</td></tr>
+<thead>
+<tr>
+<th>槽函数</th>
+<th>触发时机</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slotModeComboBox(int index)</code></td>
+<td>用户切换过滤模式</td>
+<td>启用/禁用过滤输入区域</td>
+</tr>
+<tr>
+<td><code>slotAdditionButton()</code></td>
+<td>用户点击"添加"按钮</td>
+<td>添加过滤范围行（最多 100 行）</td>
+</tr>
+<tr>
+<td><code>slotClearButton()</code></td>
+<td>用户点击"清空"按钮</td>
+<td>删除所有规则</td>
+</tr>
+<tr>
+<td><code>slotExportButton()</code></td>
+<td>用户点击"导出"按钮</td>
+<td>保存为 <code>.filter</code> 文件（CSV 格式）</td>
+</tr>
+<tr>
+<td><code>slotImportButton()</code></td>
+<td>用户点击"导入"按钮</td>
+<td>从 <code>.filter</code> 文件加载规则</td>
+</tr>
+<tr>
+<td><code>slotOkButton()</code></td>
+<td>用户点击"确定"按钮</td>
+<td>提交变更并接受对话框</td>
+</tr>
+<tr>
+<td><code>slotCancelButton()</code></td>
+<td>用户点击"取消"按钮</td>
+<td>回退并拒绝对话框</td>
+</tr>
+<tr>
+<td><code>slotDelTableWidget(int row, int column)</code></td>
+<td>用户点击 [Del] 单元格</td>
+<td>删除指定行</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>插件接口</h3>
-
-<h4>CetLicenseInterface</h4>
-
+<h3 id="_18">插件接口</h3>
+<h4 id="cetlicenseinterface">CetLicenseInterface</h4>
 <p><strong>头文件</strong>：<code>mainwindow/cetlicenseinterface.h</code></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CetLicenseInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">CetLicenseInterface</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">initialize</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">productId</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">activate</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">activateWindow</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="nf">resultString</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="nf">solidKey</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
 
-<pre><code class="language-cpp">class CetLicenseInterface {
-public:
-    virtual ~CetLicenseInterface() {}
-    virtual void initialize(const QString &amp;productId) = 0;
-    virtual int activate() = 0;
-    virtual int activateWindow() = 0;
-    virtual QString resultString() = 0;
-    virtual QString solidKey() = 0;
-};
-
-Q_DECLARE_INTERFACE(CetLicenseInterface, "org.qter.plugin.CetLicenseInterface")</code></pre>
+<span class="n">Q_DECLARE_INTERFACE</span><span class="p">(</span><span class="n">CetLicenseInterface</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;org.qter.plugin.CetLicenseInterface&quot;</span><span class="p">)</span>
+</code></pre></div>
 
 <table>
-<tr><th>方法</th><th>返回值</th><th>说明</th></tr>
-<tr><td>`initialize(const QString &productId)`</td><td>`void`</td><td>初始化许可证系统，传入产品名称</td></tr>
-<tr><td>`activate()`</td><td>`int`</td><td>静默激活，返回 `ActivateResult` 枚举值</td></tr>
-<tr><td>`activateWindow()`</td><td>`int`</td><td>弹窗激活，返回 `ActivateResult` 枚举值</td></tr>
-<tr><td>`resultString()`</td><td>`QString`</td><td>获取激活结果描述字符串</td></tr>
-<tr><td>`solidKey()`</td><td>`QString`</td><td>获取硬件绑定密钥（产品固钥）</td></tr>
+<thead>
+<tr>
+<th>方法</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize(const QString &amp;productId)</code></td>
+<td><code>void</code></td>
+<td>初始化许可证系统，传入产品名称</td>
+</tr>
+<tr>
+<td><code>activate()</code></td>
+<td><code>int</code></td>
+<td>静默激活，返回 <code>ActivateResult</code> 枚举值</td>
+</tr>
+<tr>
+<td><code>activateWindow()</code></td>
+<td><code>int</code></td>
+<td>弹窗激活，返回 <code>ActivateResult</code> 枚举值</td>
+</tr>
+<tr>
+<td><code>resultString()</code></td>
+<td><code>QString</code></td>
+<td>获取激活结果描述字符串</td>
+</tr>
+<tr>
+<td><code>solidKey()</code></td>
+<td><code>QString</code></td>
+<td>获取硬件绑定密钥（产品固钥）</td>
+</tr>
+</tbody>
 </table>
-
-
-<h4>CetUpdateInterface</h4>
-
+<h4 id="cetupdateinterface">CetUpdateInterface</h4>
 <p><strong>头文件</strong>：<code>mainwindow/cetupdateinterface.h</code></p>
+<div class="codehilite"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">callback_t</span><span class="p">)(</span><span class="kt">void</span><span class="p">);</span>
 
-<pre><code class="language-cpp">typedef void (*callback_t)(void);
+<span class="k">class</span><span class="w"> </span><span class="nc">CetUpdateInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">CetUpdateInterface</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">checkUpdate</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appName</span><span class="p">,</span>
+<span class="w">                             </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appVersion</span><span class="p">,</span>
+<span class="w">                             </span><span class="n">callback_t</span><span class="w"> </span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">inUpdating</span><span class="p">(</span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">newVersion</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
 
-class CetUpdateInterface {
-public:
-    virtual ~CetUpdateInterface() {}
-    virtual void checkUpdate(const QString &amp;appName,
-                             const QString &amp;appVersion,
-                             callback_t callback = nullptr) = 0;
-    virtual bool inUpdating(QString &amp;newVersion) = 0;
-};
-
-Q_DECLARE_INTERFACE(CetUpdateInterface, "org.qter.plugin.CetUpdateInterface")</code></pre>
+<span class="n">Q_DECLARE_INTERFACE</span><span class="p">(</span><span class="n">CetUpdateInterface</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;org.qter.plugin.CetUpdateInterface&quot;</span><span class="p">)</span>
+</code></pre></div>
 
 <table>
-<tr><th>方法</th><th>参数</th><th>返回值</th><th>说明</th></tr>
-<tr><td>`checkUpdate`</td><td>`appName`, `appVersion`, `callback`</td><td>`void`</td><td>异步检查服务器是否有新版本，完成后调用 callback</td></tr>
-<tr><td>`inUpdating`</td><td>`newVersion`（输出参数）</td><td>`bool`</td><td>查询是否正在更新，若为 true 则 newVersion 为新版本号</td></tr>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>checkUpdate</code></td>
+<td><code>appName</code>, <code>appVersion</code>, <code>callback</code></td>
+<td><code>void</code></td>
+<td>异步检查服务器是否有新版本，完成后调用 callback</td>
+</tr>
+<tr>
+<td><code>inUpdating</code></td>
+<td><code>newVersion</code>（输出参数）</td>
+<td><code>bool</code></td>
+<td>查询是否正在更新，若为 true 则 newVersion 为新版本号</td>
+</tr>
+</tbody>
 </table>
-
-
-<h4>CetLogManagerInterface</h4>
-
+<h4 id="cetlogmanagerinterface">CetLogManagerInterface</h4>
 <p><strong>头文件</strong>：<code>mainwindow/cetlogmanagerinterface.h</code></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CetLogManagerInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">CetLogManagerInterface</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">show</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
 
-<pre><code class="language-cpp">class CetLogManagerInterface {
-public:
-    virtual ~CetLogManagerInterface() {}
-    virtual void show() = 0;
-};
+<span class="n">Q_DECLARE_INTERFACE</span><span class="p">(</span><span class="n">CetLogManagerInterface</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;org.qter.plugin.CetLogManagerInterface&quot;</span><span class="p">)</span>
+</code></pre></div>
 
-Q_DECLARE_INTERFACE(CetLogManagerInterface, "org.qter.plugin.CetLogManagerInterface")</code></pre>
-
-<h4>CetProgressInterface</h4>
-
+<h4 id="cetprogressinterface">CetProgressInterface</h4>
 <p><strong>头文件</strong>：<code>mainwindow/cetprogressinterface.h</code></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CetProgressInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">CetProgressInterface</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+<span class="p">};</span>
 
-<pre><code class="language-cpp">class CetProgressInterface {
-public:
-    virtual ~CetProgressInterface() {}
-};
-
-Q_DECLARE_INTERFACE(CetProgressInterface, "org.qter.plugin.CetProgressInterface")</code></pre>
+<span class="n">Q_DECLARE_INTERFACE</span><span class="p">(</span><span class="n">CetProgressInterface</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;org.qter.plugin.CetProgressInterface&quot;</span><span class="p">)</span>
+</code></pre></div>
 
 <p>空标记接口，仅用于类型识别。</p>
-
-<h3>ProductWizard</h3>
-
+<h3 id="productwizard">ProductWizard</h3>
 <p><strong>头文件</strong>：<code>mainwindow/productwizard.h</code></p>
-
 <p><strong>继承</strong>：QDialog</p>
+<p><strong>用途</strong>：产品功能向导，提供 Basic/Custom/FullFunction 三种功能模式选择。此类编译为 <code>CetProductWizard.dll</code>，内嵌 <code>CetToolPluginContext</code> 的完整性校验。</p>
+<h4 id="_19">公共方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">ProductWizard</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">QLayout</span><span class="w"> </span><span class="o">*</span><span class="n">layout</span><span class="p">,</span>
+<span class="w">                       </span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">exec</span><span class="p">()</span><span class="w">  </span><span class="c1">// 重写 exec，加载上次保存的模式</span>
+</code></pre></div>
 
-<p><strong>用途</strong>：产品功能向导，提供 Basic/Custom/FullFunction 三种功能模式选择。此类编译为 <code>CetProductWizard.dll</code>。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">addItem</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">displayable</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">text</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">QAction</span><span class="w"> </span><span class="o">*</span><span class="n">act1</span><span class="p">,</span><span class="w"> </span><span class="n">QAction</span><span class="w"> </span><span class="o">*</span><span class="n">act2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">QAction</span><span class="w"> </span><span class="o">*</span><span class="n">act3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">addItem</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">displayable</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">text</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">wgt1</span><span class="p">,</span><span class="w"> </span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">wgt2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">wgt3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">addItems</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">displayable</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">text</span><span class="p">,</span>
+<span class="w">                     </span><span class="n">QList</span><span class="o">&lt;</span><span class="n">QAction</span><span class="w"> </span><span class="o">*&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">actions</span><span class="p">)</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">addItems</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">displayable</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">text</span><span class="p">,</span>
+<span class="w">                     </span><span class="n">QList</span><span class="o">&lt;</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">widgets</span><span class="p">)</span>
+</code></pre></div>
 
-<h4>公共方法</h4>
+<p>注册功能项，支持按模式显示/隐藏。每个 <code>addItem</code> 最多支持 3 个控件或动作。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="n">QGridLayout</span><span class="w"> </span><span class="o">*</span><span class="n">wizardLayout</span><span class="p">()</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">explicit ProductWizard(const QString &amp;name, QLayout *layout,
-                       QWidget *parent = nullptr)</code></pre>
-
-<pre><code class="language-cpp">static void addItem(bool displayable, const QString &amp;text,
-                    QAction *act1, QAction *act2 = nullptr,
-                    QAction *act3 = nullptr, QAction *act4 = nullptr)
-static void addItem(bool displayable, const QString &amp;text,
-                    QWidget *wgt1, QWidget *wgt2 = nullptr,
-                    QWidget *wgt3 = nullptr, QWidget *wgt4 = nullptr)
-static void addItems(bool displayable, const QString &amp;text,
-                     QList&lt;QAction *&gt; &amp;actions)
-static void addItems(bool displayable, const QString &amp;text,
-                     QList&lt;QWidget *&gt; &amp;widgets)</code></pre>
-<p>注册功能项，支持按模式显示/隐藏。</p>
-
-<pre><code class="language-cpp">static QGridLayout *wizardLayout()</code></pre>
 <p>获取向导布局。</p>
+<h4 id="_20">信号</h4>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">itemsDisabled</span><span class="p">(</span><span class="n">QList</span><span class="o">&lt;</span><span class="n">QObject</span><span class="w"> </span><span class="o">*&gt;</span><span class="w"> </span><span class="n">items</span><span class="p">)</span>
+</code></pre></div>
 
-<h4>信号</h4>
-
-<pre><code class="language-cpp">void itemsDisabled(QList&lt;QObject *&gt; items)</code></pre>
 <p>当功能被禁用时发射。</p>
+<h4 id="_21">私有结构体</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">ItemMember</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">QCheckBox</span><span class="w"> </span><span class="o">*</span><span class="n">checkBox</span><span class="p">;</span>
+<span class="w">    </span><span class="n">QList</span><span class="o">&lt;</span><span class="n">QObject</span><span class="w"> </span><span class="o">*&gt;</span><span class="w"> </span><span class="n">objects</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">isActions</span><span class="w">     </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">  </span><span class="c1">// 是否包含 QAction 对象</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">isWidgets</span><span class="w">     </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">  </span><span class="c1">// 是否包含 QWidget 对象</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">isDisplayable</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">  </span><span class="c1">// 是否可显示</span>
+<span class="p">};</span>
+</code></pre></div>
 
-<h4>私有枚举</h4>
+<h4 id="_22">私有成员</h4>
+<ul>
+<li><code>QSettings *const m_settings</code> — 持久化存储用户选择的功能模式</li>
+<li><code>Reward *const m_reward</code> — 打赏组件</li>
+</ul>
+<h4 id="_23">私有枚举</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">Type</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">TYPE_BASICS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="c1">// 基础模式</span>
+<span class="w">    </span><span class="n">TYPE_CUSTOM</span><span class="p">,</span><span class="w">        </span><span class="c1">// 自定义模式</span>
+<span class="w">    </span><span class="n">TYPE_FULLFUNC</span><span class="w">       </span><span class="c1">// 全功能模式</span>
+<span class="p">};</span>
+</code></pre></div>
 
-<pre><code class="language-cpp">enum Type {
-    TYPE_BASICS = 0,    // 基础模式
-    TYPE_CUSTOM,        // 自定义模式
-    TYPE_FULLFUNC       // 全功能模式
-};</code></pre>
-
-<h2>VCI 驱动 API（ControlCAN.h）</h2>
-
+<h2 id="vci-apicontrolcanh">VCI 驱动 API（ControlCAN.h）</h2>
 <p>以下为项目使用的主要 VCI 函数：</p>
-
 <table>
-<tr><th>函数</th><th>说明</th></tr>
-<tr><td>`VCI_OpenDevice(DWORD, DWORD, DWORD)`</td><td>打开 CAN 设备</td></tr>
-<tr><td>`VCI_CloseDevice(DWORD, DWORD)`</td><td>关闭 CAN 设备</td></tr>
-<tr><td>`VCI_InitCAN(DWORD, DWORD, DWORD, PVCI_INIT_CONFIG)`</td><td>初始化 CAN 通道</td></tr>
-<tr><td>`VCI_StartCAN(DWORD, DWORD, DWORD)`</td><td>启动 CAN 通道</td></tr>
-<tr><td>`VCI_ResetCAN(DWORD, DWORD, DWORD)`</td><td>复位 CAN 通道</td></tr>
-<tr><td>`VCI_Transmit(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, DWORD)`</td><td>发送 CAN 帧</td></tr>
-<tr><td>`VCI_Receive(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, DWORD, INT)`</td><td>接收 CAN 帧</td></tr>
-<tr><td>`VCI_GetReceiveNum(DWORD, DWORD, DWORD)`</td><td>获取接收缓冲区帧数</td></tr>
+<thead>
+<tr>
+<th>函数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VCI_OpenDevice(DWORD, DWORD, DWORD)</code></td>
+<td>打开 CAN 设备</td>
+</tr>
+<tr>
+<td><code>VCI_CloseDevice(DWORD, DWORD)</code></td>
+<td>关闭 CAN 设备</td>
+</tr>
+<tr>
+<td><code>VCI_InitCAN(DWORD, DWORD, DWORD, PVCI_INIT_CONFIG)</code></td>
+<td>初始化 CAN 通道</td>
+</tr>
+<tr>
+<td><code>VCI_StartCAN(DWORD, DWORD, DWORD)</code></td>
+<td>启动 CAN 通道</td>
+</tr>
+<tr>
+<td><code>VCI_ResetCAN(DWORD, DWORD, DWORD)</code></td>
+<td>复位 CAN 通道</td>
+</tr>
+<tr>
+<td><code>VCI_Transmit(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, DWORD)</code></td>
+<td>发送 CAN 帧</td>
+</tr>
+<tr>
+<td><code>VCI_Receive(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, DWORD, INT)</code></td>
+<td>接收 CAN 帧</td>
+</tr>
+<tr>
+<td><code>VCI_GetReceiveNum(DWORD, DWORD, DWORD)</code></td>
+<td>获取接收缓冲区帧数</td>
+</tr>
+</tbody>
 </table>
-
-
 <p><strong>关键数据结构</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_CAN_OBJ</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">UINT</span><span class="w"> </span><span class="n">ID</span><span class="p">;</span><span class="w">             </span><span class="c1">// CAN 帧 ID</span>
+<span class="w">    </span><span class="n">UINT</span><span class="w"> </span><span class="n">TimeStamp</span><span class="p">;</span><span class="w">      </span><span class="c1">// 时间戳（微秒）</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">TimeFlag</span><span class="p">;</span><span class="w">       </span><span class="c1">// 时间标志</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">SendType</span><span class="p">;</span><span class="w">       </span><span class="c1">// 发送类型</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">RemoteFlag</span><span class="p">;</span><span class="w">     </span><span class="c1">// 远程帧标志</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">ExternFlag</span><span class="p">;</span><span class="w">     </span><span class="c1">// 扩展帧标志</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">DataLen</span><span class="p">;</span><span class="w">        </span><span class="c1">// 数据长度（0-8）</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">Data</span><span class="p">[</span><span class="mi">8</span><span class="p">];</span><span class="w">        </span><span class="c1">// 数据字节</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">Reserved</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span><span class="w">    </span><span class="c1">// 保留</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="p">;</span>
 
-<pre><code class="language-cpp">typedef struct _VCI_CAN_OBJ {
-    UINT ID;             // CAN 帧 ID
-    UINT TimeStamp;      // 时间戳（微秒）
-    BYTE TimeFlag;       // 时间标志
-    BYTE SendType;       // 发送类型
-    BYTE RemoteFlag;     // 远程帧标志
-    BYTE ExternFlag;     // 扩展帧标志
-    BYTE DataLen;        // 数据长度（0-8）
-    BYTE Data[8];        // 数据字节
-    BYTE Reserved[3];    // 保留
-} VCI_CAN_OBJ;
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_INIT_CONFIG</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">AccCode</span><span class="p">;</span><span class="w">       </span><span class="c1">// 验收码</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">AccMask</span><span class="p">;</span><span class="w">       </span><span class="c1">// 屏蔽码</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">Reserved</span><span class="p">;</span><span class="w">      </span><span class="c1">// 保留</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">Filter</span><span class="p">;</span><span class="w">         </span><span class="c1">// 滤波方式</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">Timing0</span><span class="p">;</span><span class="w">        </span><span class="c1">// 定时器 0</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">Timing1</span><span class="p">;</span><span class="w">        </span><span class="c1">// 定时器 1</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w"> </span><span class="n">Mode</span><span class="p">;</span><span class="w">           </span><span class="c1">// 工作模式</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_INIT_CONFIG</span><span class="p">;</span>
+</code></pre></div>
 
-typedef struct _VCI_INIT_CONFIG {
-    DWORD AccCode;       // 验收码
-    DWORD AccMask;       // 屏蔽码
-    DWORD Reserved;      // 保留
-    BYTE Filter;         // 滤波方式
-    BYTE Timing0;        // 定时器 0
-    BYTE Timing1;        // 定时器 1
-    BYTE Mode;           // 工作模式
-} VCI_INIT_CONFIG;</code></pre>
-
-<hr>
-
-<h2>协议报文格式详细说明</h2>
-
+<hr />
+<h2 id="_24">协议报文格式详细说明</h2>
 <p>本文档描述软件自动响应模式下，UDS、CCP、XCP 三种协议的报文格式和交互逻辑，以源码实现为准。</p>
-
-<h3>通用 CAN 帧格式</h3>
-
+<h3 id="can">通用 CAN 帧格式</h3>
 <p>所有协议均基于标准 CAN 2.0 数据帧，每帧固定 8 字节数据域。</p>
-
-<pre><code>┌──────────┬──────────┬──────────────────────────────────────────┐
+<div class="codehilite"><pre><span></span><code>┌──────────┬──────────┬──────────────────────────────────────────┐
 │  CAN ID  │ DataLen  │              Data[0..7]                  │
 │ (11/29位) │  (0-8)   │                                          │
-└──────────┴──────────┴──────────────────────────────────────────┘</code></pre>
+└──────────┴──────────┴──────────────────────────────────────────┘
+</code></pre></div>
 
 <ul>
-<li>**请求帧 CAN ID**（`m_reqcanid`）：诊断仪（上位机）发出，ECU 接收</li>
-<li>**响应帧 CAN ID**（`m_rspcanid`）：软件模拟 ECU 回复，由 `AutoDiagnose` 对话框配置</li>
-<li>CAN ID > 0xFFFF 时自动使用扩展帧（29位）</li>
+<li><strong>请求帧 CAN ID</strong>（<code>m_reqcanid</code>）：诊断仪（上位机）发出，ECU 接收</li>
+<li><strong>响应帧 CAN ID</strong>（<code>m_rspcanid</code>）：软件模拟 ECU 回复，由 <code>AutoDiagnose</code> 对话框配置</li>
+<li>CAN ID &gt; 0xFFFF 时自动使用扩展帧（29位）</li>
 </ul>
-
-<h3>UDS 协议（ISO 14229 / ISO 15765-2）</h3>
-
-<h4>传输层帧类型（ISO 15765-2）</h4>
-
+<h3 id="uds-iso-14229-iso-15765-2">UDS 协议（ISO 14229 / ISO 15765-2）</h3>
+<h4 id="iso-15765-2">传输层帧类型（ISO 15765-2）</h4>
 <p>UDS 使用 ISO 15765-2 传输层，通过 Data[0] 高 4 位区分帧类型：</p>
-
 <table>
-<tr><th>Data[0] 高4位</th><th>帧类型</th><th>说明</th></tr>
-<tr><td>0x0x（0~7）</td><td>单帧 SF</td><td>完整报文在一帧内，Data[0] = 数据长度</td></tr>
-<tr><td>0x1x</td><td>首帧 FF</td><td>多帧报文第一帧，Data[0..1] = 总长度</td></tr>
-<tr><td>0x2x</td><td>连续帧 CF</td><td>多帧报文后续帧，Data[0] = 序号（0x21起）</td></tr>
-<tr><td>0x3x</td><td>流控帧 FC</td><td>接收方发出，控制发送节奏</td></tr>
+<thead>
+<tr>
+<th>Data[0] 高4位</th>
+<th>帧类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x0x（0~7）</td>
+<td>单帧 SF</td>
+<td>完整报文在一帧内，Data[0] = 数据长度</td>
+</tr>
+<tr>
+<td>0x1x</td>
+<td>首帧 FF</td>
+<td>多帧报文第一帧，Data[0..1] = 总长度</td>
+</tr>
+<tr>
+<td>0x2x</td>
+<td>连续帧 CF</td>
+<td>多帧报文后续帧，Data[0] = 序号（0x21起）</td>
+</tr>
+<tr>
+<td>0x3x</td>
+<td>流控帧 FC</td>
+<td>接收方发出，控制发送节奏</td>
+</tr>
+</tbody>
 </table>
-
-
-<h4>单帧请求与响应</h4>
-
-<pre><code>请求帧（ECU → 软件）:
+<h4 id="_25">单帧请求与响应</h4>
+<div class="codehilite"><pre><span></span><code>请求帧（ECU → 软件）:
 ┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
 │ Len  │ SID  │ Sub  │ ...  │ ...  │ ...  │ ...  │ ...  │
 │(0-7) │      │      │      │      │      │      │      │
@@ -630,202 +1234,222 @@ typedef struct _VCI_INIT_CONFIG {
 响应帧（软件 → ECU）:
 ┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
 │ Len  │SID+40│ Sub  │ ...  │ ...  │ FF   │ FF   │ FF   │
-└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘</code></pre>
+└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘
+</code></pre></div>
 
 <p>响应 SID = 请求 SID + 0x40（肯定响应规则），未使用字节填充 0xFF。</p>
-
-<h4>各服务报文详解</h4>
-
+<h4 id="_26">各服务报文详解</h4>
 <p><strong>0x10 — DiagnosticSessionControl（诊断会话控制）</strong></p>
-
-<pre><code>请求: [0x02] [0x10] [SubFunc] [FF FF FF FF FF]
-响应: [0x06] [0x50] [SubFunc] [0x00] [0x32] [0x01] [0xEA] [FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x10</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">SubFunc</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x06</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x50</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">SubFunc</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x32</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x01</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0xEA</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF</span><span class="o">]</span>
+</code></pre></div>
 
 <ul>
-<li>`SubFunc`：会话类型（0x01=默认会话，0x02=编程会话，0x03=扩展会话）</li>
+<li><code>SubFunc</code>：会话类型（0x01=默认会话，0x02=编程会话，0x03=扩展会话）</li>
 <li>响应固定返回 P2=0x0032（50ms），P2*=0x01EA（490ms）</li>
 </ul>
-
 <p><strong>0x11 — ECUReset（ECU 复位）</strong></p>
-
-<pre><code>请求: [0x02] [0x11] [ResetType] [FF FF FF FF FF]
-响应: [0x02] [0x51] [ResetType] [FF FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x11</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ResetType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x51</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ResetType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+</code></pre></div>
 
 <p>收到 ECUReset 时同时关闭 OTA 数据文件（<code>m_file.close()</code>）。</p>
-
 <p><strong>0x27 — SecurityAccess（安全访问）</strong></p>
-
 <p>请求种子（SubFunc 为奇数）：</p>
-<pre><code>请求: [0x02] [0x27] [0x01] [FF FF FF FF FF]  ← 请求种子
-响应: [0x06] [0x67] [0x01] [0x1A] [0x2B] [0x3C] [0x4D] [FF]
-                            └─────────────────────────┘
-                                  固定种子值</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x27</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x01</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span><span class="w">  </span><span class="err">←</span><span class="w"> </span><span class="n">请求种子</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x06</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x67</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x01</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x1A</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x2B</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x3C</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x4D</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF</span><span class="o">]</span>
+<span class="w">                            </span><span class="err">└─────────────────────────┘</span>
+<span class="w">                                  </span><span class="n">固定种子值</span>
+</code></pre></div>
 
 <p>发送密钥（SubFunc 为偶数）：</p>
-<pre><code>请求: [0x02] [0x27] [0x02] [Key...] [FF FF FF]  ← 发送密钥
-响应: [0x02] [0x67] [0x02] [FF FF FF FF FF FF]  ← 肯定响应</code></pre>
+<div class="codehilite"><pre><span></span><code>请求: [0x02] [0x27] [0x02] [Key...] [FF FF FF]  ← 发送密钥
+响应: [0x02] [0x67] [0x02] [FF FF FF FF FF FF]  ← 肯定响应
+</code></pre></div>
 
 <p><strong>0x31 — RoutineControl（例程控制）</strong></p>
-
 <p>软件根据子功能和例程 ID 区分三种响应模式：</p>
-
 <p>模式 A（<code>data[2]==0xFA</code> 且 <code>data[3]==0xFF</code>）：</p>
-<pre><code>请求: [0x04] [0x31] [0xFA] [0xFF] [0x00] [FF FF FF]
-响应: [0x04] [0x71] [0xFA] [0x00] [FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code>请求: [0x04] [0x31] [0xFA] [0xFF] [0x00] [FF FF FF]
+响应: [0x04] [0x71] [0xFA] [0x00] [FF FF FF FF]
+</code></pre></div>
 
-<p>模式 B（<code>data[3]==0x02 && data[4]==0x02</code> 或 <code>data[3]==0xFF && data[4]==0x00</code>）：</p>
-<pre><code>请求: [0x05] [0x31] [SubType] [0x02] [0x02] [FF FF FF]
-响应: [0x04] [0x71] [SubType] [0x02] [0x02] [0x00] [FF FF]</code></pre>
+<p>模式 B（<code>data[3]==0x02 &amp;&amp; data[4]==0x02</code> 或 <code>data[3]==0xFF &amp;&amp; data[4]==0x00</code>）：</p>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mh">0x05</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x31</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">SubType</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x02</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x02</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="p">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mh">0x04</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x71</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">SubType</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x02</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x02</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x00</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="p">]</span>
+</code></pre></div>
 
 <p>模式 C（其他例程）：</p>
-<pre><code>请求: [Len] [0x31] [SubType] [ID_H] [ID_L] [Data...] [FF]
-响应: [Len+1] [0x71] [SubType] [ID_H] [ID_L] [Data...] [0x00]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">Len</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x31</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">SubType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ID_H</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ID_L</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data...</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">Len+1</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x71</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">SubType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ID_H</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ID_L</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data...</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span>
+</code></pre></div>
 
 <p><strong>0x34 — RequestDownload（请求下载）</strong></p>
-
 <p>多帧格式（首帧触发）：</p>
-<pre><code>首帧请求: [0x10] [TotalLen] [0x34] [DataFormatId] [AddrAndLenFormat] [Addr...] [Size...]
-流控响应: [0x30] [0x00] [STmin] [0x00 0x00 0x00 0x00 0x00]
-最终响应: [0x04] [0x74] [0x20] [0x0F] [0xFF] [FF FF FF]
-                         └─────────────────────────┘
-                         maxBlockLen = 0x0FFF（4095字节）</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">首帧请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x10</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">TotalLen</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x34</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">DataFormatId</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">AddrAndLenFormat</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Addr...</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Size...</span><span class="o">]</span>
+<span class="nl">流控响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x30</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">STmin</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00 0x00 0x00 0x00 0x00</span><span class="o">]</span>
+<span class="nl">最终响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x04</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x74</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x20</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x0F</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0xFF</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF</span><span class="o">]</span>
+<span class="w">                         </span><span class="err">└─────────────────────────┘</span>
+<span class="w">                         </span><span class="n">maxBlockLen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x0FFF</span><span class="err">（</span><span class="mi">4095</span><span class="n">字节</span><span class="err">）</span>
+</code></pre></div>
 
 <p><strong>0x36 — TransferData（数据传输）</strong></p>
-
 <p>单帧模式（数据 ≤ 5 字节）：</p>
-<pre><code>请求: [Len] [0x36] [BlockSeqNum] [Data...] [FF...]</code></pre>
-<p>若 <code>m_genaratepacket</code> 开启且文件已打开，将 <code>Data[3..Len]</code> 写入 OTA 文件。</p>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">Len</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x36</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">BlockSeqNum</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data...</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF...</span><span class="o">]</span>
+</code></pre></div>
 
+<p>若 <code>m_genaratepacket</code> 开启且文件已打开，将 <code>Data[3..Len]</code> 写入 OTA 文件。</p>
 <p>多帧模式（首帧）：</p>
-<pre><code>首帧: [0x10] [TotalLen] [0x36] [BlockSeqNum] [Data0..3]
-流控: [0x30] [0x00] [STmin] [0x00 0x00 0x00 0x00 0x00]
-连续帧: [0x21] [Data4..10] [0x22] [Data11..17] ...
-最终响应: [0x02] [0x76] [BlockSeqNum] [FF FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">首帧</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x10</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">TotalLen</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x36</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">BlockSeqNum</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data0..3</span><span class="o">]</span>
+<span class="nl">流控</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x30</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">STmin</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00 0x00 0x00 0x00 0x00</span><span class="o">]</span>
+<span class="nl">连续帧</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x21</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data4..10</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x22</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data11..17</span><span class="o">]</span><span class="w"> </span><span class="p">...</span>
+<span class="nl">最终响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x76</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">BlockSeqNum</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+</code></pre></div>
 
 <p><strong>0x37 — RequestTransferExit（退出数据传输）</strong></p>
-
-<pre><code>请求: [0x01] [0x37] [FF FF FF FF FF FF]
-响应: [0x01] [0x77] [FF FF FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code>请求: [0x01] [0x37] [FF FF FF FF FF FF]
+响应: [0x01] [0x77] [FF FF FF FF FF FF]
+</code></pre></div>
 
 <p><strong>0x3B — WriteFingerPrint（写指纹）</strong></p>
-
-<pre><code>请求: [0x02] [0x3B] [FPType] [FF FF FF FF FF]
-响应: [0x02] [0x7B] [FPType] [FF FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x3B</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FPType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x7B</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FPType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+</code></pre></div>
 
 <p>多帧写指纹：</p>
-<pre><code>首帧: [0x10] [TotalLen] [0x3B] [FPType] [Data...]
-响应: [0x02] [0x7B] [FPType] [FF FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">首帧</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x10</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">TotalLen</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x3B</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FPType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data...</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x7B</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FPType</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+</code></pre></div>
 
 <p><strong>0x3E — TesterPresent（诊断仪在线）</strong></p>
+<div class="codehilite"><pre><span></span><code>请求: [0x02] [0x3E] [0x00] [FF FF FF FF FF]
+响应: [0x02] [0x7E] [0x00] [FF FF FF FF FF]
+</code></pre></div>
 
-<pre><code>请求: [0x02] [0x3E] [0x00] [FF FF FF FF FF]
-响应: [0x02] [0x7E] [0x00] [FF FF FF FF FF]</code></pre>
+<h4 id="_27">多帧传输完整流程示例</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">ECU</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="err">软件</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">10</span><span class="w"> </span><span class="mi">0</span><span class="n">F</span><span class="w"> </span><span class="mi">34</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">44</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">80</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="mi">00</span><span class="p">]</span><span class="w">  </span><span class="err">首帧</span><span class="w"> </span><span class="n">RequestDownload</span>
+<span class="err">软件</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">ECU</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">30</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">05</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="p">]</span><span class="w">               </span><span class="err">流控帧</span><span class="w"> </span><span class="p">(</span><span class="n">STmin</span><span class="o">=</span><span class="mi">5</span><span class="n">ms</span><span class="p">)</span>
+<span class="n">ECU</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="err">软件</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">21</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="p">]</span><span class="w">               </span><span class="err">连续帧</span>
+<span class="err">软件</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">ECU</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">04</span><span class="w"> </span><span class="mi">74</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="mi">0</span><span class="n">F</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="p">]</span><span class="w">               </span><span class="n">RequestDownload</span><span class="w"> </span><span class="err">响应</span>
 
-<h4>多帧传输完整流程示例</h4>
+<span class="n">ECU</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="err">软件</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">10</span><span class="w"> </span><span class="n">xx</span><span class="w"> </span><span class="mi">36</span><span class="w"> </span><span class="mi">01</span><span class="w"> </span><span class="n">D1</span><span class="w"> </span><span class="n">D2</span><span class="w"> </span><span class="n">D3</span><span class="w"> </span><span class="n">D4</span><span class="p">]</span><span class="w">              </span><span class="err">首帧</span><span class="w"> </span><span class="n">TransferData</span><span class="w"> </span><span class="n">Block</span><span class="c1">#1</span>
+<span class="err">软件</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">ECU</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">30</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">05</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="p">]</span><span class="w">               </span><span class="err">流控帧</span>
+<span class="n">ECU</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="err">软件</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">21</span><span class="w"> </span><span class="n">D5</span><span class="w"> </span><span class="n">D6</span><span class="w"> </span><span class="n">D7</span><span class="w"> </span><span class="n">D8</span><span class="w"> </span><span class="n">D9</span><span class="w"> </span><span class="n">DA</span><span class="w"> </span><span class="n">DB</span><span class="p">]</span><span class="w">              </span><span class="err">连续帧</span>
+<span class="w">             </span><span class="p">[</span><span class="mi">22</span><span class="w"> </span><span class="n">DC</span><span class="w"> </span><span class="n">DD</span><span class="w"> </span><span class="n">DE</span><span class="w"> </span><span class="n">DF</span><span class="w"> </span><span class="n">E0</span><span class="w"> </span><span class="n">E1</span><span class="w"> </span><span class="n">E2</span><span class="p">]</span>
+<span class="w">             </span><span class="o">...</span>
+<span class="err">软件</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">ECU</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="mi">02</span><span class="w"> </span><span class="mi">76</span><span class="w"> </span><span class="mi">01</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="p">]</span><span class="w">               </span><span class="n">TransferData</span><span class="w"> </span><span class="err">响应</span>
+</code></pre></div>
 
-<pre><code>ECU → 软件:  [10 0F 34 00 44 00 00 80 00 00 10 00]  首帧 RequestDownload
-软件 → ECU:  [30 00 05 00 00 00 00 00]               流控帧 (STmin=5ms)
-ECU → 软件:  [21 00 00 00 00 00 00 00]               连续帧
-软件 → ECU:  [04 74 20 0F FF FF FF FF]               RequestDownload 响应
-
-ECU → 软件:  [10 xx 36 01 D1 D2 D3 D4]              首帧 TransferData Block#1
-软件 → ECU:  [30 00 05 00 00 00 00 00]               流控帧
-ECU → 软件:  [21 D5 D6 D7 D8 D9 DA DB]              连续帧
-             [22 DC DD DE DF E0 E1 E2]
-             ...
-软件 → ECU:  [02 76 01 FF FF FF FF FF]               TransferData 响应</code></pre>
-
-<h4>流控帧格式</h4>
-
-<pre><code>┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
+<h4 id="_28">流控帧格式</h4>
+<div class="codehilite"><pre><span></span><code>┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
 │ 0x30 │  BS  │STmin │ 0x00 │ 0x00 │ 0x00 │ 0x00 │ 0x00 │
 └──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘
-  FC标志  块大小  帧间隔</code></pre>
+  FC标志  块大小  帧间隔
+</code></pre></div>
 
 <ul>
-<li>`BS`（Block Size）：固定 0x00，表示不限制块大小</li>
-<li>`STmin`：帧间最小间隔，由 `AutoDiagnose` 对话框配置（单位 ms）</li>
+<li><code>BS</code>（Block Size）：固定 0x00，表示不限制块大小</li>
+<li><code>STmin</code>：帧间最小间隔，由 <code>AutoDiagnose</code> 对话框配置（单位 ms）</li>
 </ul>
-
-<h3>CCP 协议（CAN Calibration Protocol）</h3>
-
-<h4>帧结构</h4>
-
+<h3 id="ccp-can-calibration-protocol">CCP 协议（CAN Calibration Protocol）</h3>
+<h4 id="_29">帧结构</h4>
 <p>CCP 使用固定格式，请求帧和响应帧均为 8 字节：</p>
-
 <p><strong>命令帧（CMD，ECU → 软件）</strong>：</p>
-<pre><code>┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
+<div class="codehilite"><pre><span></span><code>┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
 │ CMD  │ CTR  │ ...  │ ...  │ ...  │ ...  │ ...  │ ...  │
 │(命令码)│(计数器)│         参数字节                        │
-└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘</code></pre>
+└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘
+</code></pre></div>
 
 <p><strong>响应帧（CRM，软件 → ECU）</strong>：</p>
-<pre><code>┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
+<div class="codehilite"><pre><span></span><code>┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐
 │ 0xFF │ ERR  │ CTR  │ ...  │ ...  │ ...  │ ...  │ ...  │
 │(CRM) │(错误码)│(回显)│         返回数据                   │
-└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘</code></pre>
+└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘
+</code></pre></div>
 
 <ul>
-<li>`0xFF`：CRM 标识，固定值</li>
-<li>`ERR`：错误码，0x00 = 无错误</li>
-<li>`CTR`：回显请求帧的计数器字节（`data[1]`）</li>
+<li><code>0xFF</code>：CRM 标识，固定值</li>
+<li><code>ERR</code>：错误码，0x00 = 无错误</li>
+<li><code>CTR</code>：回显请求帧的计数器字节（<code>data[1]</code>）</li>
 </ul>
-
-<h4>各命令报文详解</h4>
-
+<h4 id="_30">各命令报文详解</h4>
 <p><strong>0x01 — CONNECT（连接）</strong></p>
-<pre><code>请求: [0x01] [CTR] [Station_Addr_H] [Station_Addr_L] [FF FF FF FF]
-响应: [0xFF] [0x00] [CTR] [FF FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x01</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Station_Addr_H</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Station_Addr_L</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0xFF</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+</code></pre></div>
 
 <p><strong>0x17 — EXCHANGE_ID（交换站点标识）</strong></p>
-<pre><code>请求: [0x17] [CTR] [FF FF FF FF FF FF]
-响应: [0xFF] [0x00] [CTR] [0x07] [0x00] [ResUse] [ResSave] [FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x17</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF FF</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0xFF</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x07</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ResUse</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ResSave</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF</span><span class="o">]</span>
+</code></pre></div>
 
 <p>资源位定义：</p>
-
 <table>
-<tr><th>位</th><th>资源</th><th>说明</th></tr>
-<tr><td>Bit0</td><td>CAL</td><td>标定页</td></tr>
-<tr><td>Bit1</td><td>DAQ</td><td>数据采集</td></tr>
-<tr><td>Bit6</td><td>PGM</td><td>编程（OTA）</td></tr>
+<thead>
+<tr>
+<th>位</th>
+<th>资源</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bit0</td>
+<td>CAL</td>
+<td>标定页</td>
+</tr>
+<tr>
+<td>Bit1</td>
+<td>DAQ</td>
+<td>数据采集</td>
+</tr>
+<tr>
+<td>Bit6</td>
+<td>PGM</td>
+<td>编程（OTA）</td>
+</tr>
+</tbody>
 </table>
-
-
 <p><strong>0x02 — SET_MTA（设置内存传输地址）</strong></p>
-<pre><code>请求: [0x02] [CTR] [0x00] [ExtAddr] [Addr3] [Addr2] [Addr1] [Addr0]
-响应: [0xFF] [0x00] [CTR] [FF FF FF FF FF]</code></pre>
-<ul>
-<li>`ExtAddr`：扩展地址（地址空间选择）</li>
-<li>`Addr3..0`：32位目标地址（大端序）</li>
-</ul>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x02</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ExtAddr</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Addr3</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Addr2</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Addr1</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Addr0</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0xFF</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+</code></pre></div>
 
+<ul>
+<li><code>ExtAddr</code>：扩展地址（地址空间选择）</li>
+<li><code>Addr3..0</code>：32位目标地址（大端序）</li>
+</ul>
 <p><strong>0x03 — DNLOAD（数据下载）</strong></p>
-<pre><code>请求: [0x03] [CTR] [Size] [Data0] [Data1] ... [DataN]
-响应: [0xFF] [0x00] [CTR] [ExtAddr] [MTA3] [MTA2] [MTA1] [MTA0]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x03</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Size</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data0</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data1</span><span class="o">]</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="o">[</span><span class="n">DataN</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0xFF</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ExtAddr</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA3</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA2</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA1</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA0</span><span class="o">]</span>
+</code></pre></div>
+
 <ul>
-<li>`Size`：本次下载字节数（最多 5 字节）</li>
+<li><code>Size</code>：本次下载字节数（最多 5 字节）</li>
 <li>响应返回更新后的 MTA 地址（MTA += Size）</li>
-<li>若 `m_genaratepacket` 开启，数据写入 OTA 文件</li>
+<li>若 <code>m_genaratepacket</code> 开启，数据写入 OTA 文件</li>
 </ul>
-
 <p><strong>0x23 — DNLOAD_6（数据下载 6 字节）</strong></p>
-<pre><code>请求: [0x23] [CTR] [Data0] [Data1] [Data2] [Data3] [Data4] [Data5]
-响应: [0xFF] [0x00] [CTR] [ExtAddr] [MTA3] [MTA2] [MTA1] [MTA0]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x23</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data0</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data1</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data2</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data3</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data4</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Data5</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0xFF</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">ExtAddr</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA3</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA2</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA1</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">MTA0</span><span class="o">]</span>
+</code></pre></div>
+
 <p>固定下载 6 字节，MTA += 6。</p>
-
 <p><strong>0x0E — BUILD_CHECKSUM（建立校验和）</strong></p>
-<pre><code>请求: [0x0E] [CTR] [BlockSize3] [BlockSize2] [BlockSize1] [BlockSize0] [FF FF]
-响应: [0xFF] [0x00] [CTR] [0x02] [0x2D] [0xC5] [FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mh">0x0E</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">CTR</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">BlockSize3</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">BlockSize2</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">BlockSize1</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">BlockSize0</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="p">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mh">0xFF</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x00</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">CTR</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x02</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0x2D</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="mh">0xC5</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="n">FF</span><span class="w"> </span><span class="n">FF</span><span class="p">]</span>
+</code></pre></div>
+
 <p>固定校验和值 0x2DC5。</p>
-
 <p><strong>0x07 — DISCONNECT（断开连接）</strong></p>
-<pre><code>请求: [0x07] [CTR] [0x00] [Station_Addr_H] [Station_Addr_L] [FF FF FF]
-响应: [0xFF] [0x00] [CTR] [FF FF FF FF FF]</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="nl">请求</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0x07</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Station_Addr_H</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">Station_Addr_L</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF</span><span class="o">]</span>
+<span class="nl">响应</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">0xFF</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">0x00</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">CTR</span><span class="o">]</span><span class="w"> </span><span class="o">[</span><span class="n">FF FF FF FF FF</span><span class="o">]</span>
+</code></pre></div>
+
 <p>收到 DISCONNECT 时关闭 OTA 数据文件。</p>
-
-<h4>CCP OTA 升级完整流程示例</h4>
-
-<pre><code>ECU → 软件:  [17 01 FF FF FF FF FF FF]  EXCHANGE_ID
+<h4 id="ccp-ota">CCP OTA 升级完整流程示例</h4>
+<div class="codehilite"><pre><span></span><code>ECU → 软件:  [17 01 FF FF FF FF FF FF]  EXCHANGE_ID
 软件 → ECU:  [FF 00 01 07 00 40 40 FF]  响应（PGM资源可用）
 
 ECU → 软件:  [02 02 00 00 00 00 80 00]  SET_MTA（地址 0x00008000）
@@ -843,59 +1467,80 @@ ECU → 软件:  [0E 0A 00 00 10 00 FF FF]  BUILD_CHECKSUM（4096字节）
 软件 → ECU:  [FF 00 0A 02 2D C5 FF FF]  响应（校验和 0x2DC5）
 
 ECU → 软件:  [07 0B 00 FF FF FF FF FF]  DISCONNECT
-软件 → ECU:  [FF 00 0B FF FF FF FF FF]  响应（同时关闭OTA文件）</code></pre>
+软件 → ECU:  [FF 00 0B FF FF FF FF FF]  响应（同时关闭OTA文件）
+</code></pre></div>
 
-<h3>XCP 协议</h3>
-
+<h3 id="xcp">XCP 协议</h3>
 <p>XCP 协议的帧结构和命令码与 CCP 完全相同（复用 <code>CCP_CMD_E</code> 枚举），但有以下差异：</p>
-
 <table>
-<tr><th>差异点</th><th>CCP</th><th>XCP</th></tr>
-<tr><td>DNLOAD 时写 OTA 文件</td><td>是</td><td>否（XCP 模式不写文件）</td></tr>
-<tr><td>DNLOAD_6 时写 OTA 文件</td><td>是</td><td>否</td></tr>
-<tr><td>其他命令响应</td><td>相同</td><td>相同</td></tr>
+<thead>
+<tr>
+<th>差异点</th>
+<th>CCP</th>
+<th>XCP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNLOAD 时写 OTA 文件</td>
+<td>是</td>
+<td>否（XCP 模式不写文件）</td>
+</tr>
+<tr>
+<td>DNLOAD_6 时写 OTA 文件</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>其他命令响应</td>
+<td>相同</td>
+<td>相同</td>
+</tr>
+</tbody>
 </table>
-
-
-<h3>错误处理</h3>
-
-<p><strong>连续帧序号错误</strong>：UDS 多帧传输中，若连续帧序号不连续（<code>preframeid + 1 ≠ data[0]</code>）：</p>
-<ol>
-<li>发出 `errorInfoSignal(ERROR_RECV, "帧序号出错-<canid>: <data>")`</li>
-<li>调用 `VCI_ClearBuffer()` 清空接收缓冲区</li>
-<li>调用 `exit(-1)` 终止程序</li>
-</ol>
-
-<p><strong>流控帧过滤</strong>：软件接收到流控帧时直接忽略，不做响应。判断条件：<code>(data[0] & 0x30) == 0x30</code>。</p>
-
+<h3 id="_31">错误处理</h3>
+<p><strong>连续帧序号错误</strong>：UDS 多帧传输中，若连续帧序号不连续（<code>preframeid + 1 ≠ data[0]</code>）：<br />
+1. 发出 <code>errorInfoSignal(ERROR_RECV, "帧序号出错-&lt;canid&gt;: &lt;data&gt;")</code><br />
+2. 调用 <code>VCI_ClearBuffer()</code> 清空接收缓冲区<br />
+3. 调用 <code>exit(-1)</code> 终止程序</p>
+<p><strong>流控帧过滤</strong>：软件接收到流控帧时直接忽略，不做响应。判断条件：<code>(data[0] &amp; 0x30) == 0x30</code>。</p>
 <p><strong>CAN ID 不匹配</strong>：所有协议处理函数首先检查 <code>canid == m_reqcanid</code>，不匹配则直接返回。</p>
-
-<h3>OTA 数据文件</h3>
-
+<h3 id="ota">OTA 数据文件</h3>
 <p>当 <code>m_genaratepacket</code> 开启时，软件将传输的数据实时写入文件：</p>
-
 <ul>
-<li>**文件路径**：`./Record/<协议>-TRANS-PACKET-123456.bin`</li>
-<li>**写入模式**：追加写（`QIODevice::Append`），不覆盖已有数据</li>
-<li>**触发条件**：文件在 `startupAutoDiagI()` 时打开，在 ECUReset（UDS）或 DISCONNECT（CCP）时关闭</li>
+<li><strong>文件路径</strong>：<code>./Record/&lt;协议&gt;-TRANS-PACKET-123456.bin</code></li>
+<li><strong>写入模式</strong>：追加写（<code>QIODevice::Append</code>），不覆盖已有数据</li>
+<li><strong>触发条件</strong>：文件在 <code>startupAutoDiagI()</code> 时打开，在 ECUReset（UDS）或 DISCONNECT（CCP）时关闭</li>
 </ul>
-
 <table>
-<tr><th>协议</th><th>写入时机</th><th>写入内容</th></tr>
-<tr><td>UDS 0x36 单帧</td><td>收到 TransferData</td><td>`Data[3..Len]`</td></tr>
-<tr><td>UDS 0x36 多帧</td><td>首帧 + 连续帧</td><td>首帧 `Data[4..7]`，连续帧 `Data[1..7]`</td></tr>
-<tr><td>CCP DNLOAD</td><td>收到命令</td><td>`Data[3..3+Size-1]`</td></tr>
-<tr><td>CCP DNLOAD_6</td><td>收到命令</td><td>`Data[2..7]`（6字节）</td></tr>
+<thead>
+<tr>
+<th>协议</th>
+<th>写入时机</th>
+<th>写入内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UDS 0x36 单帧</td>
+<td>收到 TransferData</td>
+<td><code>Data[3..Len]</code></td>
+</tr>
+<tr>
+<td>UDS 0x36 多帧</td>
+<td>首帧 + 连续帧</td>
+<td>首帧 <code>Data[4..7]</code>，连续帧 <code>Data[1..7]</code></td>
+</tr>
+<tr>
+<td>CCP DNLOAD</td>
+<td>收到命令</td>
+<td><code>Data[3..3+Size-1]</code></td>
+</tr>
+<tr>
+<td>CCP DNLOAD_6</td>
+<td>收到命令</td>
+<td><code>Data[2..7]</code>（6字节）</td>
+</tr>
+</tbody>
 </table>
 
-
-<div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
-</div>
-<script>
-hljs.highlightAll();
-document.querySelectorAll('pre').forEach(function(pre){var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='📋 复制';btn.addEventListener('click',function(){var code=pre.querySelector('code');navigator.clipboard.writeText(code?code.textContent:pre.textContent).then(function(){showToast('✅ 已复制代码块')})});pre.appendChild(btn)});
-function copyFullText(){var clone=document.getElementById('doc-content').cloneNode(true);clone.querySelectorAll('.copy-btn').forEach(function(b){b.remove()});var footer=clone.querySelector('.doc-footer');if(footer)footer.remove();navigator.clipboard.writeText(clone.textContent.trim()).then(function(){showToast('✅ 已复制全文')})}
-function showToast(msg){var toast=document.getElementById('toast');toast.textContent=msg;toast.className='show';setTimeout(function(){toast.className=''},2000)}
-</script>
-</body>
-</html>
