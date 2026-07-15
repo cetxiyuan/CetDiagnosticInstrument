@@ -5,10 +5,7 @@
 #include "filterdialog.h"
 #include "autodiagnose.h"
 
-#include "cetlogmanagerinterface.h"
-#include "cetlicenseinterface.h"
-#include "cetupdateinterface.h"
-#include "cetprogressinterface.h"
+#include "cettoolplugincontext.h"
 
 #include <QMainWindow>
 #include <QLabel>
@@ -47,12 +44,8 @@ public slots:
     void slotProtocolSelect(int index);
 
 private:
-    QObject *loadPlugin(const QString &dllName, QString *errInfo = nullptr);
-    void initFeaturesPlugin();
-
-private:
     Ui::MainWindow *ui;
-    CetLogManagerInterface *m_cetLogManagerInterface;
+    CetToolPluginContext *const m_toolPluginCtx;
 
     QMap<QString, int> m_mapDevtype;
     QLabel *sendFrameLabel;
@@ -60,10 +53,6 @@ private:
     MyCanThread *canThread;
     FilterDialog *filterDlg;
     AutoDiagnose *autoDiagDlg;
-    
-    CetLicenseInterface *m_cetLicenseInterface;
-    CetUpdateInterface *m_cetUpdateInterface;
-    CetProgressInterface *m_cetProgressInterface;
 };
 
 #endif // MAINWINDOW_H
