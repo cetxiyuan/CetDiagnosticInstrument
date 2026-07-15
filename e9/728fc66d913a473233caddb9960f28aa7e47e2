@@ -1,0 +1,26 @@
+CetDiagnosticInstrument/mainwindow/mainwindow.cpp
+  s_b6d28002f7cca6::t_5e3699aac0aa2f 3
+  s_b6d28002f7cca6::t_13ce0af3a772d1 34,128-129
+CetDiagnosticInstrument/mainwindow/cettoolplugincontext.h
+  s_b6d28002f7cca6::t_b95e761678afb1 1-64
+CetDiagnosticInstrument/CetDiagnosticInstrument.pro
+  s_b6d28002f7cca6::t_80d0c899baa8e7 36
+CetDiagnosticInstrument/mainwindow/mainwindow.h
+  s_b6d28002f7cca6::t_93c80b20dc1307 8,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "e9728fc66d913a473233caddb9960f28aa7e47e2",
+  "prompts": {},
+  "sessions": {
+    "s_b6d28002f7cca6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30163b75-cc15-420b-bde3-6afc476fe3a5",
+        "model": "deepseek-v4-pro"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
