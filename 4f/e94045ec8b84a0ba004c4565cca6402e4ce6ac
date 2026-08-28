@@ -1,0 +1,16 @@
+CetDiagnosticInstrument-Setup/CetDiagnosticInstrument.iss
+  h_3862d906f6c2ff 4,10
+CetDiagnosticInstrument/version.h
+  h_3862d906f6c2ff 5,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4fe94045ec8b84a0ba004c4565cca6402e4ce6ac",
+  "prompts": {},
+  "humans": {
+    "h_3862d906f6c2ff": {
+      "author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
