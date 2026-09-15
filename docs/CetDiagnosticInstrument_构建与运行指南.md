@@ -6,7 +6,7 @@
 |------|----------|------|
 | 操作系统 | Windows 7/8/10/11 | 仅支持 Windows |
 | Qt | 5.15.2 | MinGW 32-bit 版本 |
-| 编译器 | MinGW 7.3.0+（32-bit） | 随 Qt 5.15.2 安装 |
+| 编译器 | MinGW 8.1.0（32-bit，mingw810_32） | 随 Qt 5.15.2 安装 |
 | CMake | 3.16+ | CMake 构建方式 |
 | qmake | 随 Qt 安装 | qmake 构建方式 |
 | C++ 标准 | C++17 | 必须在编译器标志中启用 |
@@ -27,10 +27,11 @@ cd CetDiagnosticInstrument
 
 1. 从 Qt 官网下载 Qt 5.15.2 for Windows（MinGW 32-bit）
 2. 安装时勾选以下组件：
-   - Qt 5.15.2 → MinGW 7.3.0 32-bit
-   - Qt 5.15.2 → Qt Charts（可选）
-   - Developer and Designer Tools → MinGW 7.3.0 32-bit
+   - Qt 5.15.2 → MinGW 8.1.0 32-bit
+   - Developer and Designer Tools → MinGW 8.1.0 32-bit
    - Developer and Designer Tools → CMake 3.16+
+
+> 本项目仅依赖 Widgets / Network 模块（见 `CMakeLists.txt`、`CetDiagnosticInstrument.pro`），无需 Qt Charts。
 
 ### 周立功 CAN 驱动
 
@@ -136,15 +137,25 @@ CetDiagnosticInstrument-Release/
 │   ├── CetLogManagerPlugin.dll
 │   ├── CetLicensePlugin.dll
 │   ├── CetUpdatePlugin.dll
-│   └── CetProgressPlugin.dll
+│   ├── CetProgressPlugin.dll
+│   ├── CetCANPlugin.dll            # CAN 工具插件
+│   └── purchase.html
 ├── kerneldlls/
-│   └── kerneldll.ini
+│   ├── kerneldll.ini              # 内核 DLL 映射配置
+│   ├── usbcan.dll / PCI5121.dll / CANET_TCP.dll / CANETE.dll
+│   ├── CANWIFI_TCP.dll / CANWIFI_UDP.dll / CAN232.dll
+│   └── gisadll.dll / gpcidll.dll / isa5420.dll / PC104*.dll
+├── iconengines/                    # qsvgicon.dll
+├── imageformats/                   # qgif/qico/qjpeg/qsvg 等图片插件
 ├── Qt5Core.dll
 ├── Qt5Gui.dll
 ├── Qt5Network.dll
 ├── Qt5Widgets.dll
 └── Qt5Svg.dll
 ```
+
+> `libgcc_s_dw2-1.dll`、`libstdc++-6.dll`、`libwinpthread-1.dll` 等 MinGW 运行库由 `windeployqt` 一并收集，必须随包发布。
+> `CetProductWizard.dll` 必须与 exe 同目录（`CetToolPluginContext` 启动时会校验其 SHA256），不能放进 `plugins/`。
 
 使用 `windeployqt` 自动收集 Qt 依赖：
 
@@ -215,39 +226,19 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 
 ### 支持的设备型号
 
-软件通过 `ControlCAN.dll` 驱动以下周立功设备：
+软件在 `MainWindow` 构造函数中通过 `m_mapDevtype` 注册设备类型，**界面下拉框只提供以下 5 个 USB 条目**（对应 `ControlCAN.h` 中的 USB 设备类型常量）：
 
-#### USB 接口（推荐）
-
-| 设备型号 | 类型ID | CAN通道数 | 说明 |
-|----------|--------|-----------|------|
-| USBCAN-I | 3 | 1 | 单通道，基础款 |
-| USBCAN-II / USBCAN-2A | 4 | 2 | 双通道，最常用 |
-| USBCAN-E-U | 20 | 1 | 增强型单通道 |
-| USBCAN-2E-U | 21 | 2 | 增强型双通道 |
-
-#### PCI/PCIe 接口
-
-| 设备型号 | 类型ID | 说明 |
-|----------|--------|------|
-| PCI5121 | 1 | PCI 单通道 |
-| PCI9810 | 2 | PCI 双通道 |
-| PCI9820 / PCI9820I | 5 / 16 | PCI 双通道增强 |
-| PCI9840 | 14 | PCI 四通道 |
-| PCIe9120 | 27 | PCIe 双通道 |
-| PCIe9110 | 28 | PCIe 单通道 |
-| PCIe9140 | 29 | PCIe 四通道 |
-
-#### 网络接口
-
-| 设备型号 | 类型ID | 说明 |
-|----------|--------|------|
-| CANETUDP / CANETE | 12 | CAN-Ethernet UDP |
-| CANETTCP | 17 | CAN-Ethernet TCP |
-| WIFICAN_TCP | 25 | WiFi CAN TCP |
-| WIFICAN_UDP | 26 | WiFi CAN UDP |
+| 界面条目 | 类型ID 宏 | 值 | CAN通道数 | 说明 |
+|----------|-----------|----|-----------|------|
+| VCI_USBCAN1(I+) | `VCI_USBCAN1` | 3 | 1 | 单通道，基础款 |
+| VCI_USBCAN2(II+) | `VCI_USBCAN2` | 4 | 2 | 双通道，最常用 |
+| VCI_USBCAN2A | `VCI_USBCAN2A` | 4 | 2 | 与 USBCAN2 同类型ID |
+| VCI_USBCAN_E_U | `VCI_USBCAN_E_U` | 20 | 1 | 增强型单通道 |
+| VCI_USBCAN_2E_U | `VCI_USBCAN_2E_U` | 21 | 2 | 增强型双通道 |
 
 > **日常使用推荐**：USBCAN-II（类型ID=4），双通道，驱动稳定，免外部供电。
+
+> **注意**：`ControlCAN.h` 还声明了 PCI/PCIe、CAN-Ethernet、WiFi CAN 等设备类型常量（如 `VCI_PCI5121=1`、`VCI_CANETTCP=17`、`VCI_WIFICAN_TCP=25` 等），但**本软件界面未注册这些型号**，无法在软件中选择。若要支持，需按「扩展点 → 新增 CAN 设备类型」修改 `mainwindow.cpp` 中 `m_mapDevtype` 的初始化内容。
 
 ### 硬件接线
 
@@ -328,15 +319,20 @@ USBCAN-II 有两个 DB9 接口（CH0 和 CH1），软件中通道编号从 0 开
 
 ### CAN ID 配置
 
-在「自动诊断」对话框中配置：
+在「自动诊断」对话框中按协议页分别配置。各字段含义与软件内置默认值（见 `autodiagnose.ui`）如下：
 
-| 配置项 | 说明 | 典型值（UDS） |
-|--------|------|--------------|
-| 请求 CAN ID | ECU 发出的诊断请求帧 ID | 0x7E0 |
-| 响应 CAN ID | 软件模拟 ECU 回复的帧 ID | 0x7E8 |
-| 启动 CAN ID | 触发诊断流程的起始帧 ID | 0x7DF（广播） |
+| 配置项 | 说明 | UDS 默认 | CCP 默认 | XCP 默认 |
+|--------|------|----------|----------|----------|
+| 启动 CAN ID | 点击"自动诊断"时首发帧的目标 ID | `18DAEEFA` | `0000010A` | `18DAEEFA` |
+| 启动数据 | 首发帧的数据字节（空格分隔，十六进制） | `02 FE 01 00 00 00 00 00` | `02 FE 01 00 00 00 00 00` | `02 FE 01 00 00 00 00 00` |
+| 请求 CAN ID | 诊断仪发出、软件（ECU 模拟）接收的请求帧 ID | `18DA7FFA` | `0100` | `0100` |
+| 响应 CAN ID | 软件模拟 ECU 回复的帧 ID | `18DAFA7F` | `0101` | `0101` |
 
-> UDS 标准 CAN ID 分配：物理寻址 0x7E0~0x7E7（请求），0x7E8~0x7EF（响应）；功能寻址 0x7DF。
+> - 请求 CAN ID 是**软件监听**的 ID（`UDS_ecmHandle` 等首先判断 `canid == m_reqcanid`，不匹配直接返回），不是软件发出的 ID。
+> - CAN ID 大于 `0xFFFF` 时软件自动使用 29 位扩展帧（见 `sendCanData()`），因此默认值 `18DAxxxx` 均为扩展帧。
+> - 若使用经典的标准寻址（11 位）UDS，可自行改为 0x7E0（请求）/ 0x7E8（响应）/ 0x7DF（功能寻址）。
+
+流控相关默认值：`流控帧响应` 复选框默认勾选，帧间隔文本框默认 `10`（ms）。
 
 ### 验收码和屏蔽码
 
@@ -366,6 +362,7 @@ USBCAN-II 有两个 DB9 接口（CH0 和 CH1），软件中通道编号从 0 开
 ```
 1. VCI_OpenDevice(DevType, DevIndex, 0)
    └─ 打开设备，建立 USB 连接
+      （源码中第三个参数传入的是通道号 m_chanel，该参数在驱动中为 Reserved）
 
 2. VCI_InitCAN(DevType, DevIndex, Channel, &config)
    └─ 配置波特率、验收码、过滤方式
@@ -373,7 +370,7 @@ USBCAN-II 有两个 DB9 接口（CH0 和 CH1），软件中通道编号从 0 开
 3. VCI_StartCAN(DevType, DevIndex, Channel)
    └─ 启动 CAN 控制器，开始收发
 
-4. MyCanThread::start()
+4. canThread->start(QThread::HighestPriority)
    └─ 启动接收线程，每 20μs 轮询一次
 ```
 

@@ -201,7 +201,7 @@ body {
 </tr>
 <tr>
 <td>编译器</td>
-<td>MinGW 7.3.0+（32-bit）</td>
+<td>MinGW 8.1.0（32-bit，mingw810_32）</td>
 <td>随 Qt 5.15.2 安装</td>
 </tr>
 <tr>
@@ -236,11 +236,13 @@ cd CetDiagnosticInstrument
 <ol>
 <li>从 Qt 官网下载 Qt 5.15.2 for Windows（MinGW 32-bit）</li>
 <li>安装时勾选以下组件：<br />
-   - Qt 5.15.2 → MinGW 7.3.0 32-bit<br />
-   - Qt 5.15.2 → Qt Charts（可选）<br />
-   - Developer and Designer Tools → MinGW 7.3.0 32-bit<br />
+   - Qt 5.15.2 → MinGW 8.1.0 32-bit<br />
+   - Developer and Designer Tools → MinGW 8.1.0 32-bit<br />
    - Developer and Designer Tools → CMake 3.16+</li>
 </ol>
+<blockquote>
+<p>本项目仅依赖 Widgets / Network 模块（见 <code>CMakeLists.txt</code>、<code>CetDiagnosticInstrument.pro</code>），无需 Qt Charts。</p>
+</blockquote>
 <h3 id="can">周立功 CAN 驱动</h3>
 <ol>
 <li>从周立功官网下载 USBCAN 设备驱动</li>
@@ -325,15 +327,26 @@ CetDiagnosticInstrument.exe
 │   ├── CetLogManagerPlugin.dll
 │   ├── CetLicensePlugin.dll
 │   ├── CetUpdatePlugin.dll
-│   └── CetProgressPlugin.dll
+│   ├── CetProgressPlugin.dll
+│   ├── CetCANPlugin.dll            # CAN 工具插件
+│   └── purchase.html
 ├── kerneldlls/
-│   └── kerneldll.ini
+│   ├── kerneldll.ini              # 内核 DLL 映射配置
+│   ├── usbcan.dll / PCI5121.dll / CANET_TCP.dll / CANETE.dll
+│   ├── CANWIFI_TCP.dll / CANWIFI_UDP.dll / CAN232.dll
+│   └── gisadll.dll / gpcidll.dll / isa5420.dll / PC104*.dll
+├── iconengines/                    # qsvgicon.dll
+├── imageformats/                   # qgif/qico/qjpeg/qsvg 等图片插件
 ├── Qt5Core.dll
 ├── Qt5Gui.dll
 ├── Qt5Network.dll
 ├── Qt5Widgets.dll
 └── Qt5Svg.dll
 </code></pre>
+<blockquote>
+<p><code>libgcc_s_dw2-1.dll</code>、<code>libstdc++-6.dll</code>、<code>libwinpthread-1.dll</code> 等 MinGW 运行库由 <code>windeployqt</code> 一并收集，必须随包发布。<br />
+<code>CetProductWizard.dll</code> 必须与 exe 同目录（<code>CetToolPluginContext</code> 启动时会校验其 SHA256），不能放进 <code>plugins/</code>。</p>
+</blockquote>
 <p>使用 <code>windeployqt</code> 自动收集 Qt 依赖：</p>
 <pre><code class="language-shell">cd CetDiagnosticInstrument-Release
 
@@ -377,127 +390,60 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 <hr />
 <h2 id="_9">硬件设备配置与接线</h2>
 <h3 id="_10">支持的设备型号</h3>
-<p>软件通过 <code>ControlCAN.dll</code> 驱动以下周立功设备：</p>
-<h4 id="usb">USB 接口（推荐）</h4>
+<p>软件在 <code>MainWindow</code> 构造函数中通过 <code>m_mapDevtype</code> 注册设备类型，<strong>界面下拉框只提供以下 5 个 USB 条目</strong>（对应 <code>ControlCAN.h</code> 中的 USB 设备类型常量）：</p>
 <table>
 <thead>
 <tr>
-<th>设备型号</th>
-<th>类型ID</th>
+<th>界面条目</th>
+<th>类型ID 宏</th>
+<th>值</th>
 <th>CAN通道数</th>
 <th>说明</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>USBCAN-I</td>
+<td>VCI_USBCAN1(I+)</td>
+<td><code>VCI_USBCAN1</code></td>
 <td>3</td>
 <td>1</td>
 <td>单通道，基础款</td>
 </tr>
 <tr>
-<td>USBCAN-II / USBCAN-2A</td>
+<td>VCI_USBCAN2(II+)</td>
+<td><code>VCI_USBCAN2</code></td>
 <td>4</td>
 <td>2</td>
 <td>双通道，最常用</td>
 </tr>
 <tr>
-<td>USBCAN-E-U</td>
+<td>VCI_USBCAN2A</td>
+<td><code>VCI_USBCAN2A</code></td>
+<td>4</td>
+<td>2</td>
+<td>与 USBCAN2 同类型ID</td>
+</tr>
+<tr>
+<td>VCI_USBCAN_E_U</td>
+<td><code>VCI_USBCAN_E_U</code></td>
 <td>20</td>
 <td>1</td>
 <td>增强型单通道</td>
 </tr>
 <tr>
-<td>USBCAN-2E-U</td>
+<td>VCI_USBCAN_2E_U</td>
+<td><code>VCI_USBCAN_2E_U</code></td>
 <td>21</td>
 <td>2</td>
 <td>增强型双通道</td>
 </tr>
 </tbody>
 </table>
-<h4 id="pcipcie">PCI/PCIe 接口</h4>
-<table>
-<thead>
-<tr>
-<th>设备型号</th>
-<th>类型ID</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PCI5121</td>
-<td>1</td>
-<td>PCI 单通道</td>
-</tr>
-<tr>
-<td>PCI9810</td>
-<td>2</td>
-<td>PCI 双通道</td>
-</tr>
-<tr>
-<td>PCI9820 / PCI9820I</td>
-<td>5 / 16</td>
-<td>PCI 双通道增强</td>
-</tr>
-<tr>
-<td>PCI9840</td>
-<td>14</td>
-<td>PCI 四通道</td>
-</tr>
-<tr>
-<td>PCIe9120</td>
-<td>27</td>
-<td>PCIe 双通道</td>
-</tr>
-<tr>
-<td>PCIe9110</td>
-<td>28</td>
-<td>PCIe 单通道</td>
-</tr>
-<tr>
-<td>PCIe9140</td>
-<td>29</td>
-<td>PCIe 四通道</td>
-</tr>
-</tbody>
-</table>
-<h4 id="_11">网络接口</h4>
-<table>
-<thead>
-<tr>
-<th>设备型号</th>
-<th>类型ID</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CANETUDP / CANETE</td>
-<td>12</td>
-<td>CAN-Ethernet UDP</td>
-</tr>
-<tr>
-<td>CANETTCP</td>
-<td>17</td>
-<td>CAN-Ethernet TCP</td>
-</tr>
-<tr>
-<td>WIFICAN_TCP</td>
-<td>25</td>
-<td>WiFi CAN TCP</td>
-</tr>
-<tr>
-<td>WIFICAN_UDP</td>
-<td>26</td>
-<td>WiFi CAN UDP</td>
-</tr>
-</tbody>
-</table>
 <blockquote>
 <p><strong>日常使用推荐</strong>：USBCAN-II（类型ID=4），双通道，驱动稳定，免外部供电。</p>
+<p><strong>注意</strong>：<code>ControlCAN.h</code> 还声明了 PCI/PCIe、CAN-Ethernet、WiFi CAN 等设备类型常量（如 <code>VCI_PCI5121=1</code>、<code>VCI_CANETTCP=17</code>、<code>VCI_WIFICAN_TCP=25</code> 等），但<strong>本软件界面未注册这些型号</strong>，无法在软件中选择。若要支持，需按「扩展点 → 新增 CAN 设备类型」修改 <code>mainwindow.cpp</code> 中 <code>m_mapDevtype</code> 的初始化内容。</p>
 </blockquote>
-<h3 id="_12">硬件接线</h3>
+<h3 id="_11">硬件接线</h3>
 <h4 id="can_1">CAN 总线接口定义</h4>
 <p>周立功 USBCAN 系列设备使用 DB9 公头接口：</p>
 <pre><code>DB9 公头（设备侧）正视图：
@@ -518,7 +464,7 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
   Pin 2 (CAN_L) ──── CAN_L
   Pin 3 (GND)   ──── GND（建议连接，减少共模干扰）
 </code></pre>
-<h4 id="_13">终端电阻</h4>
+<h4 id="_12">终端电阻</h4>
 <p>CAN 总线两端各需接 <strong>120Ω 终端电阻</strong>：</p>
 <pre><code>USBCAN ──[120Ω]── CAN 总线 ──[120Ω]── ECU
 </code></pre>
@@ -527,11 +473,11 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 <li>若总线上已有终端电阻，不要重复添加（会导致阻抗过低，通信异常）</li>
 <li>短距离（&lt; 1m）测试时可不接终端电阻</li>
 </ul>
-<h4 id="_14">双通道设备通道选择</h4>
+<h4 id="_13">双通道设备通道选择</h4>
 <p>USBCAN-II 有两个 DB9 接口（CH0 和 CH1），软件中通道编号从 0 开始：<br />
 - 通道 0 → 设备上标注 CAN1 的接口<br />
 - 通道 1 → 设备上标注 CAN2 的接口</p>
-<h3 id="_15">软件配置步骤</h3>
+<h3 id="_14">软件配置步骤</h3>
 <p>在主窗口工具栏依次配置：</p>
 <table>
 <thead>
@@ -564,7 +510,7 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 </tr>
 </tbody>
 </table>
-<h3 id="_16">波特率配置</h3>
+<h3 id="_15">波特率配置</h3>
 <p>软件支持以下波特率，对应的寄存器值（Timing0/Timing1）：</p>
 <table>
 <thead>
@@ -642,37 +588,57 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 <p>汽车 ECU 诊断通常使用 <strong>500 Kbps</strong>，部分车型使用 250 Kbps，请以 ECU 规格书为准。</p>
 </blockquote>
 <h3 id="can-id">CAN ID 配置</h3>
-<p>在「自动诊断」对话框中配置：</p>
+<p>在「自动诊断」对话框中按协议页分别配置。各字段含义与软件内置默认值（见 <code>autodiagnose.ui</code>）如下：</p>
 <table>
 <thead>
 <tr>
 <th>配置项</th>
 <th>说明</th>
-<th>典型值（UDS）</th>
+<th>UDS 默认</th>
+<th>CCP 默认</th>
+<th>XCP 默认</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>启动 CAN ID</td>
+<td>点击"自动诊断"时首发帧的目标 ID</td>
+<td><code>18DAEEFA</code></td>
+<td><code>0000010A</code></td>
+<td><code>18DAEEFA</code></td>
+</tr>
+<tr>
+<td>启动数据</td>
+<td>首发帧的数据字节（空格分隔，十六进制）</td>
+<td><code>02 FE 01 00 00 00 00 00</code></td>
+<td><code>02 FE 01 00 00 00 00 00</code></td>
+<td><code>02 FE 01 00 00 00 00 00</code></td>
+</tr>
+<tr>
 <td>请求 CAN ID</td>
-<td>ECU 发出的诊断请求帧 ID</td>
-<td>0x7E0</td>
+<td>诊断仪发出、软件（ECU 模拟）接收的请求帧 ID</td>
+<td><code>18DA7FFA</code></td>
+<td><code>0100</code></td>
+<td><code>0100</code></td>
 </tr>
 <tr>
 <td>响应 CAN ID</td>
 <td>软件模拟 ECU 回复的帧 ID</td>
-<td>0x7E8</td>
-</tr>
-<tr>
-<td>启动 CAN ID</td>
-<td>触发诊断流程的起始帧 ID</td>
-<td>0x7DF（广播）</td>
+<td><code>18DAFA7F</code></td>
+<td><code>0101</code></td>
+<td><code>0101</code></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p>UDS 标准 CAN ID 分配：物理寻址 0x7E0~0x7E7（请求），0x7E8~0x7EF（响应）；功能寻址 0x7DF。</p>
+<ul>
+<li>请求 CAN ID 是<strong>软件监听</strong>的 ID（<code>UDS_ecmHandle</code> 等首先判断 <code>canid == m_reqcanid</code>，不匹配直接返回），不是软件发出的 ID。</li>
+<li>CAN ID 大于 <code>0xFFFF</code> 时软件自动使用 29 位扩展帧（见 <code>sendCanData()</code>），因此默认值 <code>18DAxxxx</code> 均为扩展帧。</li>
+<li>若使用经典的标准寻址（11 位）UDS，可自行改为 0x7E0（请求）/ 0x7E8（响应）/ 0x7DF（功能寻址）。</li>
+</ul>
 </blockquote>
-<h3 id="_17">验收码和屏蔽码</h3>
+<p>流控相关默认值：<code>流控帧响应</code> 复选框默认勾选，帧间隔文本框默认 <code>10</code>（ms）。</p>
+<h3 id="_16">验收码和屏蔽码</h3>
 <p>控制硬件层 CAN ID 过滤（在 <code>VCI_INIT_CONFIG</code> 中配置）：</p>
 <table>
 <thead>
@@ -701,7 +667,7 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 </tbody>
 </table>
 <p>屏蔽码 0xFFFFFFFF 表示接收所有 CAN ID，通常保持默认即可，使用软件层过滤器（FilterDialog）进行精细过滤。</p>
-<h3 id="_18">发送类型说明</h3>
+<h3 id="_17">发送类型说明</h3>
 <table>
 <thead>
 <tr>
@@ -739,6 +705,7 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 <h3 id="can_2">CAN 初始化流程</h3>
 <pre><code>1. VCI_OpenDevice(DevType, DevIndex, 0)
    └─ 打开设备，建立 USB 连接
+      （源码中第三个参数传入的是通道号 m_chanel，该参数在驱动中为 Reserved）
 
 2. VCI_InitCAN(DevType, DevIndex, Channel, &amp;config)
    └─ 配置波特率、验收码、过滤方式
@@ -746,15 +713,15 @@ cmake .. -DCMAKE_PREFIX_PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32
 3. VCI_StartCAN(DevType, DevIndex, Channel)
    └─ 启动 CAN 控制器，开始收发
 
-4. MyCanThread::start()
+4. canThread-&gt;start(QThread::HighestPriority)
    └─ 启动接收线程，每 20μs 轮询一次
 </code></pre>
 <p>断开时：</p>
 <pre><code>VCI_CloseDevice(DevType, DevIndex)
 └─ 关闭设备，停止所有通道
 </code></pre>
-<h3 id="_19">硬件故障排查</h3>
-<h4 id="_20">设备打开成功但收不到数据</h4>
+<h3 id="_18">硬件故障排查</h3>
+<h4 id="_19">设备打开成功但收不到数据</h4>
 <p><strong>原因</strong>：波特率与总线不匹配、终端电阻缺失或过多、CAN_H/CAN_L 接反</p>
 <p><strong>解决</strong>：<br />
 1. 用示波器确认总线波特率<br />

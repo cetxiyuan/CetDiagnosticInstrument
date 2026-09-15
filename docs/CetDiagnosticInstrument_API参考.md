@@ -81,6 +81,7 @@ CCP 协议命令码枚举。
 | `CCP_ACTION_SERVICE` | 0x21 | 动作服务 |
 | `CCP_PROGRAM_6` | 0x22 | 编程（6 字节） |
 | `CCP_DNLOAD_6` | 0x23 | 数据下载（6 字节） |
+| `MAX_CCP_CMD` | — | 枚举哨兵，无对应命令码 |
 
 ### MyCanThread 匿名错误码枚举
 
@@ -131,12 +132,14 @@ bool isInRange(uint32_t candid, const uint32_t *fromLowHex,
 QString timeStampToTimeStr(UINT TimeStamp)
 ```
 
-将硬件时间戳（微秒）转换为 `HH:MM:SS:mmm` 格式字符串。
+将硬件时间戳转换为 `HH:MM:SS:mmmD` 格式字符串（毫秒 3 位 + 0.1 毫秒 1 位），例如 `00:00:01:2345`。
 
 **参数**：
-- `TimeStamp` — 硬件时间戳（微秒）
+- `TimeStamp` — 硬件时间戳，**单位为 0.1 毫秒（100 微秒）**，不是微秒。由源码 `hour = TimeStamp / 36000000` 推得：36000000 个单元 = 1 小时，故 1 单元 = 3600s / 36000000 = 100µs
 
 **返回值**：格式化的时间字符串。
+
+> 该函数是 `mycanthread.cpp` 内的 `static` 文件级函数，仅被 `analysisCanInfo()` 在"相对时间"模式下调用。
 
 ## 核心类 API
 
@@ -158,7 +161,7 @@ explicit MainWindow(QWidget *parent = 0)
 ```cpp
 ~MainWindow()
 ```
-析构函数。删除所有插件接口、标签、线程、对话框。
+析构函数。释放状态栏标签、`MyCanThread`、`FilterDialog`、`AutoDiagnose` 和 `Ui`；`m_toolPluginCtx` 是 `MainWindow` 的子控件，由 Qt 父子对象机制自动回收。
 
 #### 公共槽
 
@@ -199,7 +202,7 @@ void closeEvent(QCloseEvent *event)  // 关闭前确认
 ```cpp
 explicit CetToolPluginContext(const QString &selfHash, QWidget *parent = nullptr)
 ```
-构造函数。对 `CetProductWizard.dll` 做 SHA256 哈希校验，校验结果由 `selfHash` 参数提供。
+构造函数。对 `CetProductWizard.dll` 做 SHA256 哈希校验，期望值由 `selfHash` 参数提供（主程序传入编译内置的 `HASH_CetProductWizard_DLL`）。**校验失败时弹出"安全警告"并调用 `qFatal()` 终止程序**；`selfHash` 为空字符串（开发/调试版本）时跳过校验。
 
 ```cpp
 void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu,
@@ -220,7 +223,9 @@ void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu,
 ```cpp
 QObject *loadPlugin(const QString &dllName, QString *errInfo = nullptr)
 ```
-带完整性校验的插件 DLL 加载。校验失败时 `errInfo` 输出错误详情。
+带完整性校验的插件 DLL 加载。搜索路径优先 `D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins`，该目录**不存在**时才回退到相对当前工作目录的 `./plugins`（通常即 exe 所在目录）。两者二选一，不合并搜索。
+
+仅对 `CetLicensePlugin.dll`、`CetUpdatePlugin.dll`、`CetProgressPlugin.dll` 做 SHA256 校验（`CetLogManagerPlugin.dll` 不校验）；校验失败时返回 `nullptr` 并把错误写入 `errInfo`。若哈希通过但实例化失败（如依赖库缺失），`errInfo` 会附带 `QPluginLoader::errorString()` 的详细错误。
 
 #### 接口访问器
 
@@ -589,6 +594,20 @@ struct ItemMember {
 
 - `QSettings *const m_settings` — 持久化存储用户选择的功能模式
 - `Reward *const m_reward` — 打赏组件
+- `static QGridLayout *m_gridLayout` — 向导布局
+- `static QList<ItemMember> m_items` — 已注册的功能项列表
+
+#### 私有方法 / 槽
+
+| 成员 | 说明 |
+|------|------|
+| `static void addItem_helper(bool, const QString &, ItemMember &)` | `addItem` 的内部实现 |
+| `void on_okButton_clicked()` | 点击"确定" |
+| `void on_basicsRadioButton_clicked()` | 选择基础版 |
+| `void on_customRadioButton_clicked()` | 选择定制版 |
+| `void on_fullFuncRadioButton_clicked()` | 选择全功能版 |
+| `void on_fullFuncPasswordLineEdit_textChanged(const QString &arg1)` | 全功能版密码输入变化 |
+| `void on_selectAllCheckBox_stateChanged(int arg1)` | 全选复选框状态变化 |
 
 #### 私有枚举
 
@@ -620,7 +639,7 @@ enum Type {
 ```cpp
 typedef struct _VCI_CAN_OBJ {
     UINT ID;             // CAN 帧 ID
-    UINT TimeStamp;      // 时间戳（微秒）
+    UINT TimeStamp;      // 时间戳（单位 0.1ms，见 timeStampToTimeStr）
     BYTE TimeFlag;       // 时间标志
     BYTE SendType;       // 发送类型
     BYTE RemoteFlag;     // 远程帧标志
@@ -764,11 +783,13 @@ UDS 使用 ISO 15765-2 传输层，通过 Data[0] 高 4 位区分帧类型：
 
 **0x36 — TransferData（数据传输）**
 
-单帧模式（数据 ≤ 5 字节）：
+单帧模式（`data[0] < 0x08`，数据 ≤ 5 字节）：
 ```
 请求: [Len] [0x36] [BlockSeqNum] [Data...] [FF...]
+响应: [Len] [0x76] [BlockSeqNum] [Data...] [FF...]
 ```
-若 `m_genaratepacket` 开启且文件已打开，将 `Data[3..Len]` 写入 OTA 文件。
+- 响应由 `default` 分支生成：`memcpy(senddata, data, datalen)` 后执行 `senddata[1] += 0x40`（0x36→0x76），其余字节原样回显，`data[0]` 之后的字节填 0xFF
+- 若 `m_genaratepacket` 开启且文件已打开，且 `data[0] > 2`，将 `Data[3 .. data[0]]`（共 `data[0]-2` 字节）写入 OTA 文件
 
 多帧模式（首帧）：
 ```
@@ -859,18 +880,21 @@ CCP 使用固定格式，请求帧和响应帧均为 8 字节：
 - `ERR`：错误码，0x00 = 无错误
 - `CTR`：回显请求帧的计数器字节（`data[1]`）
 
+> **响应帧始终为 8 字节，且不做 0xFF 填充**。`CTR` 之后的字节先由各命令写入自己的响应字段，**剩余字节原样回显请求帧的 `data[2..]`**（源码为 `memcpy(senddata + cnt, &data[2], 8 - cnt)`）。因此"响应尾部"取决于请求帧内容，只有请求对应字节本身是 `0xFF` 时响应才是 `0xFF`。
+
 #### 各命令报文详解
 
 **0x01 — CONNECT（连接）**
 ```
 请求: [0x01] [CTR] [Station_Addr_H] [Station_Addr_L] [FF FF FF FF]
-响应: [0xFF] [0x00] [CTR] [FF FF FF FF FF]
+响应: [0xFF] [0x00] [CTR] [data2..data6]      ← 无专属字段，全部回显请求第 3~7 字节
 ```
 
 **0x17 — EXCHANGE_ID（交换站点标识）**
 ```
 请求: [0x17] [CTR] [FF FF FF FF FF FF]
-响应: [0xFF] [0x00] [CTR] [0x07] [0x00] [ResUse] [ResSave] [FF]
+响应: [0xFF] [0x00] [CTR] [0x07] [0x00] [ResUse] [ResSave] [data2]
+                                                ↑ 末位回显请求 data[2]
 ```
 
 资源位定义：
@@ -884,10 +908,11 @@ CCP 使用固定格式，请求帧和响应帧均为 8 字节：
 **0x02 — SET_MTA（设置内存传输地址）**
 ```
 请求: [0x02] [CTR] [0x00] [ExtAddr] [Addr3] [Addr2] [Addr1] [Addr0]
-响应: [0xFF] [0x00] [CTR] [FF FF FF FF FF]
+响应: [0xFF] [0x00] [CTR] [0x00] [ExtAddr] [Addr3] [Addr2] [Addr1]   ← 回显请求第 3~7 字节
 ```
 - `ExtAddr`：扩展地址（地址空间选择）
 - `Addr3..0`：32位目标地址（大端序）
+- 软件内部记录 `extaddr = data[3]`、`mta0 = data[4..7]`（大端），响应中回显请求对应字节
 
 **0x03 — DNLOAD（数据下载）**
 ```
@@ -908,14 +933,14 @@ CCP 使用固定格式，请求帧和响应帧均为 8 字节：
 **0x0E — BUILD_CHECKSUM（建立校验和）**
 ```
 请求: [0x0E] [CTR] [BlockSize3] [BlockSize2] [BlockSize1] [BlockSize0] [FF FF]
-响应: [0xFF] [0x00] [CTR] [0x02] [0x2D] [0xC5] [FF FF]
+响应: [0xFF] [0x00] [CTR] [0x02] [0x2D] [0xC5] [data2] [data3]   ← 末两字节回显请求 data[2]、data[3]
 ```
-固定校验和值 0x2DC5。
+固定校验和值 0x2DC5（2 字节）。
 
 **0x07 — DISCONNECT（断开连接）**
 ```
 请求: [0x07] [CTR] [0x00] [Station_Addr_H] [Station_Addr_L] [FF FF FF]
-响应: [0xFF] [0x00] [CTR] [FF FF FF FF FF]
+响应: [0xFF] [0x00] [CTR] [data2..data6]      ← 回显请求第 3~7 字节
 ```
 收到 DISCONNECT 时关闭 OTA 数据文件。
 
@@ -926,7 +951,7 @@ ECU → 软件:  [17 01 FF FF FF FF FF FF]  EXCHANGE_ID
 软件 → ECU:  [FF 00 01 07 00 40 40 FF]  响应（PGM资源可用）
 
 ECU → 软件:  [02 02 00 00 00 00 80 00]  SET_MTA（地址 0x00008000）
-软件 → ECU:  [FF 00 02 FF FF FF FF FF]  响应
+软件 → ECU:  [FF 00 02 00 00 00 00 80]  响应（回显请求第 3~7 字节）
 
 ECU → 软件:  [23 03 D1 D2 D3 D4 D5 D6]  DNLOAD_6（写6字节）
 软件 → ECU:  [FF 00 03 00 00 00 80 06]  响应（MTA=0x00008006）
@@ -937,10 +962,10 @@ ECU → 软件:  [23 04 D7 D8 D9 DA DB DC]  DNLOAD_6
 ...（重复直到数据传输完毕）...
 
 ECU → 软件:  [0E 0A 00 00 10 00 FF FF]  BUILD_CHECKSUM（4096字节）
-软件 → ECU:  [FF 00 0A 02 2D C5 FF FF]  响应（校验和 0x2DC5）
+软件 → ECU:  [FF 00 0A 02 2D C5 00 00]  响应（校验和 0x2DC5；末两字节回显请求 data[2..3]=00 00）
 
 ECU → 软件:  [07 0B 00 FF FF FF FF FF]  DISCONNECT
-软件 → ECU:  [FF 00 0B FF FF FF FF FF]  响应（同时关闭OTA文件）
+软件 → ECU:  [FF 00 0B 00 FF FF FF FF]  响应（回显请求第 3~7 字节；同时关闭OTA文件）
 ```
 
 ### XCP 协议
@@ -951,6 +976,7 @@ XCP 协议的帧结构和命令码与 CCP 完全相同（复用 `CCP_CMD_E` 枚�
 |--------|-----|-----|
 | DNLOAD 时写 OTA 文件 | 是 | 否（XCP 模式不写文件） |
 | DNLOAD_6 时写 OTA 文件 | 是 | 否 |
+| DISCONNECT 时关闭 OTA 文件 | 是 | 否（XCP 未实现 DISCONNECT 分支） |
 | 其他命令响应 | 相同 | 相同 |
 
 ### 错误处理

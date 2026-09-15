@@ -102,8 +102,8 @@ Added: 支持 XCP 协议诊断功能
 
 ```shell
 # 发布正式版
-git tag -a v4.5.0 -m "发布正式版 V4.5.0"
-git push origin v4.5.0
+git tag -a v4.6.0 -m "发布正式版 V4.6.0"
+git push origin v4.6.0
 ```
 
 ## 测试方法
@@ -184,14 +184,21 @@ qDebug() << "UDS service ID:" << Qt::hex << serviceId;
 编辑 `CetDiagnosticInstrument/version.h`：
 
 ```cpp
+#define IS_RELEASE_VERSION  0   // 1=正式版, 0=补丁版
 #define VER_MAJOR           4
-#define VER_MINOR           5
+#define VER_MINOR           6
 #define VER_MICRO           0
-#define RELEASE_DATE        "(CXYQK5152.CDSI450.G716)"  // 更新日期编码
-#define IS_RELEASE_VERSION  1   // 1=正式版, 0=补丁版
+#define RELEASE_DATE        "(CXYQK5152.CDSI460.G832)"  // 更新日期编码
+#define PATCH_PACKET        "8281"                      // 补丁包号(月+日+序号)
 ```
 
-版本日期编码规则：`G<年><月><日>`，其中 G=26（2026 年），H=27（2027 年）依此类推。后续两位数为月日编号（从绝对日期中减去月份数），详见 `version.h` 注释。
+版本日期编码规则见 `version.h` 注释：
+
+- 首字母表示年份：A=2020 年，依次递增，G=2026 年、H=2027 年
+- 其后一位数字为月份：`1`–`9` 表示 1–9 月，`A`/`B`/`C` 分别表示 10/11/12 月
+- 最后两位为「日 − 月」的差值。例如 `G832` = 2026 年 8 月，32−8=24 日
+
+> 修改版本号后需同步更新 `CetDiagnosticInstrument-Setup/CetDiagnosticInstrument.iss` 中的 `MyAppVersion`。
 
 ### 2. 构建 Release 版本
 
@@ -203,27 +210,32 @@ cmake --build . --parallel
 
 ### 3. 准备发布目录
 
+发布目录（`CetDiagnosticInstrument-Release/`）必须包含：主程序 exe、`CetProductWizard.dll`、`ControlCAN.dll`、Qt 运行库，以及 `plugins/`、`kerneldlls/` 两个子目录。
+
 ```shell
-# 创建发布目录
+# 创建发布目录并放入主程序
 mkdir CetDiagnosticInstrument-Release
 copy build\CetDiagnosticInstrument.exe CetDiagnosticInstrument-Release\
 
-# 使用 windeployqt 收集 Qt 依赖
+# 使用 windeployqt 收集 Qt 依赖（platforms/styles/iconengines/imageformats 等）
 cd CetDiagnosticInstrument-Release
 windeployqt --release --no-translations CetDiagnosticInstrument.exe
 
 # 复制额外依赖
-copy ..\libs\*.dll .
-copy ..\plugins\*.dll .\plugins\
-copy ..\kerneldlls\* .\kerneldlls\
+copy ..\libs\*.dll .                        # CetProductWizard.dll
+copy "<周立功驱动安装目录>\ControlCAN.dll" .  # CAN 驱动（libs/ 中只有 .lib，没有 .dll）
+xcopy /E /I ..\plugins .\plugins\           # 插件 DLL + CetPlugins.ini
+xcopy /E /I ..\kerneldlls .\kerneldlls\     # 内核 DLL + kerneldll.ini
 ```
 
 ### 4. 创建补丁包
 
 ```shell
-# 补丁包仅包含主程序 exe
+# 补丁包包含主程序 exe、CetProductWizard.dll 和插件目录
 mkdir CetDiagnosticInstrument-Patch
 copy build\CetDiagnosticInstrument.exe CetDiagnosticInstrument-Patch\
+copy CetProductWizard.dll CetDiagnosticInstrument-Patch\
+xcopy /E /I plugins CetDiagnosticInstrument-Patch\plugins
 ```
 
 ### 5. 构建安装包（可选）
@@ -233,37 +245,40 @@ copy build\CetDiagnosticInstrument.exe CetDiagnosticInstrument-Patch\
 ### 6. 打标签并归档
 
 ```shell
-git tag -a v4.5.0 -m "发布正式版 V4.5.0"
-git push origin v4.5.0
+git tag -a v4.6.0 -m "发布正式版 V4.6.0"
+git push origin v4.6.0
 ```
 
 ## 常见修改场景示例
 
 ### 场景一：如何增加新的波特率
 
-**文件**：`mainwindow.cpp` 和 `mycanthread.cpp`
+**文件**：`mainwindow.ui`（波特率下拉项）和 `canthread/mycanthread.cpp`（定时器寄存器值）
 
-1. 在 `mainwindow.cpp` 中添加波特率 ComboBox 项：
+1. 在 `mainwindow.ui` 的 `baudrateComboBox` 中按顺序添加一项。下拉项的**顺序即索引 `index`**，必须与第 2 步的数组顺序一致：
 
-```cpp
-// 在构造函数中找到波特率 ComboBox 初始化代码，添加新项
-ui->baudrateComboBox->addItem("2500 Kbps");
+```xml
+<item>
+ <property name="text">
+  <string>2500Kbps</string>
+ </property>
+</item>
 ```
 
-2. 在 `mycanthread.cpp` 的 `g_tim0[]` 和 `g_tim1[]` 数组中添加定时器值：
+2. 在 `mycanthread.cpp` 的 `g_tim0[]`、`g_tim1[]` 数组末尾按相同顺序追加定时器值。当前两数组各 10 个元素（`g_tim0[10]`、`g_tim1[10]`），新增后需把长度一并改为 11：
 
 ```cpp
 static const QString g_tim0[11] = {
     "00", "00", "00", "01", "03", "04", "09", "18", "31", "BF",
-    "00"  // 新增：2500 Kbps
+    "00"  // 新增：2500Kbps
 };
 static const QString g_tim1[11] = {
     "14", "16", "1C", "1C", "1C", "1C", "1C", "1C", "1C", "FF",
-    "11"  // 新增：2500 Kbps
+    "11"  // 新增：2500Kbps
 };
 ```
 
-3. 如果新增的波特率索引超出 `getTimerStr()` 的范围检查（当前为 `index > 10`），需同步更新该边界值。
+3. `getTimerStr()` 当前的范围检查为 `if (index < 0 || index > 10)`，而两数组各有 10 个元素（有效下标 `0..9`）。新增波特率后，请把数组长度与该校验上界一起调整为新的最大下标。
 
 ### 场景二：如何修改接收缓存大小
 
@@ -315,21 +330,36 @@ void MyCanThread::UDS_ecmHandle(uint canid, const BYTE *data, BYTE datalen) {
 
 **文件**：`mainwindow.cpp`
 
-在 `slotShowLog()` 方法中修改清理阈值：
+日志上限由宏 `DATA_LOG_DOCUMENT_MAX_ROWS` 统一控制（当前 `10000000`，即 1000 万）：
 
 ```cpp
-void MainWindow::slotShowLog(const QString &info) {
-    // 原代码：1000 万行
-    if (ui->textBrowser->document()->blockCount() > 10000000) {
-        ui->textBrowser->clear();
+#define DATA_LOG_DOCUMENT_MAX_ROWS 10000000
+```
+
+它有两个作用位置：
+
+1. 限制日志控件的最大块数：
+
+```cpp
+QTextDocument *textDocument = ui->dataLogTextBrowser->document();
+textDocument->setMaximumBlockCount(DATA_LOG_DOCUMENT_MAX_ROWS);
+```
+
+2. 当收发帧计数之和达到该阈值时清空日志与计数：
+
+```cpp
+void MainWindow::slotShowLog(const QString &info)
+{
+    // ... 更新状态栏收发帧计数 ...
+    if ((recvFrameCount + sendFrameCount) >= DATA_LOG_DOCUMENT_MAX_ROWS) {
+        slotClearLog();
     }
-    // 修改为：500 万行
-    if (ui->textBrowser->document()->blockCount() > 5000000) {
-        ui->textBrowser->clear();
-    }
+    ui->dataLogTextBrowser->insertPlainText(info);
     // ...
 }
 ```
+
+修改时只需改宏定义（如改为 `5000000`）即可两处同时生效，无需分别修改。
 
 ### 场景五：如何增加新的插件接口
 
@@ -402,7 +432,7 @@ CetDiagnosticInstrument.exe
        └─ CetProgressPlugin.dll → qobject_cast&lt;CetProgressInterface*&gt;()  进度条（预留）
 ```
 
-主程序在启动时通过 `CetToolPluginContext`（从 `CetProductWizard.dll` 导出）统一管理 4 个插件 DLL 的加载。`CetToolPluginContext` 在构造时对 DLL 做 SHA256 完整性校验，校验通过后才加载各功能插件。每个插件 DLL 各自编译，各自实现独立的接口。
+主程序在启动时通过 `CetToolPluginContext`（从 `CetProductWizard.dll` 导出）统一管理 4 个功能插件 DLL 的加载。该上下文在构造时先校验**自身**（`CetProductWizard.dll`）的 SHA256，失败则弹出安全警告并 `qFatal()` 退出；随后 `loadPlugin()` 在加载 `CetLicensePlugin.dll` / `CetUpdatePlugin.dll` / `CetProgressPlugin.dll` 时再分别校验各自的 SHA256 哈希（`CetLogManagerPlugin.dll` 不做校验）。每个插件 DLL 各自编译，各自实现独立的接口。
 
 ### 开发环境要求
 
@@ -486,8 +516,10 @@ private:
 
 编译完成后，将生成的插件 DLL 和 `CetPlugins.ini` 放置在以下位置之一：
 
-1. **系统插件目录**（优先）：`D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/`（主程序首先搜索此目录）
+1. **系统插件目录**（优先）：`D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/`
 2. **本地 plugins 子目录**：将 `.dll` 文件和 `CetPlugins.ini` 放在 `./plugins/` 子目录下
+
+> 两者是**二选一**：`loadPlugin()` 先判断系统插件目录是否存在，存在则只搜索该目录，不存在时才回退到 `./plugins`，不会合并搜索。
 
 > `CetProductWizard.dll` 必须放在主程序同目录（而非 plugins 子目录），因为 `CetToolPluginContext` 在构造时需要校验此 DLL 的完整性。
 

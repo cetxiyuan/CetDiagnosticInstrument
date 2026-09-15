@@ -38,7 +38,7 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
                            │ C API 调用
 ┌──────────────────────────▼──────────────────────────────────────┐
 │              ControlCAN.dll (周立功 USBCAN 驱动)                  │
-│  支持 29 种设备型号: USBCAN-1/2/2A/E-U/2E-U 等                   │
+│  界面可选 5 种 USB 型号: USBCAN1/2/2A/E-U/2E-U 等                │
 └──────────────────────────┬──────────────────────────────────────┘
                            │ USB
 ┌──────────────────────────▼──────────────────────────────────────┐
@@ -104,7 +104,7 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
 
 **重要槽函数**：
 - `slotControlDevice()` — 打开/关闭 CAN 设备，启动/停止接收线程
-- `slotShowLog(const QString &info)` — 追加日志到 QTextBrowser，更新收发帧计数（上限 1000 万行自动清空）
+- `slotShowLog(const QString &info)` — 更新状态栏收发帧计数并追加日志到 QTextBrowser；当收发帧计数之和达到 1000 万（`DATA_LOG_DOCUMENT_MAX_ROWS`）时自动清空日志与计数
 - `slotSaveLog()` — 保存当前日志到文件
 - `slotClearLog()` — 清空日志和帧计数
 - `slotRadioButton()` — 切换自动应答/点触发模式
@@ -135,7 +135,9 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
 - `updater()` → `CetUpdateInterface*`
 - `progress()` → `CetProgressInterface*`
 
-**校验机制**：构造函数内对 `CetProductWizard.dll` 做 SHA256 哈希校验，防止 DLL 被替换或篡改。校验失败时四个插件接口指针均为 `nullptr`，所有插件功能不可用。
+**校验机制**：构造函数内对 `CetProductWizard.dll` 做 SHA256 哈希校验（期望值 `HASH_CetProductWizard_DLL` 由主程序 exe 编译内置），防止 DLL 被替换或篡改。**校验失败会弹出"安全警告"并调用 `qFatal()` 直接终止程序**，不是降级运行；空哈希（开发/调试版本）则跳过校验。
+
+`loadPlugin()` 在加载 `CetLicensePlugin.dll` / `CetUpdatePlugin.dll` / `CetProgressPlugin.dll` 时也会各自校验 SHA256 哈希，校验失败时该接口返回 `nullptr` 并通过 `errInfo` 输出错误；`CetLogManagerPlugin.dll` 不做哈希校验。
 
 ### MyCanThread（QThread）
 
@@ -375,16 +377,19 @@ filter
 
 ```
 CetDiagnosticInstrument.exe
-  ├── CetProductWizard.dll（内嵌 CetToolPluginContext 插件管理）
-  └── ./plugins/
-        ├── CetPlugins.ini         （插件发现配置）
+  ├── CetProductWizard.dll（内含 CetToolPluginContext 插件管理实现）
+  └── <插件目录>/
+        ├── CetPlugins.ini         （服务器地址等配置）
         ├── CetLogManagerPlugin.dll
         ├── CetLicensePlugin.dll
         ├── CetUpdatePlugin.dll
-        └── CetProgressPlugin.dll
+        ├── CetProgressPlugin.dll
+        └── CetCANPlugin.dll       （随包发布，本程序不加载）
 ```
 
-插件加载流程：`MainWindow` → `CetToolPluginContext`（从 `CetProductWizard.dll` 导出）→ 带完整性校验加载各个功能插件 DLL。
+插件加载流程：`MainWindow` → `CetToolPluginContext`（从 `CetProductWizard.dll` 导出）→ 加载各功能插件 DLL（许可/更新/进度按 SHA256 校验）。
+
+**插件目录查找规则**（`CetToolPluginContext::loadPlugin()`）：优先使用固定路径 `D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins`；仅当该目录**不存在**时才回退到相对当前工作目录的 `./plugins`（通常即 exe 所在目录）。两者是二选一，不是合并搜索。
 
 ## 设计决策与取舍
 
@@ -415,9 +420,9 @@ CetDiagnosticInstrument.exe
 - `CetToolPluginContext` 在构造时对 `CetProductWizard.dll` 做 SHA256 完整性校验，防止 DLL 被替换或篡改
 - 四个插件接口的生命周期集中管理，减少 MainWindow 的职责
 - 多个项目（如 CetSimulator、CetCanBus）可复用同一套插件管理逻辑
-- 插件加载失败或校验不通过时，所有接口安全返回 `nullptr`，不会因部分插件异常导致程序崩溃
+- 单个功能插件加载失败（缺失、位数不符、依赖库缺失）时对应接口安全返回 `nullptr`，不会因某个插件异常导致整个程序崩溃
 
-**代价**：增加了 `CetProductWizard.dll` 的依赖，DLL 校验失败时所有插件功能不可用。
+**代价**：增加了 `CetProductWizard.dll` 的依赖。若该 DLL 自身完整性校验失败，程序会直接 `qFatal()` 退出；若仅是个别插件加载失败，则仅对应功能不可用。
 
 ### 决策 4：32 位 MinGW 工具链
 
@@ -461,23 +466,28 @@ CetDiagnosticInstrument.exe
 ### 版本号定义（version.h）
 
 ```cpp
-#define VER_MAJOR   4
-#define VER_MINOR   5
-#define VER_MICRO   0
-#define PRODUCT_NAME CetDiagnosticInstrument450
+#define IS_RELEASE_VERSION  0                        /* 0=补丁版, 1=正式版 */
+#define VER_MAJOR           4
+#define VER_MINOR           6
+#define VER_MICRO           0
+#define RELEASE_DATE        "(CXYQK5152.CDSI460.G832)"
+#define PATCH_PACKET        "8281"
+#define PRODUCT_NAME        "CetDiagnosticInstrument460"   /* APP_NAME + 主次版本 + 0 */
 ```
 
-版本编码格式：`(CXYQK5152.CDSI450.G716)`
+版本编码格式：`(CXYQK5152.CDSI460.G832)`
 - `CXYQK5152`：CetXiyuan Qt Kernel 5.15.2
-- `CDSI450`：产品代号 + 主次版本
-- `G716`：日期编码（G=2026年，7=7月，16-7=9日）
+- `CDSI460`：产品代号（CDSI = CetDiagnosticInstrument）+ 主次版本
+- `G832`：日期编码 —— 首字母表示年份（A=2020年，依次递增，G=2026年、H=2027年…），其后一位为月份（1–9 表示 1–9 月，A/B/C 分别表示 10/11/12 月），最后两位为「日 − 月」的差值。`G832` 即 2026 年 8 月、32−8=24 日
+
+> `IS_RELEASE_VERSION` 为 0 时，`TIP_VERSION` 追加 ` Patch-<PATCH_PACKET>`，`APP_VERSION` 追加 `.<PATCH_PACKET>`（当前即 `4.6.0.8281`）。
 
 ### 发布目录结构
 
 | 目录 | 用途 | 内容 |
 |------|------|------|
 | `CetDiagnosticInstrument-Release/` | 完整发布包 | 主程序 + Qt DLL + 依赖库 + 插件目录 |
-| `CetDiagnosticInstrument-Patch/` | 补丁包 | 仅主程序 exe |
+| `CetDiagnosticInstrument-Patch/` | 补丁包 | 主程序 exe + `CetProductWizard.dll` + `plugins/` |
 | `CetDiagnosticInstrument-Setup/` | 安装包构建 | Inno Setup 脚本 + 输出 exe |
 
 ## 模块职责边界总结
