@@ -172,7 +172,7 @@ python docs/doc_check.py        # ✅ 通过（0 🔴）才算收尾；退出码
 
 - **覆盖 A~H**：**A** md↔html 配对（双向）· **B** `MD_FILES` == `docs/*.md` 实际集合 · **C** 版本一致（`version.h` ↔ `.iss`）· **D** 内链方向（md→`.md`、html→`.html`）· **E** 格式（围栏闭合、表格列数、相邻重复行）· **F** 旧值残留 · **G** 编码（`*.md` 必须 UTF-8）· **H** `.iss` 源目录/主程序存在。
 - **零依赖**：仅标准库（对比 `convert_md_to_html.py` 需 `markdown`）。
-- **扫描范围**：`docs/*.md` + 根 `README.md`；HTML 为生成物不反向扫；`CLAUDE.md` 不参与 F（自身是规则文件）。
+- **扫描范围**：内容检查针对 `docs/*.md`（根 `README.md` 仅参与 **G** 编码项）；HTML 为生成物，**仅**用于 **A** 配对与 **D** 内链方向，不核对其正文；`CLAUDE.md` 不参与 F（自身是规则文件）。
 
 ### ✅ 审定基线 —— "最终版"的可证判据
 
