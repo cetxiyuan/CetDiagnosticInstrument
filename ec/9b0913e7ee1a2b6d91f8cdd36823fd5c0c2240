@@ -1,0 +1,27 @@
+README.md
+  s_0e73b9f77d79c4::t_7dea67a6896332 3
+CLAUDE.md
+  s_0e73b9f77d79c4::t_94b5c5dcc8d187 124,126,130-138,150-164,166-169,171-172,176-178,203-208,211
+  s_0e73b9f77d79c4::t_5afbcc1de88d7a 31-32
+  s_0e73b9f77d79c4::t_0935c7f79600cf 125,127-129,139-149,165,170,173-175,179-202,209-210
+docs/doc_check.py
+  s_0e73b9f77d79c4::t_37010cc70c60bb 1-5,7-10,13-14,17-19,21-41,43-44,47-98,100-115,117,124-125,127-179,182-187,219-224,226-240,242-248
+  s_0e73b9f77d79c4::t_3bdaea7b6bcfeb 45-46
+  s_0e73b9f77d79c4::t_c69883fcff1195 6,11-12,15-16,20,42,99,116,118-123,126,180-181,188-218,225,241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ec9b0913e7ee1a2b6d91f8cdd36823fd5c0c2240",
+  "prompts": {},
+  "sessions": {
+    "s_0e73b9f77d79c4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b760a021-d502-409c-80f1-cfb9f7d6f3c3",
+        "model": "deepseek-v4-1-flash-260910"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
