@@ -11,7 +11,7 @@ docs/doc_check.py —— 「🔍 全量审核协议」确定性检查（铁律�
   C  版本一致（version.h ↔ .iss MyAppVersion）
   D  内链方向（md 内链 → .md；html 内链 → .html）
   E  格式（代码块围栏闭合、表格列数一致、相邻重复行）
-  F  旧值残留（已知旧标识）
+  F  旧值/版本标识残留（已知旧标识；CDSI###/CetDiagnosticInstrument### 须与 version.h 一致）
   G  编码（*.md 必须 UTF-8，对齐 .gitattributes）
   H  .iss 源目录/主程序存在
 
@@ -175,16 +175,43 @@ def check_e():
             prev = ln
 
 
-# ── F 旧值残留（仅扫描 docs/*.md）─────────────────────────
+# ── F 旧值/版本标识残留（仅扫描 docs/*.md）────────────────
+def _expected_version():
+    """由 version.h 推导 (三位数字, 点分版本)，如 4.7.0 → ('470', '4.7.0')。"""
+    try:
+        txt = read(VERSION_H)
+
+        def g(k):
+            m = re.search(r'#define\s+' + k + r'\s+\(?\s*(\d+)', txt)
+            return m.group(1) if m else None
+
+        a, b, c = g('VER_MAJOR'), g('VER_MINOR'), g('VER_MICRO')
+        if None in (a, b, c):
+            return None, None
+        return f'{a}{b}{c}', f'{a}.{b}.{c}'
+    except Exception:
+        return None, None
+
+
 def check_f():
-    if not STALE_TOKENS:
-        return
+    digits, dotted = _expected_version()
     for f in list_md():
         path = os.path.join(DOCS_DIR, f)
         for i, ln in enumerate(read(path).split('\n'), 1):
             for tok in STALE_TOKENS:
                 if tok in ln:
                     err('F', f'docs/{f}:{i}: 旧值残留 "{tok}": {ln.strip()[:50]}')
+            if digits:
+                # CDSI470 / CetDiagnosticInstrument470
+                for m in re.finditer(r'(?:CDSI|CetDiagnosticInstrument)(\d{3})', ln):
+                    if m.group(1) != digits:
+                        err('F', f'docs/{f}:{i}: 版本标识陈旧 "{m.group(0)}"'
+                                 f'（当前应为 …{digits}）：{ln.strip()[:60]}')
+                # git tag 形式 vX.Y.Z
+                for m in re.finditer(r'[vV](\d+\.\d+\.\d+)', ln):
+                    if m.group(1) != dotted:
+                        err('F', f'docs/{f}:{i}: 版本号陈旧 "{m.group(0)}"'
+                                 f'（当前应为 v{dotted}）：{ln.strip()[:60]}')
 
 
 # ── G 编码（*.md 必须 UTF-8）──────────────────────────────

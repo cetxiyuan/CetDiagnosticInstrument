@@ -39,6 +39,10 @@ cd CetDiagnosticInstrument
 2. 安装驱动后，`ControlCAN.dll` 和 `ControlCAN.lib` 位于驱动安装目录
 3. 确认 `ControlCAN.lib` 已放置在 `libs/` 目录下
 
+### CetProductWizard（产品向导插件）
+
+`libs/CetProductWizard.dll` 随源码提供。构建时链接 `CetProductWizard`（`CMakeLists.txt` 的 `-lCetProductWizard`；`.pro` 的 `LIBS += -L$$PWD/libs -lCetProductWizard`，并含 `INCLUDEPATH += $$PWD/../../CetToolDLLs` 头文件搜索路径）。运行时该 DLL 必须与 `CetDiagnosticInstrument.exe` **同目录**（启动时经 SHA256 自校验），不能放进 `plugins/`。
+
 ### CMake 构建依赖
 
 ```shell

@@ -202,7 +202,7 @@ void closeEvent(QCloseEvent *event)  // 关闭前确认
 ```cpp
 explicit CetToolPluginContext(const QString &selfHash, QWidget *parent = nullptr)
 ```
-构造函数。对 `CetProductWizard.dll` 做 SHA256 哈希校验，期望值由 `selfHash` 参数提供（主程序传入编译内置的 `HASH_CetProductWizard_DLL`）。**校验失败时弹出"安全警告"并调用 `qFatal()` 终止程序**；`selfHash` 为空字符串（开发/调试版本）时跳过校验。
+构造函数。对 `CetProductWizard.dll` 做 SHA256 哈希校验，期望值由 `selfHash` 参数提供（主程序传入编译内置的 `HASH_CetProductWizard_DLL`）。**校验失败时弹出"安全警告"并调用 `qFatal()` 终止程序**。`selfHash` 为空字符串（开发/调试版）会被判为校验失败 → **同样弹警告并 `qFatal` 终止（不跳过）**。
 
 ```cpp
 void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu,
@@ -352,7 +352,7 @@ void setThrowRecvSignal(bool throwrecvsignal)
 
 | 信号 | 签名 | 触发时机 |
 |------|------|----------|
-| `showInfoSignal` | `void showInfoSignal(const QString &info)` | 每收到或发送一帧 CAN 数据时发射 |
+| `showInfoSignal` | `void showInfoSignal(const QString &info)` | 发送方向每帧发射一次；接收方向把一批（一次 `VCI_Receive`，≤500 帧）合并为**一条**发射一次（仅当 `m_throwrecvsignal` 开启） |
 | `errorInfoSignal` | `void errorInfoSignal(int error, const QString &extend)` | 设备操作失败时发射 |
 
 #### 受保护的方法
@@ -630,8 +630,8 @@ enum Type {
 | `VCI_InitCAN(DWORD, DWORD, DWORD, PVCI_INIT_CONFIG)` | 初始化 CAN 通道 |
 | `VCI_StartCAN(DWORD, DWORD, DWORD)` | 启动 CAN 通道 |
 | `VCI_ResetCAN(DWORD, DWORD, DWORD)` | 复位 CAN 通道 |
-| `VCI_Transmit(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, DWORD)` | 发送 CAN 帧 |
-| `VCI_Receive(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, DWORD, INT)` | 接收 CAN 帧 |
+| `VCI_Transmit(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, ULONG Len)` | 发送 CAN 帧 |
+| `VCI_Receive(DWORD, DWORD, DWORD, PVCI_CAN_OBJ, ULONG Len, INT WaitTime)` | 接收 CAN 帧 |
 | `VCI_GetReceiveNum(DWORD, DWORD, DWORD)` | 获取接收缓冲区帧数 |
 
 **关键数据结构**：
@@ -653,10 +653,10 @@ typedef struct _VCI_INIT_CONFIG {
     DWORD AccCode;       // 验收码
     DWORD AccMask;       // 屏蔽码
     DWORD Reserved;      // 保留
-    BYTE Filter;         // 滤波方式
-    BYTE Timing0;        // 定时器 0
-    BYTE Timing1;        // 定时器 1
-    BYTE Mode;           // 工作模式
+    UCHAR Filter;        // 滤波方式
+    UCHAR Timing0;       // 定时器 0
+    UCHAR Timing1;       // 定时器 1
+    UCHAR Mode;          // 工作模式
 } VCI_INIT_CONFIG;
 ```
 
@@ -755,20 +755,22 @@ UDS 使用 ISO 15765-2 传输层，通过 Data[0] 高 4 位区分帧类型：
 模式 A（`data[2]==0xFA` 且 `data[3]==0xFF`）：
 ```
 请求: [0x04] [0x31] [0xFA] [0xFF] [0x00] [FF FF FF]
-响应: [0x04] [0x71] [0xFA] [0x00] [FF FF FF FF]
+响应: [0x04] [0x71] [0xFA] [0x00] [0x00] [FF FF FF]
 ```
 
 模式 B（`data[3]==0x02 && data[4]==0x02` 或 `data[3]==0xFF && data[4]==0x00`）：
 ```
 请求: [0x05] [0x31] [SubType] [0x02] [0x02] [FF FF FF]
-响应: [0x04] [0x71] [SubType] [0x02] [0x02] [0x00] [FF FF]
+响应: [0x04] [0x71] [SubType] [0x02] [0x02] [FF FF FF]
 ```
 
 模式 C（其他例程）：
 ```
 请求: [Len] [0x31] [SubType] [ID_H] [ID_L] [Data...] [FF]
-响应: [Len+1] [0x71] [SubType] [ID_H] [ID_L] [Data...] [0x00]
+响应: [Len+1] [0x71] [SubType] [ID_H] [ID_L] [Data...] [0x00] [FF...]
 ```
+
+> 响应尾部不足 8 字节的部分由 `UDS_ecmHandle` 末尾的填充循环补齐——**从索引 `senddata[0]+1` 起填 `0xFF`**（源码：`for (int i = senddata[0]; i < 8; ++i) senddata[1 + i] = 0xFF;`）。因各分支写入的字节数与 `senddata[0]` 的关系不同，模式 A 在 `0x00` 后多留 1 个 `0x00`、模式 B 末尾的 `0x00` 被覆盖为 `0xFF`。上表已按**实际字节**校正。
 
 **0x34 — RequestDownload（请求下载）**
 

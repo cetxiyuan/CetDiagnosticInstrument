@@ -102,8 +102,8 @@ Added: 支持 XCP 协议诊断功能
 
 ```shell
 # 发布正式版
-git tag -a v4.6.0 -m "发布正式版 V4.6.0"
-git push origin v4.6.0
+git tag -a v4.7.0 -m "发布正式版 V4.7.0"
+git push origin v4.7.0
 ```
 
 ## 测试方法
@@ -184,11 +184,11 @@ qDebug() << "UDS service ID:" << Qt::hex << serviceId;
 编辑 `CetDiagnosticInstrument/version.h`：
 
 ```cpp
-#define IS_RELEASE_VERSION  0   // 1=正式版, 0=补丁版
+#define IS_RELEASE_VERSION  ( 1 )   // 1=正式版, 0=补丁版
 #define VER_MAJOR           4
-#define VER_MINOR           6
+#define VER_MINOR           7
 #define VER_MICRO           0
-#define RELEASE_DATE        "(CXYQK5152.CDSI460.G832)"  // 更新日期编码
+#define RELEASE_DATE        "(CXYQK5152.CDSI470.GA32)"  // 更新日期编码
 #define PATCH_PACKET        "8281"                      // 补丁包号(月+日+序号)
 ```
 
@@ -196,7 +196,7 @@ qDebug() << "UDS service ID:" << Qt::hex << serviceId;
 
 - 首字母表示年份：A=2020 年，依次递增，G=2026 年、H=2027 年
 - 其后一位数字为月份：`1`–`9` 表示 1–9 月，`A`/`B`/`C` 分别表示 10/11/12 月
-- 最后两位为「日 − 月」的差值。例如 `G832` = 2026 年 8 月，32−8=24 日
+- 最后两位为「日 − 月」的差值。例如 `GA32` = 2026 年 10 月，32−10=22 日
 
 > 修改版本号后需同步更新 `CetDiagnosticInstrument-Setup/CetDiagnosticInstrument.iss` 中的 `MyAppVersion`。
 
@@ -223,7 +223,7 @@ windeployqt --release --no-translations CetDiagnosticInstrument.exe
 
 # 复制额外依赖
 copy ..\libs\*.dll .                        # CetProductWizard.dll
-copy "<周立功驱动安装目录>\ControlCAN.dll" .  # CAN 驱动（libs/ 中只有 .lib，没有 .dll）
+copy "<周立功驱动安装目录>\ControlCAN.dll" .  # CAN 驱动（libs/ 中对应的是 ControlCAN.lib，无 .dll）
 xcopy /E /I ..\plugins .\plugins\           # 插件 DLL + CetPlugins.ini
 xcopy /E /I ..\kerneldlls .\kerneldlls\     # 内核 DLL + kerneldll.ini
 ```
@@ -245,8 +245,8 @@ xcopy /E /I plugins CetDiagnosticInstrument-Patch\plugins
 ### 6. 打标签并归档
 
 ```shell
-git tag -a v4.6.0 -m "发布正式版 V4.6.0"
-git push origin v4.6.0
+git tag -a v4.7.0 -m "发布正式版 V4.7.0"
+git push origin v4.7.0
 ```
 
 ## 常见修改场景示例

@@ -320,7 +320,10 @@ body {
 </tr>
 </tbody>
 </table>
-<h3 id="6-libs">6. libs 模块（静态链接库）</h3>
+<h3 id="6-libs-dll">6. libs 模块（链接库 / 插件 DLL）</h3>
+<blockquote>
+<p>⚠️ <code>libs/</code> 实际只含 2 个文件：<code>ControlCAN.lib</code>（导入库）与 <code>CetProductWizard.dll</code>（插件 DLL，非导入库）。</p>
+</blockquote>
 <table>
 <thead>
 <tr>
@@ -334,8 +337,8 @@ body {
 <td>周立功 CAN 驱动导入库</td>
 </tr>
 <tr>
-<td><code>CetProductWizard.lib</code></td>
-<td>产品向导 DLL 导入库</td>
+<td><code>CetProductWizard.dll</code></td>
+<td>产品向导插件 DLL（须与 exe 同目录，启动时经 SHA256 自校验）</td>
 </tr>
 </tbody>
 </table>
@@ -371,7 +374,7 @@ body {
 - <code>license()</code> → <code>CetLicenseInterface*</code><br />
 - <code>updater()</code> → <code>CetUpdateInterface*</code><br />
 - <code>progress()</code> → <code>CetProgressInterface*</code></p>
-<p><strong>校验机制</strong>：构造函数内对 <code>CetProductWizard.dll</code> 做 SHA256 哈希校验（期望值 <code>HASH_CetProductWizard_DLL</code> 由主程序 exe 编译内置），防止 DLL 被替换或篡改。<strong>校验失败会弹出"安全警告"并调用 <code>qFatal()</code> 直接终止程序</strong>，不是降级运行；空哈希（开发/调试版本）则跳过校验。</p>
+<p><strong>校验机制</strong>：构造函数内对 <code>CetProductWizard.dll</code> 做 SHA256 哈希校验（期望值 <code>HASH_CetProductWizard_DLL</code> 由主程序 exe 编译内置），防止 DLL 被替换或篡改。<strong>校验失败会弹出"安全警告"并调用 <code>qFatal()</code> 直接终止程序</strong>，不是降级运行。<strong>空哈希（<code>selfHash</code> 为空）同样判为校验失败 → 弹警告并 <code>qFatal</code> 终止</strong>（<code>cettoolplugincontext.cpp</code> 中 <code>expectedHash.isEmpty()</code> 直接 <code>return false</code>），并非跳过校验。</p>
 <p><code>loadPlugin()</code> 在加载 <code>CetLicensePlugin.dll</code> / <code>CetUpdatePlugin.dll</code> / <code>CetProgressPlugin.dll</code> 时也会各自校验 SHA256 哈希，校验失败时该接口返回 <code>nullptr</code> 并通过 <code>errInfo</code> 输出错误；<code>CetLogManagerPlugin.dll</code> 不做哈希校验。</p>
 <h3 id="mycanthreadqthread">MyCanThread（QThread）</h3>
 <p>CAN 通信核心线程，封装 ZLG 设备驱动并实现协议模拟。</p>
@@ -395,7 +398,7 @@ body {
 - <code>slotStreamInterval(const QString &amp;value)</code> — 设置帧间隔（毫秒）<br />
 - <code>slotCcpResource(int resUse, int resSave)</code> — 设置 CCP 资源可用/保护字节</p>
 <p><strong>信号</strong>：<br />
-- <code>showInfoSignal(const QString &amp;info)</code> — 每收到或发送一帧 CAN 数据时发射，携带格式化后的显示字符串<br />
+- <code>showInfoSignal(const QString &amp;info)</code> — 携带格式化后的显示字符串。<strong>发送</strong>方向每帧发射一次；<strong>接收</strong>方向把一次 <code>VCI_Receive</code> 取回的一批帧（≤500）合并为<strong>一条</strong>信号发射一次（且仅当 <code>m_throwrecvsignal</code> 开启）<br />
 - <code>errorInfoSignal(int error, const QString &amp;extend)</code> — 设备错误时发射，携带错误码和扩展信息</p>
 <p><strong>关键私有方法</strong>：<br />
 - <code>QString analysisCanInfo(bool issend, const VCI_CAN_OBJ *info)</code> — 将 CAN 帧格式化为显示字符串<br />
@@ -666,31 +669,31 @@ filter
 - <code>canthread/mycanthread.h</code> 中的 <code>DI_PROTOCOL_E</code> 枚举<br />
 - <code>canthread/mycanthread.cpp</code> 的 <code>run()</code> 中添加分发分支<br />
 - 新增 <code>xxx_ecmHandle()</code> 私有方法<br />
-- <code>mainwindow.cpp</code> 中添加协议选择 UI 项<br />
+- <code>mainwindow.ui</code> 的 <code>protocolSelectComboBox</code> 增加协议项，<code>mainwindow.cpp</code> 中连接信号与分发分支<br />
 - <code>diagnose/autodiagnose.ui</code> 中添加协议配置页</p>
 <h3 id="3">3. 新增插件接口</h3>
 <p>创建新的接口头文件（参考 <code>cetlicenseinterface.h</code>），使用 <code>Q_DECLARE_INTERFACE</code> 宏，在 <code>CetToolPluginContext::initFeatures()</code> 中加载。</p>
 <h3 id="4">4. 新增波特率</h3>
-<p>修改 <code>mainwindow.cpp</code> 中的波特率 ComboBox 初始化，以及 <code>mycanthread.cpp</code> 中的 <code>getTimerStr()</code> 方法和 <code>startupCanDevice()</code> 中的定时器配置。</p>
+<p>在 <code>mainwindow.ui</code> 的 <code>baudrateComboBox</code> 中增加波特率项，并修改 <code>mycanthread.cpp</code> 中的 <code>getTimerStr()</code> 方法和 <code>startupCanDevice()</code> 中的定时器配置。</p>
 <h3 id="5">5. 日志输出格式定制</h3>
 <p>修改 <code>mycanthread.cpp</code> 中的 <code>analysisCanInfo()</code> 方法，该方法控制每条 CAN 帧的显示格式。</p>
 <hr />
 <h2 id="_13">版本与发布体系</h2>
 <h3 id="versionh">版本号定义（version.h）</h3>
-<pre><code class="language-cpp">#define IS_RELEASE_VERSION  0                        /* 0=补丁版, 1=正式版 */
+<pre><code class="language-cpp">#define IS_RELEASE_VERSION  ( 1 )                        /* 1=正式版, 0=补丁版 */
 #define VER_MAJOR           4
-#define VER_MINOR           6
+#define VER_MINOR           7
 #define VER_MICRO           0
-#define RELEASE_DATE        &quot;(CXYQK5152.CDSI460.G832)&quot;
+#define RELEASE_DATE        &quot;(CXYQK5152.CDSI470.GA32)&quot;    /* 2026-10-22 */
 #define PATCH_PACKET        &quot;8281&quot;
-#define PRODUCT_NAME        &quot;CetDiagnosticInstrument460&quot;   /* APP_NAME + 主次版本 + 0 */
+#define PRODUCT_NAME        &quot;CetDiagnosticInstrument470&quot;   /* APP_NAME + 主次版本 + 0 */
 </code></pre>
-<p>版本编码格式：<code>(CXYQK5152.CDSI460.G832)</code><br />
+<p>版本编码格式：<code>(CXYQK5152.CDSI470.GA32)</code><br />
 - <code>CXYQK5152</code>：CetXiyuan Qt Kernel 5.15.2<br />
-- <code>CDSI460</code>：产品代号（CDSI = CetDiagnosticInstrument）+ 主次版本<br />
-- <code>G832</code>：日期编码 —— 首字母表示年份（A=2020年，依次递增，G=2026年、H=2027年…），其后一位为月份（1–9 表示 1–9 月，A/B/C 分别表示 10/11/12 月），最后两位为「日 − 月」的差值。<code>G832</code> 即 2026 年 8 月、32−8=24 日</p>
+- <code>CDSI470</code>：产品代号（CDSI = CetDiagnosticInstrument）+ 主次版本 + 0<br />
+- <code>GA32</code>：日期编码 —— 首字母表示年份（A=2020年，依次递增，G=2026年、H=2027年…），其后一位为月份（1–9 表示 1–9 月，A/B/C 分别表示 10/11/12 月），最后两位为「日 − 月」的差值。<code>GA32</code> 即 2026 年 10 月、32−10=22 日</p>
 <blockquote>
-<p><code>IS_RELEASE_VERSION</code> 为 0 时，<code>TIP_VERSION</code> 追加 <code>Patch-&lt;PATCH_PACKET&gt;</code>，<code>APP_VERSION</code> 追加 <code>.&lt;PATCH_PACKET&gt;</code>（当前即 <code>4.6.0.8281</code>）。</p>
+<p><code>IS_RELEASE_VERSION &gt; 0</code>（正式版）时 <code>TIP_VERSION = RELEASE_DATE</code>、<code>APP_VERSION = "4.7.0"</code>（无补丁后缀）；为 0（补丁版）时 <code>TIP_VERSION</code> 追加 <code>Patch-&lt;PATCH_PACKET&gt;</code>、<code>APP_VERSION</code> 追加 <code>.&lt;PATCH_PACKET&gt;</code>。</p>
 </blockquote>
 <h3 id="_14">发布目录结构</h3>
 <table>

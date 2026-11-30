@@ -84,12 +84,14 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
 |------|------|
 | `ControlCAN.h` | 周立功 USBCAN 设备驱动 C API 声明（设备类型、结构体、函数指针） |
 
-### 6. libs 模块（静态链接库）
+### 6. libs 模块（链接库 / 插件 DLL）
+
+> ⚠️ `libs/` 实际只含 2 个文件：`ControlCAN.lib`（导入库）与 `CetProductWizard.dll`（插件 DLL，非导入库）。
 
 | 文件 | 职责 |
 |------|------|
 | `ControlCAN.lib` | 周立功 CAN 驱动导入库 |
-| `CetProductWizard.lib` | 产品向导 DLL 导入库 |
+| `CetProductWizard.dll` | 产品向导插件 DLL（须与 exe 同目录，启动时经 SHA256 自校验） |
 
 ## 核心类/组件
 
@@ -135,7 +137,7 @@ CetDiagnosticInstrument 是一款基于 Qt 5.15.2 的 Windows 桌面 CAN 总线�
 - `updater()` → `CetUpdateInterface*`
 - `progress()` → `CetProgressInterface*`
 
-**校验机制**：构造函数内对 `CetProductWizard.dll` 做 SHA256 哈希校验（期望值 `HASH_CetProductWizard_DLL` 由主程序 exe 编译内置），防止 DLL 被替换或篡改。**校验失败会弹出"安全警告"并调用 `qFatal()` 直接终止程序**，不是降级运行；空哈希（开发/调试版本）则跳过校验。
+**校验机制**：构造函数内对 `CetProductWizard.dll` 做 SHA256 哈希校验（期望值 `HASH_CetProductWizard_DLL` 由主程序 exe 编译内置），防止 DLL 被替换或篡改。**校验失败会弹出"安全警告"并调用 `qFatal()` 直接终止程序**，不是降级运行。**空哈希（`selfHash` 为空）同样判为校验失败 → 弹警告并 `qFatal` 终止**（`cettoolplugincontext.cpp` 中 `expectedHash.isEmpty()` 直接 `return false`），并非跳过校验。
 
 `loadPlugin()` 在加载 `CetLicensePlugin.dll` / `CetUpdatePlugin.dll` / `CetProgressPlugin.dll` 时也会各自校验 SHA256 哈希，校验失败时该接口返回 `nullptr` 并通过 `errInfo` 输出错误；`CetLogManagerPlugin.dll` 不做哈希校验。
 
@@ -166,7 +168,7 @@ CAN 通信核心线程，封装 ZLG 设备驱动并实现协议模拟。
 - `slotCcpResource(int resUse, int resSave)` — 设置 CCP 资源可用/保护字节
 
 **信号**：
-- `showInfoSignal(const QString &info)` — 每收到或发送一帧 CAN 数据时发射，携带格式化后的显示字符串
+- `showInfoSignal(const QString &info)` — 携带格式化后的显示字符串。**发送**方向每帧发射一次；**接收**方向把一次 `VCI_Receive` 取回的一批帧（≤500）合并为**一条**信号发射一次（且仅当 `m_throwrecvsignal` 开启）
 - `errorInfoSignal(int error, const QString &extend)` — 设备错误时发射，携带错误码和扩展信息
 
 **关键私有方法**：
@@ -444,7 +446,7 @@ CetDiagnosticInstrument.exe
 - `canthread/mycanthread.h` 中的 `DI_PROTOCOL_E` 枚举
 - `canthread/mycanthread.cpp` 的 `run()` 中添加分发分支
 - 新增 `xxx_ecmHandle()` 私有方法
-- `mainwindow.cpp` 中添加协议选择 UI 项
+- `mainwindow.ui` 的 `protocolSelectComboBox` 增加协议项，`mainwindow.cpp` 中连接信号与分发分支
 - `diagnose/autodiagnose.ui` 中添加协议配置页
 
 ### 3. 新增插件接口
@@ -453,7 +455,7 @@ CetDiagnosticInstrument.exe
 
 ### 4. 新增波特率
 
-修改 `mainwindow.cpp` 中的波特率 ComboBox 初始化，以及 `mycanthread.cpp` 中的 `getTimerStr()` 方法和 `startupCanDevice()` 中的定时器配置。
+在 `mainwindow.ui` 的 `baudrateComboBox` 中增加波特率项，并修改 `mycanthread.cpp` 中的 `getTimerStr()` 方法和 `startupCanDevice()` 中的定时器配置。
 
 ### 5. 日志输出格式定制
 
@@ -466,21 +468,21 @@ CetDiagnosticInstrument.exe
 ### 版本号定义（version.h）
 
 ```cpp
-#define IS_RELEASE_VERSION  0                        /* 0=补丁版, 1=正式版 */
+#define IS_RELEASE_VERSION  ( 1 )                        /* 1=正式版, 0=补丁版 */
 #define VER_MAJOR           4
-#define VER_MINOR           6
+#define VER_MINOR           7
 #define VER_MICRO           0
-#define RELEASE_DATE        "(CXYQK5152.CDSI460.G832)"
+#define RELEASE_DATE        "(CXYQK5152.CDSI470.GA32)"    /* 2026-10-22 */
 #define PATCH_PACKET        "8281"
-#define PRODUCT_NAME        "CetDiagnosticInstrument460"   /* APP_NAME + 主次版本 + 0 */
+#define PRODUCT_NAME        "CetDiagnosticInstrument470"   /* APP_NAME + 主次版本 + 0 */
 ```
 
-版本编码格式：`(CXYQK5152.CDSI460.G832)`
+版本编码格式：`(CXYQK5152.CDSI470.GA32)`
 - `CXYQK5152`：CetXiyuan Qt Kernel 5.15.2
-- `CDSI460`：产品代号（CDSI = CetDiagnosticInstrument）+ 主次版本
-- `G832`：日期编码 —— 首字母表示年份（A=2020年，依次递增，G=2026年、H=2027年…），其后一位为月份（1–9 表示 1–9 月，A/B/C 分别表示 10/11/12 月），最后两位为「日 − 月」的差值。`G832` 即 2026 年 8 月、32−8=24 日
+- `CDSI470`：产品代号（CDSI = CetDiagnosticInstrument）+ 主次版本 + 0
+- `GA32`：日期编码 —— 首字母表示年份（A=2020年，依次递增，G=2026年、H=2027年…），其后一位为月份（1–9 表示 1–9 月，A/B/C 分别表示 10/11/12 月），最后两位为「日 − 月」的差值。`GA32` 即 2026 年 10 月、32−10=22 日
 
-> `IS_RELEASE_VERSION` 为 0 时，`TIP_VERSION` 追加 ` Patch-<PATCH_PACKET>`，`APP_VERSION` 追加 `.<PATCH_PACKET>`（当前即 `4.6.0.8281`）。
+> `IS_RELEASE_VERSION > 0`（正式版）时 `TIP_VERSION = RELEASE_DATE`、`APP_VERSION = "4.7.0"`（无补丁后缀）；为 0（补丁版）时 `TIP_VERSION` 追加 ` Patch-<PATCH_PACKET>`、`APP_VERSION` 追加 `.<PATCH_PACKET>`。
 
 ### 发布目录结构
 

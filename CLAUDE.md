@@ -61,7 +61,7 @@ CetDiagnosticInstrument/
 
 - `ControlCAN.dll/lib` — 周立功 USBCAN 系列设备驱动（支持 30+ 型号）
 - `CetProductWizard.dll` — 产品向导插件（许可证、更新、进度、日志）
-- Qt5: Widgets、Network、Svg 模块
+- Qt5: Widgets、Network 模块（构建链接；源码未使用 Svg，`Qt5Svg.dll` 仅由 `windeployqt` 随图标/图片格式插件一并发布）
 - OpenSSL 1.1（`libcrypto-1_1.dll`、`libssl-1_1.dll`）
 
 ## 注意事项
@@ -170,7 +170,7 @@ CetDiagnosticInstrument/
 python docs/doc_check.py        # ✅ 通过（0 🔴）才算收尾；退出码 0=过 / 1=有🔴
 ```
 
-- **覆盖 A~H**：**A** md↔html 配对（双向）· **B** `MD_FILES` == `docs/*.md` 实际集合 · **C** 版本一致（`version.h` ↔ `.iss`）· **D** 内链方向（md→`.md`、html→`.html`）· **E** 格式（围栏闭合、表格列数、相邻重复行）· **F** 旧值残留 · **G** 编码（`*.md` 必须 UTF-8）· **H** `.iss` 源目录/主程序存在。
+- **覆盖 A~H**：**A** md↔html 配对（双向）· **B** `MD_FILES` == `docs/*.md` 实际集合 · **C** 版本一致（`version.h` ↔ `.iss`）· **D** 内链方向（md→`.md`、html→`.html`）· **E** 格式（围栏闭合、表格列数、相邻重复行）· **F** 旧值/版本标识残留（如 `CetSScom`；及 `CDSI###`／`CetDiagnosticInstrument###` 须与 `version.h` 一致）· **G** 编码（`*.md` 必须 UTF-8）· **H** `.iss` 源目录/主程序存在。
 - **零依赖**：仅标准库（对比 `convert_md_to_html.py` 需 `markdown`）。
 - **扫描范围**：内容检查针对 `docs/*.md`（根 `README.md` 仅参与 **G** 编码项）；HTML 为生成物，**仅**用于 **A** 配对与 **D** 内链方向，不核对其正文；`CLAUDE.md` 不参与 F（自身是规则文件）。
 
@@ -185,7 +185,7 @@ python docs/doc_check.py        # ✅ 通过（0 🔴）才算收尾；退出码
 | ③ 版本一致性 | `version.h` ↔ `.iss` | C | ✅ 已冻结 | 2026-11-27 |
 | ④ 标识 SSOT | `MD_FILES` == `docs/*.md` | B | ✅ 已冻结 | 2026-11-27 |
 | ⑤ 文档管线 | 配对 + 内链方向 | A/D | ✅ 已冻结 | 2026-11-27 |
-| ⑥ 格式/编码/残留 | 围栏/表格/重复/UTF-8/旧值 | E/F/G | ✅ 已冻结 | 2026-11-27 |
+| ⑥ 格式/编码/残留 | 围栏/表格/重复/UTF-8/旧值·版本标识 | E/F/G | ✅ 已冻结 | 2026-11-27 |
 | ⑦ 构建配置（机检部分） | `.iss` 源目录可解析 | H | ✅ 已冻结 | 2026-11-27 |
 | ① 源码事实 | 枚举/函数/类成员/报文 vs 源码 | — | ⏳ 首次"全量审核"时冻结 | — |
 | ② 文档内部一致 | 4 份手册同事实比对 | — | ⏳ 首次"全量审核"时冻结 | — |
@@ -200,6 +200,11 @@ python docs/doc_check.py        # ✅ 通过（0 🔴）才算收尾；退出码
 | `CMakeLists.txt` 注释 `CetSScom` | **整理项** | 陈旧注释、无功能影响；属源码改动，按用户意愿暂不动 |
 | `version.h` `RELEASE_DATE` 编码 `GA32` | **已闭环** | 本文件"版本管理"节改为**指向 `version.h` 注释**，不再复述编码（消除漂移） |
 | `README.md` 非 UTF-8（GBK） | **已闭环** | 已转 UTF-8；由 `doc_check.py` **G** 项永久堵死 |
+| 手册版本标识陈旧（`4.6.0`/`CDSI460`/`G832`/`v4.6.0`） | **已闭环** | 已全部校正为 `4.7.0`/`CDSI470`/`GA32`/`v4.7.0`；由 `doc_check.py` **F** 项（含 `CDSI###`/`CetDiagnosticInstrument###`/`vX.Y.Z`）永久堵死 |
+| `维护者指南.md` 风约定「4 空格不用 Tab」「K&R」 | **非缺陷（约定类）** | 手册规定的是**标准**；源码个别处用 Tab/Allman，属源码未遵守约定，非文档错误 |
+| 构建指南 release 目录树 / `windeployqt --no-translations` | **非缺陷（示例）** | 目录树为代表性示例、命令为示例写法，非穷举/非唯一方式 |
+| `version.h` 注释 `G631` 示例自相矛盾 | **待决策（源码）** | 源码注释笔误；按"不动源码"暂留，待用户定 |
+| `UDS_ecmHandle` FF 填充 off-by-one（mycanthread.cpp:476-478） | **待决策（源码）** | 已按**实际字节**修正 API参考 文档；源码是否修为一致填充待用户定 |
 
 **自检清单**（每次会话结束前）：
 

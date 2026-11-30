@@ -300,8 +300,8 @@ body {
 </code></pre>
 <h3 id="_8">发布标签</h3>
 <pre><code class="language-shell"># 发布正式版
-git tag -a v4.6.0 -m &quot;发布正式版 V4.6.0&quot;
-git push origin v4.6.0
+git tag -a v4.7.0 -m &quot;发布正式版 V4.7.0&quot;
+git push origin v4.7.0
 </code></pre>
 <h2 id="_9">测试方法</h2>
 <h3 id="can">手动测试 CAN 功能</h3>
@@ -365,18 +365,18 @@ qDebug() &lt;&lt; &quot;UDS service ID:&quot; &lt;&lt; Qt::hex &lt;&lt; serviceI
 <h2 id="_13">发布流程</h2>
 <h3 id="1">1. 更新版本号</h3>
 <p>编辑 <code>CetDiagnosticInstrument/version.h</code>：</p>
-<pre><code class="language-cpp">#define IS_RELEASE_VERSION  0   // 1=正式版, 0=补丁版
+<pre><code class="language-cpp">#define IS_RELEASE_VERSION  ( 1 )   // 1=正式版, 0=补丁版
 #define VER_MAJOR           4
-#define VER_MINOR           6
+#define VER_MINOR           7
 #define VER_MICRO           0
-#define RELEASE_DATE        &quot;(CXYQK5152.CDSI460.G832)&quot;  // 更新日期编码
+#define RELEASE_DATE        &quot;(CXYQK5152.CDSI470.GA32)&quot;  // 更新日期编码
 #define PATCH_PACKET        &quot;8281&quot;                      // 补丁包号(月+日+序号)
 </code></pre>
 <p>版本日期编码规则见 <code>version.h</code> 注释：</p>
 <ul>
 <li>首字母表示年份：A=2020 年，依次递增，G=2026 年、H=2027 年</li>
 <li>其后一位数字为月份：<code>1</code>–<code>9</code> 表示 1–9 月，<code>A</code>/<code>B</code>/<code>C</code> 分别表示 10/11/12 月</li>
-<li>最后两位为「日 − 月」的差值。例如 <code>G832</code> = 2026 年 8 月，32−8=24 日</li>
+<li>最后两位为「日 − 月」的差值。例如 <code>GA32</code> = 2026 年 10 月，32−10=22 日</li>
 </ul>
 <blockquote>
 <p>修改版本号后需同步更新 <code>CetDiagnosticInstrument-Setup/CetDiagnosticInstrument.iss</code> 中的 <code>MyAppVersion</code>。</p>
@@ -398,7 +398,7 @@ windeployqt --release --no-translations CetDiagnosticInstrument.exe
 
 # 复制额外依赖
 copy ..\libs\*.dll .                        # CetProductWizard.dll
-copy &quot;&lt;周立功驱动安装目录&gt;\ControlCAN.dll&quot; .  # CAN 驱动（libs/ 中只有 .lib，没有 .dll）
+copy &quot;&lt;周立功驱动安装目录&gt;\ControlCAN.dll&quot; .  # CAN 驱动（libs/ 中对应的是 ControlCAN.lib，无 .dll）
 xcopy /E /I ..\plugins .\plugins\           # 插件 DLL + CetPlugins.ini
 xcopy /E /I ..\kerneldlls .\kerneldlls\     # 内核 DLL + kerneldll.ini
 </code></pre>
@@ -412,8 +412,8 @@ xcopy /E /I plugins CetDiagnosticInstrument-Patch\plugins
 <h3 id="5">5. 构建安装包（可选）</h3>
 <p>使用 Inno Setup 编译器，项目文件位于 <code>CetDiagnosticInstrument-Setup/</code>。</p>
 <h3 id="6">6. 打标签并归档</h3>
-<pre><code class="language-shell">git tag -a v4.6.0 -m &quot;发布正式版 V4.6.0&quot;
-git push origin v4.6.0
+<pre><code class="language-shell">git tag -a v4.7.0 -m &quot;发布正式版 V4.7.0&quot;
+git push origin v4.7.0
 </code></pre>
 <h2 id="_14">常见修改场景示例</h2>
 <h3 id="_15">场景一：如何增加新的波特率</h3>
