@@ -1,0 +1,56 @@
+docs/doc_check.py
+  s_0e73b9f77d79c4::t_cb5bd8d563da02 14
+  s_0e73b9f77d79c4::t_a298d4c2002bee 178,181-189,192,194-195,206,208
+  s_0e73b9f77d79c4::t_68429cc2f9550c 179-180,190-191,193,197,204-205,207,209-214
+docs/CetDiagnosticInstrument_维护者指南.md
+  s_0e73b9f77d79c4::t_9db1794327d049 105,248
+  s_0e73b9f77d79c4::t_3359c5da4ee831 199
+  s_0e73b9f77d79c4::t_8c91b18bff631b 226
+  s_0e73b9f77d79c4::t_a4f39179eb448e 106,249
+  s_0e73b9f77d79c4::t_914851413bb83d 187,189,191
+docs/CetDiagnosticInstrument_构建与运行指南.md
+  s_0e73b9f77d79c4::t_9a3a4beaa42300 42-45
+docs/html/CetDiagnosticInstrument_构建与运行指南.html
+  s_0e73b9f77d79c4::t_f166a63a4d1785 252-253
+docs/CetDiagnosticInstrument_架构设计.md
+  s_0e73b9f77d79c4::t_ca93292259268c 471,473,475,477,480,482-483,485
+  s_0e73b9f77d79c4::t_968bf15e35a489 449
+  s_0e73b9f77d79c4::t_87d5ceaa6ae2d1 458
+  s_0e73b9f77d79c4::t_d496510a544d60 171
+  s_0e73b9f77d79c4::t_ae2708167dd4bb 87-89,94
+  s_0e73b9f77d79c4::t_7c6d1a72cf529a 140
+docs/html/CetDiagnosticInstrument_维护者指南.html
+  s_0e73b9f77d79c4::t_f166a63a4d1785 368,370,372,379,401
+  s_0e73b9f77d79c4::t_ad0a99d32a6a00 303-304,415-416
+docs/html/CetDiagnosticInstrument_API参考.html
+  s_0e73b9f77d79c4::t_f166a63a4d1785 615,785,1147,1151,1177-1180,1274,1278,1282,1284-1286
+CLAUDE.md
+  s_0e73b9f77d79c4::t_9f351a2c132755 173
+  s_0e73b9f77d79c4::t_413ee1a61b0872 203-207
+  s_0e73b9f77d79c4::t_e3f7d223092a47 64
+  s_0e73b9f77d79c4::t_5b6fcff0fa670d 188
+docs/html/CetDiagnosticInstrument_架构设计.html
+  s_0e73b9f77d79c4::t_f166a63a4d1785 323-326,340-341,377,401,672,677,683,685,687,689,691,693-694,696
+docs/CetDiagnosticInstrument_API参考.md
+  s_0e73b9f77d79c4::t_936ef936deff81 355
+  s_0e73b9f77d79c4::t_b4e7493124fb36 633-634
+  s_0e73b9f77d79c4::t_8cddfe9e747790 205,774
+  s_0e73b9f77d79c4::t_ce9ae6be59371d 656-659
+  s_0e73b9f77d79c4::t_242e6c76cbc0a9 758,764,770,773
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1a2a85f08fcfebd74b600a87ec628806835e55cf",
+  "prompts": {},
+  "sessions": {
+    "s_0e73b9f77d79c4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b760a021-d502-409c-80f1-cfb9f7d6f3c3",
+        "model": "deepseek-v4-1-flash-260910"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
