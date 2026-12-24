@@ -1,0 +1,31 @@
+CetDiagnosticInstrument-Release/LICENSE/license
+  s_aea023143e7698::t_fb683781b08cad 2-4,6
+CetDiagnosticInstrument-Setup/CetDiagnosticInstrument.iss
+  s_aea023143e7698::t_ac88905b2348df 4
+CetDiagnosticInstrument/version.h
+  s_e3102711e5be57::t_955793b37b93be 13,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1a801046fb2692333b4bfde369f2ceb0525b5559",
+  "prompts": {},
+  "sessions": {
+    "s_aea023143e7698": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "36f08348-af24-4a1b-997a-349682e06ad4",
+        "model": "deepseek-v4.1-flash-1214"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_e3102711e5be57": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f1aa19e0-c3d3-476e-ba71-f62e3f4dd6cb",
+        "model": "deepseek-v4.1-flash-1214"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
