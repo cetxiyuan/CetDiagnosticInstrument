@@ -1,0 +1,21 @@
+CetDiagnosticInstrument/CetDiagnosticInstrument.pro
+  s_aea023143e7698::t_f89b22193de5a2 27
+CetDiagnosticInstrument/CMakeLists.txt
+  s_aea023143e7698::t_ef2f20dd3df84c 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "be57c5d6e446c4f812c4381d8a0409ba42b05f1b",
+  "prompts": {},
+  "sessions": {
+    "s_aea023143e7698": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "36f08348-af24-4a1b-997a-349682e06ad4",
+        "model": "deepseek-v4.1-flash-1214"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}
